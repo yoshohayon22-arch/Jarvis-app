@@ -24,6 +24,9 @@
     <button class="tb jump" data-btn="jump"><span>Saut</span></button>
     <button class="tb act" data-btn="interact"><span>Interagir</span></button>
     <button class="tb lamp" data-btn="lamp" aria-label="Lampe"><span>Lampe</span></button>
+    <button class="tb vscan" data-btn="scan"><span>Scan</span></button>
+    <button class="tb vrun" data-btn="up"><span>Courir</span></button>
+    <button class="tb vdash" data-btn="down"><span>Élan</span></button>
     <button id="pausebtn" aria-label="Pause">❚❚</button>
   </div>
   <div id="vpause" hidden>
@@ -35,6 +38,8 @@
     <div class="row"><label><input type="checkbox" id="vfps" /> Compteur d'images/s</label></div>
     <div class="row"><span>Taille des sous-titres</span><select id="vsubs"><option value="petite">Petite</option><option value="moyenne">Moyenne</option><option value="grande">Grande</option></select></div>
     <div class="row"><label><input type="checkbox" id="vvoice" /> Voix de R-12</label><label><input type="checkbox" id="vthoughts" /> Pensées à voix haute</label></div>
+    <div class="row"><span>Voyage rapide</span><div id="vtravel" class="speeds"></div></div>
+    <p class="vhelp">Courir : RB / RT, Maj ou « Courir » · Élan : LB / LT, Ctrl ou « Élan » · Planer : saut maintenu en l’air · Scan : X / □, F ou « Scan »</p>
     <p id="padstatus" class="padstatus"></p>
     <div class="col">
       <button class="big pad-first" id="v-resume">Reprendre</button>
@@ -43,6 +48,8 @@
       <a class="big ghost" href="index.html">Écran titre</a>
     </div>
   </div>
+  <div id="vtoast"></div>
+  <div id="vfade"></div>
   <span id="fps" hidden>— i/s</span>
   <div id="loader"><span class="msg">Préparation de la vallée…</span><i></i><small class="err"></small></div>
 </body>

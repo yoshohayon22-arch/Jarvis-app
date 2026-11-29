@@ -22,16 +22,16 @@ function rng(seed: number) { let s = seed >>> 0; return () => ((s = (s * 1664525
 
 export function hairMaterial(color: THREE.ColorRepresentation, rough = 0.32) {
   const m = new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness: Math.max(0.38, rough + 0.14), anisotropy: 0.6, envMapIntensity: 0.6 });
-  const u = { uTime: { value: 0 }, uSway: { value: 1 } };
+  const u = { uPTime: { value: 0 }, uSway: { value: 1 } };
   m.userData.hair = u;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aT; attribute float aSeed; uniform float uTime, uSway;')
+      .replace('#include <common>', '#include <common>\nattribute float aT; attribute float aSeed; uniform float uPTime, uSway;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 float sw = aT * aT * uSway;
-transformed.x += sin(uTime * 1.7 + aSeed * 6.0) * 0.004 * sw;
-transformed.z += sin(uTime * 1.3 + aSeed * 4.0 + 1.0) * 0.003 * sw;`);
+transformed.x += sin(uPTime * 1.7 + aSeed * 6.0) * 0.004 * sw;
+transformed.z += sin(uPTime * 1.3 + aSeed * 4.0 + 1.0) * 0.003 * sw;`);
   };
   m.customProgramCacheKey = () => 'hair-v1';
   return m;

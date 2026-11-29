@@ -25,6 +25,7 @@ import { River } from './water';
 import { Beacon, Motes, Shafts } from './props';
 import { HQBase } from './hq';
 import { Holo3D, HoloPanel, loadCiv } from './holo';
+import { Story, PLACES } from './story';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const stage = (s: string) => (window as unknown as { __stage?: (s: string) => void }).__stage?.(s) ?? (($('#loader .msg').textContent = s + '…'));
@@ -111,6 +112,7 @@ function refreshEnv(hour: number) {
 stage('R-12');
 const player = new Player(scene, q);
 player.hasJetpack = true; player.hasBoots = true; player.lampOn = false;
+player.mobility = true; // course, Élan et vol plané
 const input = new Input(canvas, $('#touch'));
 const audio = new AudioEngine();
 audio.preloadFirst = ['amb_day', 'amb_night', 'step_grass', 'step_dirt', 'wreck_fire', 'capsule_int', 'step_grate'];
@@ -197,8 +199,8 @@ function applyTime(dt: number, t: number) {
 let paused = false;
 let freeCam: { p: THREE.Vector3; l: THREE.Vector3 } | null = null;
 function setSpeed(s: number) { speed = s; document.querySelectorAll<HTMLElement>('#vpause [data-s]').forEach((b) => b.classList.toggle('on', +b.dataset.s! === s)); }
-function openPause() { paused = true; $('#vpause').hidden = false; input.menuMode = true; input.releasePointer(); }
-function closePause() { paused = false; $('#vpause').hidden = true; input.menuMode = holoView; }
+function openPause() { paused = true; $('#vpause').hidden = false; input.menuMode = true; input.releasePointer(); renderTravel(); }
+function closePause() { paused = false; $('#vpause').hidden = true; input.menuMode = holoView || story.choosing; }
 $('#pausebtn').addEventListener('pointerdown', (e) => { e.stopPropagation(); openPause(); });
 // sauvegardes (5 emplacements + automatique)
 const saveSrc: SaveSource = { snapshot: () => ({ hour, day, pos: [player.pos.x, player.pos.y, player.pos.z], yaw: player.yaw }) };
@@ -216,7 +218,7 @@ const a2 = loadOptions(); applyOptions(a2);
 }
 // menus à la manette : confirmation, sauvegardes, pause et écran de gouverneur
 const nav = new PadNav({
-  root: () => askRoot() ?? (saves.isOpen ? saves.el : !$('#vpause').hidden ? $('#vpause') : panel?.isOpen ? panel.el : null),
+  root: () => askRoot() ?? (story.choosing && !paused ? story.choiceEl : saves.isOpen ? saves.el : !$('#vpause').hidden ? $('#vpause') : panel?.isOpen ? panel.el : null),
   back: () => { if (askRoot()) askCancel(); else if (saves.isOpen) saves.close(); else if (!$('#vpause').hidden) closePause(); else panel.close(); },
   sound: (k) => audio.ui(k),
 });
@@ -250,12 +252,59 @@ function openHolo() {
   $('#vprompt').hidden = true;
 }
 panel.onSaves = () => { saves.open(); };
+
+// ---------- histoire : les premiers jours ----------
+const toastEl = $('#vtoast');
+let toastT = 0;
+function toast(title: string, sub = '') { toastEl.innerHTML = `<b>${title}</b>${sub ? `<span>${sub}</span>` : ''}`; toastEl.classList.add('show'); toastT = 5; }
+const story = new Story({
+  scene, terrain, player, input, audio, hq, camera,
+  setCam: (p, l) => { freeCam = p ? { p: p.clone(), l: l!.clone() } : null; if (!p) tp.snap(player.pos, tp.yaw); },
+  setHour: (h) => { hour = h; envHour = -99; }, getHour: () => hour,
+  toast, save: (reason) => { writeCurrent(); autosave(saveSrc, reason); },
+  setMenu: (on) => { input.menuMode = on || paused || holoView; if (on) input.releasePointer(); },
+  patch: () => patchScene(),
+});
+if (story.isNew && !localStorage.getItem(SAVE)) hour = 16.9; // l'acte 2 commence à la fin de l'après-midi
+// voyage rapide (menu Pause)
+function renderTravel() {
+  const box = $('#vtravel'); box.innerHTML = '';
+  for (const k of story.s.travel) {
+    const b = document.createElement('button'); b.textContent = PLACES[k].name;
+    b.onclick = () => travel(k);
+    box.appendChild(b);
+  }
+}
+function travel(k: string) {
+  if (story.cutscene) return;
+  closePause();
+  const f = $('#vfade'); f.classList.add('on');
+  setTimeout(() => {
+    const pl = PLACES[k];
+    const d = Math.hypot(pl.x - player.pos.x, pl.z - player.pos.z);
+    hour += d / 220; while (hour >= 24) { hour -= 24; day++; } envHour = -99; // le trajet prend du temps
+    const yaw = Math.atan2(HQ.x - pl.x, HQ.z - pl.z);
+    player.teleport(new THREE.Vector3(pl.x, terrain.heightAt(pl.x, pl.z) + 0.1, pl.z), yaw); tp.snap(player.pos, yaw + Math.PI);
+    setTimeout(() => f.classList.remove('on'), 350);
+  }, 450);
+}
 panel.onClose = () => { audio.holo(false, hq.holoAnchor); holoView = false; holo.visible = true; freeCam = null; input.menuMode = false; tp.snap(player.pos, tp.yaw); };
+let promptGo: (() => void) | null = null;
 function updatePrompt() {
-  const near = !holoView && !paused && player.pos.distanceTo(hq.consolePos) < 1.5;
   const pr = $('#vprompt');
-  if (near) { pr.hidden = false; pr.querySelector('b')!.textContent = input.device === 'gamepad' ? 'B' : 'E'; pr.querySelector('span')!.textContent = 'Écran de gouverneur'; } else pr.hidden = true;
-  return near;
+  promptGo = null;
+  if (!holoView && !paused && !story.cutscene && player.controllable) {
+    const sp = story.prompt();
+    if (sp) promptGo = sp.go;
+    else if (player.pos.distanceTo(hq.consolePos) < 1.5) {
+      const ov = story.consoleOverride();
+      promptGo = ov ?? openHolo;
+      pr.querySelector('span')!.textContent = ov ? 'Réunir le premier conseil' : 'Écran de gouverneur';
+    }
+    if (sp) pr.querySelector('span')!.textContent = sp.label;
+  }
+  if (promptGo) { pr.hidden = false; pr.querySelector('b')!.textContent = input.device === 'gamepad' ? 'B' : input.device === 'touch' ? '✋' : 'E'; } else pr.hidden = true;
+  return !!promptGo;
 }
 let holoDraw = 0;
 
@@ -310,7 +359,8 @@ function step(dt: number) {
   if (!paused) {
     if (input.wasPressed('pause')) openPause();
     if (input.wasPressed('lamp')) player.lampOn = !player.lampOn;
-    if (updatePrompt() && input.wasPressed('interact')) openHolo();
+    if (updatePrompt() && input.wasPressed('interact')) promptGo?.();
+    if (input.wasPressed('scan') && player.controllable && player.scan()) { audio.beep('ok', player.pos); story.onScan(); }
     hour += (dt * speed) / HOUR_SECONDS;
     if (hour >= 24) { hour -= 24; day++; auroraNight = Math.random() < 0.6; }
     if (!holoView) tp.update(dt, input.look, player.pos, player.body.vel, player.visUp, ph, t);
@@ -324,6 +374,8 @@ function step(dt: number) {
     if (player.pos.y < terrain.heightAt(player.pos.x, player.pos.z) - 2) player.teleport(new THREE.Vector3(SPAWN.x, spawnY, SPAWN.y), spawnYaw);
   }
   if (freeCam) { camera.position.copy(freeCam.p); camera.up.set(0, 1, 0); camera.lookAt(freeCam.l); }
+  story.update(dt, t);
+  toastT -= dt; if (toastT < 0) toastEl.classList.remove('show');
   applyTime(dt, t);
   hq.update(dt, t, U.uNight.value, camera);
   holo.update(dt, t, player.pos.distanceTo(hq.consolePos) < 4 || holoView);
@@ -351,6 +403,9 @@ async function boot() {
   stage('Téléchargement des textures');
   await texturesReady();
   patchScene();
+  stage('Habitants de la vallée');
+  await story.init();
+  patchScene();
   stage('Préparation des effets');
   applyTime(0, 0);
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
@@ -364,7 +419,7 @@ async function boot() {
   addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
 }
 (window as unknown as { __valley: unknown }).__valley = {
-  step, saves, autosave: () => autosave(saveSrc), player, tp, terrain, flora, camera, renderer, hq, openHolo, panel, audio,
+  step, saves, story, travel, input, autosave: () => autosave(saveSrc), player, tp, terrain, flora, camera, renderer, hq, openHolo, panel, audio,
   setHour: (h: number) => { hour = h; envHour = -99; }, setSpeed, U,
   simulate: (sec: number, keys: string[] = []) => { const k = (input as unknown as { keys: Set<string> }).keys; keys.forEach((c) => k.add(c)); for (let i = 0; i < sec * 30; i++) { step(1 / 30); input.endFrame(); } keys.forEach((c) => k.delete(c)); },
   render: () => post.render(1 / 60),

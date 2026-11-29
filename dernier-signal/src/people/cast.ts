@@ -15,6 +15,7 @@ export interface Person {
   age?: number; setAge?: (a: number) => void;
   expr: Face | null; setTalk: (on: boolean) => void;
   replay?: (v?: number) => void;
+  vanish?: () => void;
   eyeWorld: (out: V3) => V3;
   update: (dt: number, t: number, action: Action, emotion: Emotion) => void;
 }
@@ -227,7 +228,7 @@ function baseUpdate(p: Person, look: () => V3 | undefined) {
     fig.face = { ...(p.expr && p.expr !== 'neutre' ? { [p.expr]: 1 } : p.expr === 'neutre' ? {} : FACE_OF[emotion]) };
     updateFace(fig, dt);
     animateEyes(fig, t, look());
-    for (const m of p.mats) { const u = m.userData.metal ?? m.userData.hair; if (u) u.uTime.value = t; }
+    for (const m of p.mats) { const u = m.userData.metal ?? m.userData.hair; if (u) u.uPTime.value = t; }
   };
 }
 
@@ -450,13 +451,14 @@ export async function buildMemory(prop: number, who: number, look: () => V3 | un
   // particules d'or
   const parts = particles(p, prop);
   p.group.add(parts.points);
-  const appear = { v: 0, t: 0 };
-  p.replay = (v = 0) => { appear.v = v; appear.t = v * 4.2; };
+  const appear = { v: 0, t: 0, dir: 1 };
+  p.replay = (v = 0) => { appear.v = v; appear.t = v * 4.2; appear.dir = 1; };
+  p.vanish = () => { appear.dir = -1; };
   const upd = baseUpdate(p, look);
   const hj = () => p.fig.joints[boneIndex(p.fig.asset, 'head')];
   p.update = (dt, t, action, emotion) => {
     upd(dt, t, action, emotion);
-    appear.t += dt; appear.v = Math.min(1, appear.t / 4.2);
+    appear.t = THREE.MathUtils.clamp(appear.t + dt * appear.dir * (appear.dir < 0 ? 1.4 : 1), 0, 4.2); appear.v = appear.t / 4.2;
     const e = 1 - Math.pow(1 - appear.v, 2);
     for (const m of [gold, hairGold]) m.userData.metal.uAppear.value = e;
     hairGold.userData.metal.uAppear.value = e - hj().y / p.fig.asset.height * 0.85 + 0.05; // les cheveux suivent la tête

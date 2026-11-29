@@ -4,6 +4,7 @@ import { ask } from '../ui/padnav';
 
 export const CURRENT = 'dernier-signal:vallee';   // heure, jour, position de R-12
 export const CIV = 'dernier-signal:civ';           // simulation de la civilisation
+export const STORY = 'dernier-signal:a2:histoire'; // avancement des missions (src/valley/story.ts)
 const SLOT = (i: number) => `dernier-signal:a2:slot${i}`;
 const AUTO = 'dernier-signal:a2:auto';
 export const SLOTS = 5;
@@ -13,6 +14,7 @@ export interface Act2Save {
   hour: number; day: number;
   pos?: [number, number, number]; yaw?: number;
   civ: string | null;
+  story?: string | null;
 }
 
 export interface SaveSource { snapshot: () => Omit<Act2Save, 'v' | 'savedAt' | 'reason' | 'civ'> }
@@ -21,9 +23,9 @@ function get(key: string): Act2Save | null { try { const j = localStorage.getIte
 function put(key: string, s: Act2Save) { try { localStorage.setItem(key, JSON.stringify(s)); return true; } catch { return false; } }
 
 export function make(src: SaveSource, reason: string): Act2Save {
-  let civ: string | null = null;
-  try { civ = localStorage.getItem(CIV); } catch { /* */ }
-  return { v: 1, savedAt: Date.now(), reason, civ, ...src.snapshot() };
+  let civ: string | null = null, story: string | null = null;
+  try { civ = localStorage.getItem(CIV); story = localStorage.getItem(STORY); } catch { /* */ }
+  return { v: 1, savedAt: Date.now(), reason, civ, story, ...src.snapshot() };
 }
 export function saveTo(i: number, src: SaveSource) { return put(SLOT(i), make(src, 'manuelle')); }
 /** Sauvegarde automatique (régulière, et à chaque grande décision). */
@@ -38,6 +40,7 @@ export function load(s: Act2Save) {
   try {
     localStorage.setItem(CURRENT, JSON.stringify({ hour: s.hour, day: s.day, pos: s.pos, yaw: s.yaw }));
     if (s.civ) localStorage.setItem(CIV, s.civ); else localStorage.removeItem(CIV);
+    if (s.story) localStorage.setItem(STORY, s.story); else if (s.story === null) localStorage.removeItem(STORY);
   } catch { /* */ }
   location.reload();
 }

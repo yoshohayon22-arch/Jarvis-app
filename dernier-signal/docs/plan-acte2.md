@@ -61,6 +61,12 @@ Référence : `docs/prompt-acte2-complet.md` (il fait foi). Chaque étape se ter
 
 **Étape 13** · Équilibrage, performances sur iPad, finitions.
 
+## Fait à la demande (hors ordre du plan)
+
+- **Déplacements rapides de R-12 dans la vallée** : course (RB/RT, Maj, bouton « Courir »), **Élan** (LB/LT, Ctrl, bouton « Élan » : bond rapide, premier des six pouvoirs), vol plané (saut maintenu en l'air une fois la jauge vide), **voyage rapide** entre les lieux découverts (menu Pause).
+- **Missions des premiers jours** (`src/valley/story.ts`, une partie de l'étape 5) : sortie de la capsule et encerclement par les trois clans (cinq réponses : se soumettre, parler, impressionner, fuir, frapper), puis dans l'ordre qu'on veut : Ysalé (soigner trois arbres-lumière au scanner), Korrun (course jusqu'au rocher du guet), Méva (repêcher le filtre de la capsule) ; ensuite la caravane des Nomades et leur guide **Iloë**, le souvenir doré d'Ilse au cristal de la balise, et le premier conseil devant le QG. Confiance par clan, sauvegarde automatique à chaque étape.
+- Les Vaëls de la vallée utilisent provisoirement la forme « Le Faune » de l'atelier des personnages, en attendant le choix.
+
 ## Décisions prises
 
 - **Q1 · B** : les six pouvoirs d'abord dans la vallée (R-12 les a tous dès le début de l'acte 2) ; leur obtention dans l'acte 1 viendra plus tard.

@@ -56,6 +56,8 @@ export abstract class Robot extends THREE.Group {
   gameMode = false;
   /** En jeu : allure de marche (adapte la cadence). */
   walkSpeed = 1;
+  /** cadence maximale des pas (plus haute quand le robot court) */
+  maxWalkRate = 2.4;
   /** En jeu : vitesse réelle au sol (m/s). Si > 0, la cadence des pas suit cette vitesse (pieds qui ne glissent pas). */
   groundSpeed = 0;
   /** Longueur de jambe (hanche → cheville), pour caler les pas. */
@@ -261,7 +263,7 @@ export abstract class Robot extends THREE.Group {
     for (const [a, w] of this.weights) {
       const walkRate = this.groundSpeed > 0
         // distance parcourue par cycle ≈ 4 × amplitude × longueur de jambe
-        ? THREE.MathUtils.clamp(0.8 * (this.groundSpeed * this.gait.period) / (4 * this.gait.stride * this.legLength), 0.3, 2.4)
+        ? THREE.MathUtils.clamp(0.8 * (this.groundSpeed * this.gait.period) / (4 * this.gait.stride * this.legLength), 0.3, this.maxWalkRate)
         : THREE.MathUtils.clamp(this.walkSpeed, 0.3, 1.8);
       const ct = (this.clocks.get(a) ?? 0) + dt * (a === 'walk' ? walkRate : 1);
       this.clocks.set(a, ct);

@@ -35,6 +35,16 @@ export class Player {
   /** Force externe (m/s²) : aspiration de la brèche, etc. */
   external = new THREE.Vector3();
   private lampFade = 1;
+  /** Vallée : course, Élan (impulsion) et vol plané. */
+  mobility = false;
+  sprinting = false;
+  gliding = false;
+  dashT = 0;
+  dashCd = 0;
+  dashDir = new THREE.Vector3();
+  private lean = 0;
+  /** appelé quand R-12 lance l'Élan */
+  onDash: (() => void) | null = null;
 
   constructor(scene: THREE.Scene, q: Quality) {
     this.robot = new CompactRobot('rouille');
@@ -136,13 +146,29 @@ export class Player {
       fwd.normalize(); right.normalize();
       const wish = new THREE.Vector3().addScaledVector(right, mv.x).addScaledVector(fwd, mv.y);
       const mag = Math.min(1, wish.length());
-      const maxSpeed = 2.3;
+      // course (maintenir RB / RT, Maj ou le bouton « Courir ») et Élan (LB / LT, Ctrl ou « Élan »)
+      this.sprinting = this.mobility && this.controllable && input.held.has('up') && mag > 0.2;
+      this.dashCd = Math.max(0, this.dashCd - dt);
+      if (this.mobility && this.controllable && input.wasPressed('down') && this.dashCd <= 0) {
+        this.dashDir.copy(mag > 0.1 ? wish : this.facing).addScaledVector(up, -0).normalize();
+        this.dashT = 0.34; this.dashCd = 1.0;
+        audio.jump(this.pos); input.rumble(0.45, 0.35, 140);
+        for (let i = 0; i < 14; i++) this.puff(1.2);
+        this.onDash?.();
+      }
+      const maxSpeed = this.sprinting ? 6.8 : this.gliding ? 8 : 2.3;
       const target = wish.clone().normalize().multiplyScalar(mag * maxSpeed * (this.scanT > 0.6 ? 0.25 : 1));
       target.addScaledVector(this.external, 0.55);
       const vUp = b.vel.dot(up);
       const hv = b.vel.clone().addScaledVector(up, -vUp);
-      const accel = b.grounded ? 16 : 6;
+      const accel = b.grounded ? (this.sprinting ? 10 : 16) : this.gliding ? 4 : 6;
       hv.lerp(target, Math.min(1, accel * dt / Math.max(0.5, hv.distanceTo(target) + 0.5) * 2));
+      if (this.dashT > 0) { // Élan : poussée brève et puissante
+        this.dashT -= dt;
+        const k = Math.min(1, this.dashT / 0.34);
+        hv.copy(this.dashDir).multiplyScalar(9 + 11 * k);
+        if (Math.random() < 0.8) this.puff(0.5, true);
+      }
       let vu = vUp;
       // saut / jetpack
       if (b.grounded) this.coyote = 0.12; else this.coyote -= dt;
@@ -156,6 +182,9 @@ export class Player {
       this.jumpHeld = jumpDown ? this.jumpHeld + dt : 0;
       const wantJet = this.hasJetpack && !b.grounded && jumpDown && (this.jumpHeld > 0.2 || vu < 0.5 || input.wasPressed('jump'));
       this.jetting = wantJet && this.energy > 0;
+      // vol plané : jauge vide, saut maintenu → descente lente et rapide vers l'avant
+      this.gliding = this.mobility && wantJet && !this.jetting;
+      if (this.gliding) vu = Math.max(vu, -1.6);
       if (this.jetting) {
         vu = Math.min(vu + 34 * dt, 3.4);
         this.energy = Math.max(0, this.energy - dt / 1.35);
@@ -163,7 +192,7 @@ export class Player {
         if (Math.random() < 0.5) input.rumble(0.15, 0.25, 60);
       } else audio.setLoop('jet', 0);
       if (b.grounded) this.energy = Math.min(1, this.energy + dt * 0.9);
-      vu = Math.max(vu - 20 * dt, -18);
+      vu = Math.max(vu - 20 * dt, this.gliding ? -1.6 : -18);
       b.vel.copy(hv).addScaledVector(up, vu);
       const wasG = b.grounded;
       b.move(ph, dt);
@@ -199,6 +228,9 @@ export class Player {
     Fw.normalize();
     const R = new THREE.Vector3().crossVectors(U, Fw).normalize();
     this.robot.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(R, U, Fw));
+    // le corps penche en avant quand il court ou plane
+    this.lean += (((this.sprinting && this.speed > 3) ? 0.22 : this.gliding ? 0.45 : this.dashT > 0 ? 0.35 : 0) - this.lean) * Math.min(1, dt * 6);
+    if (this.lean > 0.005) this.robot.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), this.lean));
     this.robot.position.copy(b.pos);
     this.yaw = Math.atan2(this.facing.x, this.facing.z);
 
@@ -206,14 +238,15 @@ export class Player {
     this.scanT = Math.max(0, this.scanT - dt);
     const r = this.robot;
     r.walkSpeed = this.speed / 2.2;
+    r.maxWalkRate = this.sprinting ? 4.2 : 2.4;
     r.groundSpeed = b.grounded && !this.floating ? this.speed : 0;
     if (this.scanT > 0) r.setAction('scan');
     else if (this.floating) r.setAction('float');
-    else if (!b.grounded) r.setAction(this.jetting ? 'jetpack' : 'fall');
+    else if (!b.grounded) r.setAction(this.jetting || this.gliding ? 'jetpack' : 'fall');
     else if (this.speed > 0.35) r.setAction('walk');
     else r.setAction('idle');
     r.update(dt, t);
-    for (const f of r.flames) { f.power += ((this.jetting ? 1 : 0) - f.power) * Math.min(1, dt * 14); f.update(t); }
+    for (const f of r.flames) { f.power += ((this.jetting ? 1 : this.gliding ? 0.45 : this.dashT > 0 ? 1.2 : 0) - f.power) * Math.min(1, dt * 14); f.update(t); }
     if (r.light) { r.light.intensity = 0.05 + (this.jetting ? 1.6 : 0); }
     if (this.jetting && Math.random() < 0.7) this.puff(0.25, true);
     r.wave.position.copy(b.pos);

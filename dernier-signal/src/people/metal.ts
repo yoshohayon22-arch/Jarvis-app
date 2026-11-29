@@ -25,7 +25,7 @@ export interface MetalOptions {
 }
 
 export interface MetalUniforms {
-  uTime: { value: number }; uGlowCol: { value: THREE.Color }; uGlow: { value: number }; uGlowSpeed: { value: number };
+  uPTime: { value: number }; uGlowCol: { value: THREE.Color }; uGlow: { value: number }; uGlowSpeed: { value: number };
   uAppear: { value: number }; uHeight: { value: number }; uWet: { value: number };
 }
 
@@ -49,7 +49,7 @@ export function metalMaterial(o: MetalOptions) {
     transparent: o.gold === 1, side: THREE.FrontSide,
   });
   const u: MetalUniforms & Record<string, { value: unknown }> = {
-    uTime: { value: 0 }, uGlowCol: { value: new THREE.Color(0.2, 0.7, 1.8) }, uGlow: { value: 1 }, uGlowSpeed: { value: 1 },
+    uPTime: { value: 0 }, uGlowCol: { value: new THREE.Color(0.2, 0.7, 1.8) }, uGlow: { value: 1 }, uGlowSpeed: { value: 1 },
     uAppear: { value: 1 }, uHeight: { value: o.height ?? 1.75 }, uWet: { value: 0 },
     uMetal: { value: new THREE.Color(o.color) }, uRough: { value: o.rough }, uWear: { value: o.wear ?? 0.5 },
     uPatina: { value: new THREE.Color(o.patina ?? 0x333333) }, uPatinaAmt: { value: o.patinaAmt ?? 0 }, uPatinaScale: { value: o.patinaScale ?? 5 },
@@ -82,7 +82,7 @@ if (aCloth.x > 0.0) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
 varying vec3 vRest; varying float vCurv; varying vec2 vCloth;
-uniform float uTime, uGlow, uGlowSpeed, uAppear, uHeight, uWet, uRough, uWear, uPatinaAmt, uPatinaScale, uHammer, uBump, uFold, uEngScale;
+uniform float uPTime, uGlow, uGlowSpeed, uAppear, uHeight, uWet, uRough, uWear, uPatinaAmt, uPatinaScale, uHammer, uBump, uFold, uEngScale;
 uniform vec3 uGlowCol, uMetal, uPatina, uClothCol[4];
 uniform vec4 uClothRough, uClothMetal;
 ${NOISE}`)
@@ -141,7 +141,7 @@ hgt += pt * 0.25;
   #endif
   g *= (1.0 - isCloth) * smoothstep(0.25, 0.5, mn3(Q*1.1 + 9.0) + 0.2);
   baseCol *= 1.0 - g * 0.55; hgt -= g * 0.9;
-  float wave = 0.7 + 0.3 * sin(uTime * 2.2 * uGlowSpeed - P.y * 9.0);
+  float wave = 0.7 + 0.3 * sin(uPTime * 2.2 * uGlowSpeed - P.y * 9.0);
   engEmit = uGlowCol * g * uGlow * wave;
 }
 #endif
@@ -154,8 +154,8 @@ hgt += pt * 0.25;
   #if GOLD == 2
     vec3 cell = floor(vRest * 140.0);
     float r = mh1(cell);
-    if (r > 0.55 + 0.35 * sin(uTime * 1.5 + r * 40.0 + vRest.y * 6.0)) discard;
-    engEmit += vec3(1.8, 1.2, 0.45) * step(0.985, mh1(cell + floor(uTime * 6.0))) * 2.0;
+    if (r > 0.55 + 0.35 * sin(uPTime * 1.5 + r * 40.0 + vRest.y * 6.0)) discard;
+    engEmit += vec3(1.8, 1.2, 0.45) * step(0.985, mh1(cell + floor(uPTime * 6.0))) * 2.0;
   #endif
 }
 #endif
@@ -181,7 +181,7 @@ totalEmissiveRadiance += engEmit;
   float fr = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0);
   totalEmissiveRadiance += uMetal * (0.18 + fr * 1.1);
   #if GOLD == 1
-    float scan = 0.6 + 0.4 * step(0.5, fract(vRest.y * 90.0 - uTime * 0.8));
+    float scan = 0.6 + 0.4 * step(0.5, fract(vRest.y * 90.0 - uPTime * 0.8));
     diffuseColor.a = mix(0.16, 0.95, fr) * scan;
     totalEmissiveRadiance += uMetal * fr * 0.8;
   #endif

@@ -132,6 +132,7 @@ export class Story {
   private busy = false;
   private markers: THREE.Object3D[] = [];
   private wasEstablished = false;
+  private stuck = 0;
   private race: { t: number; started: boolean; korrunAt: number } | null = null;
   private loading = false;
   subEl: HTMLElement; choiceEl: HTMLElement; markEl: HTMLElement; objEl: HTMLElement;
@@ -161,7 +162,7 @@ export class Story {
       this.s.govStart = false; this.persist();
       setTimeout(() => this.say([
         { who: 'R-12', r12: true, thought: true, text: 'Neuf jours depuis ma chute. Les quatre peuples ont bâti leurs villages autour de la capsule.' },
-        { who: 'R-12', r12: true, thought: true, text: 'Les clans m’ont confié une place au conseil. À moi de les aider à décider ensemble.' },
+        { who: 'R-12', r12: true, thought: true, text: 'Les clans m’ont confié une place au conseil. À moi d’aller les voir, et de les aider à décider ensemble.' },
       ], () => this.h.toast('Le gouvernement commence', 'L’écran de gouverneur est au poste de commande de la capsule. Voyage rapide vers les villages : menu Pause.')), 1500);
     }
   }
@@ -195,7 +196,7 @@ export class Story {
     if (!l) { this.subEl.classList.remove('show'); const f = this.after; this.after = null; f?.(); return; }
     const col = l.r12 ? '#7fe3ff' : EMO_CSS[l.emo ?? 'calme'];
     const tag = l.r12 ? (l.thought ? 'R-12 · pensée' : 'R-12') : `${l.who} · traduit par le scanner`;
-    this.subEl.innerHTML = `<b style="color:${col}">${tag}</b><span${l.thought ? ' class="th"' : ''}>${l.text}</span><small>${this.h.input.device === 'gamepad' ? 'A' : this.h.input.device === 'touch' ? 'Touche' : 'Espace'} : suite</small>`;
+    this.subEl.innerHTML = `<b style="color:${col}">${tag}</b><span${l.thought ? ' class="th"' : ''}>${l.text}</span><small>${this.h.input.device === 'gamepad' ? 'B' : this.h.input.device === 'touch' ? 'Touche le texte' : 'E'} : suite</small>`;
     this.subEl.classList.add('show');
     this.lineT = l.dur ?? Math.max(3.2, l.text.length * 0.06);
     if (l.r12 && !l.thought) this.h.audio.beep('question', this.h.player.pos);
@@ -296,12 +297,12 @@ export class Story {
         }
       });
     }
-    if (s.step === 'ilse' && Math.hypot(me.x - BEACON.x, me.z - BEACON.y) < 14) this.ilseScene();
+    if (s.step === 'ilse' && Math.hypot(me.x - BEACON.x, me.z - BEACON.y) < 14 && !this.busy) this.ilseScene().catch((e) => { console.error(e); this.release(); this.s.step = 'conseil'; this.resume(); });
   }
 
   /** Invite d'interaction proposée par l'histoire. */
   prompt(): { label: string; go: () => void } | null {
-    if (this.busy || this.loading) return null;
+    if (this.busy || this.loading || this.lines.length) return null;
     const s = this.s, me = this.h.player.pos;
     const near = (n?: NPC) => !!n && n.pos.distanceTo(me) < 3.6;
     if (s.step === 'clans') {
@@ -317,7 +318,7 @@ export class Story {
   }
   /** Au poste de commande : le premier conseil remplace l'ouverture de l'écran. */
   consoleOverride(): (() => void) | null {
-    return this.s.step === 'conseil' && !this.busy ? () => this.conseil() : null;
+    return this.s.step === 'conseil' && !this.busy && !this.lines.length ? () => this.conseil() : null;
   }
 
   // 0 · encerclement
@@ -544,6 +545,14 @@ export class Story {
     const a = Math.random() * Math.PI * 2, r = 3 + Math.random() * 7;
     n.goTo(site.x + Math.cos(a) * r, site.z + Math.sin(a) * r, 1.1);
   }
+  /** Rend la main au joueur quoi qu'il arrive (scène en panne). */
+  private release() {
+    this.busy = false; this.loading = false; this.cut = null; this.stuck = 0; this.h.setCam(null);
+    this.lines = []; this.after = null; this.subEl.classList.remove('show');
+    if (!this.choiceEl.hidden) { this.choiceEl.hidden = true; this.h.setMenu(false); }
+    if (this.s.step === 'intro' || this.s.step === 'encerclement') { this.s.step = 'clans'; void this.spawnChiefs(true).catch(() => {}); }
+    this.resume();
+  }
   private trustWord(v: number) { return v >= 30 ? 'grande' : v >= 10 ? 'naissante' : v > -10 ? 'prudente' : 'méfiante'; }
 
   // 4 · Nomades
@@ -626,12 +635,16 @@ export class Story {
   update(dt: number, t: number) {
 
     const pl = this.h.player;
-    pl.controllable = !this.busy && !this.lines.length && !this.choosing;
-    if (this.s.step === 'intro' && !this.busy && !this.loading && t > 2 && !this.h.hq.contains(pl.pos)) void this.encircle();
+    // R-12 reste jouable pendant les dialogues ; il n'est retenu que pendant les courtes scènes et les choix
+    pl.controllable = !this.busy && !this.choosing;
+    // sécurité : une scène ne retient jamais R-12 plus de 90 s sans texte ni choix
+    this.stuck = this.busy && !this.lines.length && !this.choosing ? this.stuck + dt : 0;
+    if (this.stuck > 90) this.release();
+    if (this.s.step === 'intro' && !this.busy && !this.loading && t > 2 && !this.h.hq.contains(pl.pos)) this.encircle().catch((e) => { console.error(e); this.release(); });
     if (this.lines.length) {
       this.lineT -= dt;
       const inp = this.h.input;
-      if (this.lineT <= 0 || inp.wasPressed('jump') || inp.wasPressed('interact')) this.next();
+      if (this.lineT <= 0 || inp.wasPressed('interact') || (this.busy && inp.wasPressed('jump'))) this.next();
     }
     if (this.race) this.raceUpdate(dt);
     this.cut?.(dt, t);

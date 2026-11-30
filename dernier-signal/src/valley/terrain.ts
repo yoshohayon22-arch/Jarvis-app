@@ -14,6 +14,14 @@ export const BEACON = new THREE.Vector2(26, 6);
 /** Quartier général : la capsule écrasée (axe est-ouest, nez à l'ouest vers la balise). */
 export const HQ = { x: 55, z: 38, half: 9 };
 export const SPAWN = new THREE.Vector2(HQ.x + 0.5, HQ.z + 6.5);
+/** Emplacements des villages (clairières gardées libres d'arbres). */
+export const VILLAGE_SITES = {
+  racines: { x: -72, z: -14, r: 15 },
+  hauteurs: { x: 116, z: -22, r: 16 },
+  eaux: { x: -78, z: 70, r: 14 },
+  nomades: { x: 40, z: 104, r: 14 },
+};
+export const inVillage = (x: number, z: number, m = 0) => Object.values(VILLAGE_SITES).some((v) => Math.hypot(x - v.x, z - v.z) < v.r + m);
 /** Coordonnées locales du QG (x vers l'est, z vers le sud) → vrai si dans la zone de l'épave et de la tranchée. */
 export function inHQZone(x: number, z: number, m = 0) {
   const lx = x - HQ.x, lz = z - HQ.z;

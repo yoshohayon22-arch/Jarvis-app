@@ -26,6 +26,7 @@ import { Beacon, Motes, Shafts } from './props';
 import { HQBase } from './hq';
 import { Holo3D, HoloPanel, loadCiv } from './holo';
 import { Story, PLACES } from './story';
+import { Villages } from './villages';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const stage = (s: string) => (window as unknown as { __stage?: (s: string) => void }).__stage?.(s) ?? (($('#loader .msg').textContent = s + '…'));
@@ -80,6 +81,9 @@ scene.add(flora.group);
 const grass = new Grass(terrain.dataTex, P.grass, P.patch); scene.add(grass);
 const river = new River(terrain); scene.add(river);
 const beacon = new Beacon(terrain, ph, q.textureRes); scene.add(beacon.group, beacon.ruins);
+stage('Villages');
+const villages = new Villages(terrain, ph, q.textureRes);
+scene.add(villages.group);
 stage('Quartier général');
 const hq = new HQBase(terrain, ph, q.textureRes, true); hq.addColliders(ph);
 scene.add(hq.group, hq.outside);
@@ -260,7 +264,8 @@ function toast(title: string, sub = '') { toastEl.innerHTML = `<b>${title}</b>${
 const story = new Story({
   scene, terrain, player, input, audio, hq, camera,
   setCam: (p, l) => { freeCam = p ? { p: p.clone(), l: l!.clone() } : null; if (!p) tp.snap(player.pos, tp.yaw); },
-  setHour: (h) => { hour = h; envHour = -99; }, getHour: () => hour,
+  setHour: (h) => { hour = h; envHour = -99; }, getHour: () => hour, getDay: () => day,
+  villages: (on) => villages.setVisible(on),
   toast, save: (reason) => { writeCurrent(); autosave(saveSrc, reason); },
   setMenu: (on) => { input.menuMode = on || paused || holoView; if (on) input.releasePointer(); },
   patch: () => patchScene(),
@@ -375,6 +380,7 @@ function step(dt: number) {
   }
   if (freeCam) { camera.position.copy(freeCam.p); camera.up.set(0, 1, 0); camera.lookAt(freeCam.l); }
   story.update(dt, t);
+  villages.update(t, U.uNight.value);
   toastT -= dt; if (toastT < 0) toastEl.classList.remove('show');
   applyTime(dt, t);
   hq.update(dt, t, U.uNight.value, camera);
@@ -419,7 +425,7 @@ async function boot() {
   addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
 }
 (window as unknown as { __valley: unknown }).__valley = {
-  step, saves, story, travel, input, autosave: () => autosave(saveSrc), player, tp, terrain, flora, camera, renderer, hq, openHolo, panel, audio,
+  step, saves, story, travel, input, villages, setDay: (d: number) => { day = d; }, autosave: () => autosave(saveSrc), player, tp, terrain, flora, camera, renderer, hq, openHolo, panel, audio,
   setHour: (h: number) => { hour = h; envHour = -99; }, setSpeed, U,
   simulate: (sec: number, keys: string[] = []) => { const k = (input as unknown as { keys: Set<string> }).keys; keys.forEach((c) => k.add(c)); for (let i = 0; i < sec * 30; i++) { step(1 / 30); input.endFrame(); } keys.forEach((c) => k.delete(c)); },
   render: () => post.render(1 / 60),

@@ -26,6 +26,9 @@ interface State {
   sub: Record<string, number>;       // avancement des missions en cours
   travel: string[];                  // lieux du voyage rapide
   gifts: string[];
+  villagesDay?: number;              // jour où les villages sont établis
+  villagesSeen?: boolean;            // l'annonce a été faite
+  govStart?: boolean;                // partie commencée directement au gouvernement
 }
 const fresh = (): State => ({ step: 'intro', trust: { racines: 0, hauteurs: 0, eaux: 0, nomades: 0 }, choice: null, met: [], sub: {}, travel: ['qg'], gifts: [] });
 
@@ -107,7 +110,8 @@ const EMO_CSS: Record<Emotion, string> = { calme: '#4fb8ff', colere: '#ff4a2e', 
 export interface StoryHost {
   scene: THREE.Scene; terrain: Terrain; player: Player; input: Input; audio: AudioEngine; hq: HQBase; camera: THREE.PerspectiveCamera;
   setCam: (p: THREE.Vector3 | null, l?: THREE.Vector3) => void;
-  setHour: (h: number) => void; getHour: () => number;
+  setHour: (h: number) => void; getHour: () => number; getDay: () => number;
+  villages: (on: boolean) => void;
   toast: (title: string, sub?: string) => void;
   save: (reason: string) => void;
   setMenu: (on: boolean) => void;
@@ -118,6 +122,8 @@ export class Story {
   s: State;
   private npcs: Partial<Record<Clan, NPC>> = {};
   private extras: NPC[] = [];
+  private villagers: NPC[] = [];
+  private villagersBusy = false;
   private ilse: NPC | null = null;
   private lines: Line[] = [];
   private lineT = 0;
@@ -125,6 +131,7 @@ export class Story {
   private cut: ((dt: number, t: number) => void) | null = null;
   private busy = false;
   private markers: THREE.Object3D[] = [];
+  private wasEstablished = false;
   private race: { t: number; started: boolean; korrunAt: number } | null = null;
   private loading = false;
   subEl: HTMLElement; choiceEl: HTMLElement; markEl: HTMLElement; objEl: HTMLElement;
@@ -150,6 +157,13 @@ export class Story {
     if (st === 'intro' || st === 'encerclement') { this.s.step = 'intro'; this.objective('Sortir de la capsule'); return; }
     await this.spawnChiefs(true);
     this.resume();
+    if (this.s.govStart) { // partie commencée directement au gouvernement
+      this.s.govStart = false; this.persist();
+      setTimeout(() => this.say([
+        { who: 'R-12', r12: true, thought: true, text: 'Neuf jours depuis ma chute. Les quatre peuples ont bâti leurs villages autour de la capsule.' },
+        { who: 'R-12', r12: true, thought: true, text: 'Les clans m’ont confié une place au conseil. À moi de les aider à décider ensemble.' },
+      ], () => this.h.toast('Le gouvernement commence', 'L’écran de gouverneur est au poste de commande de la capsule. Voyage rapide vers les villages : menu Pause.')), 1500);
+    }
   }
 
   private async makeChief(c: Clan) {
@@ -243,7 +257,7 @@ export class Story {
     } else if (s.step === 'nomades') this.objective('Une caravane passe au sud : rencontrer les Nomades');
     else if (s.step === 'ilse') this.objective('Scanner le cristal de la balise');
     else if (s.step === 'conseil') this.objective('Retourner au QG pour le premier conseil');
-    else if (s.step === 'libre') this.objective('Gouverner la vallée depuis l’écran du QG');
+    else if (s.step === 'libre') this.objective(this.established ? 'Gouverner : écran du QG, visites aux villages' : `Les clans construisent leurs villages (prêts au jour ${s.villagesDay ?? '?'})`);
     this.persist();
   }
   private treesDone() { let n = 0; for (let k = 0; k < 3; k++) if ((this.s.sub.trees ?? 0) & (1 << k)) n++; return n; }
@@ -502,6 +516,34 @@ export class Story {
     }
     this.resume();
   }
+  /** Les villages sont-ils debout ? */
+  get established() { const d = this.s.villagesDay; return this.s.step === 'libre' && d !== undefined && this.h.getDay() >= d; }
+  /** Deux habitants par village, qui vont et viennent (créés quand R-12 approche). */
+  private async villageLife() {
+    if (this.villagersBusy) return;
+    const me = this.h.player.pos;
+    for (const c of ['racines', 'hauteurs', 'eaux', 'nomades'] as Clan[]) {
+      const site = PLACES[CHIEF[c].home];
+      if (Math.hypot(me.x - site.x, me.z - site.z) > 110) continue;
+      if (this.villagers.some((v) => v.name === 'hab-' + c)) continue;
+      this.villagersBusy = true;
+      for (let i = 0; i < 2; i++) {
+        const p = await buildVael(VAEL_FORM, CHIEF[c].clan, () => undefined);
+        this.add(p.group);
+        const n = new NPC(p, 'hab-' + c, this.h.terrain);
+        n.place(site.x + (i ? 4 : -4), site.z + (i ? -3 : 3));
+        this.villagers.push(n);
+      }
+      this.villagersBusy = false;
+      return;
+    }
+  }
+  private wander(n: NPC) {
+    if (n.target || Math.random() > 0.006) return;
+    const c = n.name.slice(4) as Clan, site = PLACES[CHIEF[c].home];
+    const a = Math.random() * Math.PI * 2, r = 3 + Math.random() * 7;
+    n.goTo(site.x + Math.cos(a) * r, site.z + Math.sin(a) * r, 1.1);
+  }
   private trustWord(v: number) { return v >= 30 ? 'grande' : v >= 10 ? 'naissante' : v > -10 ? 'prudente' : 'méfiante'; }
 
   // 4 · Nomades
@@ -574,7 +616,7 @@ export class Story {
       { who: 'Méva', emo: 'respect', text: 'Alors chaque jour, tu nous écouteras. L’écran de lumière de ta capsule sera notre table.' },
     ], () => {
       this.cut = null; this.h.setCam(null); this.busy = false;
-      this.s.step = 'libre'; this.resume(); this.h.save('premier conseil');
+      this.s.step = 'libre'; this.s.villagesDay = this.h.getDay() + 2; this.resume(); this.h.save('premier conseil');
       this.h.toast('Mode gouverner', 'L’écran de gouverneur du QG est ouvert. Les chefs sont rentrés chez eux : va les voir quand tu veux.');
       for (const c of ['racines', 'hauteurs', 'eaux', 'nomades'] as Clan[]) { const n = this.npcs[c]; const pl = PLACES[CHIEF[c].home]; n?.goTo(pl.x, pl.z, 3.2, () => { n.face = new THREE.Vector3(HQ.x, 0, HQ.z); }); }
     });
@@ -600,6 +642,14 @@ export class Story {
       n.update(dt, t, cam);
     }
     for (const n of this.extras) n.update(dt, t, cam);
+    // villages : apparition, annonce, habitants
+    const est = this.established;
+    if (est !== this.wasEstablished) {
+      this.wasEstablished = est; this.h.villages(est);
+      if (est && !this.s.villagesSeen) { this.s.villagesSeen = true; this.h.toast('Les villages sont établis', 'Les Racines, les Hauteurs, les Eaux et les Nomades ont fini de bâtir. Le vrai gouvernement commence.'); this.resume(); this.h.save('villages établis'); }
+      else if (est) this.resume();
+    }
+    if (est) { void this.villageLife(); for (const n of this.villagers) { this.wander(n); n.update(dt, t, cam); } }
     this.ilse?.update(dt, t, cam);
     for (const m of this.markers) { m.rotation.y += dt; }
     // losange d'objectif

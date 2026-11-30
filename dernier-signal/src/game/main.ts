@@ -1,3 +1,4 @@
+import { hasAct2, startAtGovernment, startAtArrival } from '../valley/presets';
 import * as THREE from 'three';
 import '../ui/base.css';
 import '../ui/game.css';
@@ -457,7 +458,16 @@ $('#btn-controls-title').onclick = () => openPanel('#controls');
 $('#btn-quit').onclick = () => { closeAllPanels(); stopStory(); toTitle(); };
 $$('.back').forEach((b) => (b.onclick = () => backPanel()));
 $('#btn-continue').onclick = () => startGame(false);
-$('#btn-govern').onclick = () => { location.href = 'vallee.html'; };
+$('#btn-govern').onclick = () => { ($('#gov-continue') as HTMLElement).hidden = !hasAct2(); openPanel('#govern'); };
+$('#gov-continue').onclick = () => { location.href = 'vallee.html'; };
+$('#gov-government').onclick = async () => {
+  if (hasAct2() && !(await confirmIn('Commencer directement au gouvernement ? La partie en cours de l’acte 2 sera remplacée (les sauvegardes restent).', 'Commencer'))) return;
+  startAtGovernment(); location.href = 'vallee.html';
+};
+$('#gov-arrival').onclick = async () => {
+  if (hasAct2() && !(await confirmIn('Recommencer l’acte 2 depuis l’arrivée ? La partie en cours de l’acte 2 sera remplacée (les sauvegardes restent).', 'Recommencer'))) return;
+  startAtArrival(); location.href = 'vallee.html';
+};
 $('#btn-new').onclick = async () => { if (loadSave() && !(await confirmIn('Recommencer une nouvelle partie ? La progression actuelle sera effacée.', 'Recommencer'))) return; startGame(true); };
 $('#btn-end-continue').onclick = () => {
   closeAllPanels();

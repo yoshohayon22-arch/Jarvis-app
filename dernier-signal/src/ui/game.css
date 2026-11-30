@@ -181,3 +181,5 @@ body.zerog .tb.up, body.zerog .tb.down { display: flex; }
   background: radial-gradient(ellipse at center, transparent 40%, rgba(90,255,60,.35) 100%), repeating-linear-gradient(0deg, rgba(160,255,140,.08) 0 1px, transparent 1px 3px);
   animation: radNoise .12s steps(3) infinite; }
 @keyframes radNoise { 0% { background-position: 0 0, 0 0; } 50% { background-position: 0 0, 0 1px; } 100% { background-position: 0 0, 0 2px; } }
+#govern .f small { display: block; font: 400 12.5px 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; opacity: .7; margin-top: 2px; }
+#govern .f[hidden] { display: none; }

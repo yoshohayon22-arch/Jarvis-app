@@ -1,0 +1,59 @@
+<body>
+<div id="app">
+  <header class="top">
+    <div class="logo" id="logo">friyday<b>.</b> <small id="crumb"></small></div>
+    <div class="topr" id="topr">Genève</div>
+  </header>
+  <div class="banner" id="demoBanner">Prototype : agenda, mails et candidatures sont des <b>données d'exemple</b>. Vrais : Chabbat et fêtes (Hebcal), carte (OpenStreetMap), horaires TPG (transport.opendata.ch), fiches écoles (sites officiels).</div>
+  <main>
+    <section id="v-home" class="view" aria-label="Ta journée"></section>
+    <section id="v-agenda" class="view hide" aria-label="Agenda"></section>
+    <section id="v-mail" class="view hide" aria-label="Mail"></section>
+    <section id="v-carte" class="view hide" aria-label="Carte">
+      <div class="mapw">
+        <div class="tile" id="tripPanel">
+          <div class="t">TRAJET · TRAM, BUS, À PIED</div>
+          <form id="tripForm" autocomplete="off">
+            <label class="l" for="tFrom">Départ</label>
+            <input class="f" id="tFrom" placeholder="Chez toi">
+            <label class="l" for="tTo">Où tu vas</label>
+            <input class="f" id="tTo" placeholder="ex. Gare Cornavin, Rue du Rhône 50…" required>
+            <div class="row" style="margin-top:4px">
+              <div style="flex:1"><label class="l" for="tDate">Jour</label><input class="f" id="tDate" type="date"></div>
+              <div style="flex:1"><label class="l" for="tTime">Rdv à</label><input class="f" id="tTime" type="time"></div>
+            </div>
+            <div class="row" style="margin-top:12px"><button class="btn ok" type="submit" id="tGo">Comment j'y vais ?</button><button class="btn" type="button" id="tDeps">Prochains départs</button></div>
+          </form>
+          <div id="tripOut"></div>
+        </div>
+        <div id="map" role="region" aria-label="Carte de Genève"></div>
+      </div>
+    </section>
+    <section id="v-ecoles" class="view hide" aria-label="Écoles"></section>
+    <section id="v-reglages" class="view hide" aria-label="Réglages"></section>
+  </main>
+</div>
+
+<aside class="sheet" id="sheet" aria-label="Chat avec Friyday">
+  <div class="sh-h"><b class="sg" style="font-size:20px">Friyday</b><div class="row"><span class="small muted" id="aiState"></span><button class="btn sm" id="clearChat">Effacer</button><button class="btn sm" id="closeChat" aria-label="Fermer le chat">Fermer</button></div></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+</aside>
+
+<nav class="dock" aria-label="Navigation et chat">
+  <div class="dk-tabs" role="tablist">
+    <button class="dkb on" data-v="home" aria-label="Ta journée" title="Ta journée"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button>
+    <button class="dkb" data-v="agenda" aria-label="Agenda" title="Agenda"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+    <button class="dkb" data-v="mail" aria-label="Mail" title="Mail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></button>
+    <button class="dkb" data-v="carte" aria-label="Carte" title="Carte"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+    <button class="dkb" data-v="ecoles" aria-label="Écoles" title="Écoles"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5L2 9z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></button>
+    <button class="dkb" id="chatBtn" aria-label="Ouvrir le chat" title="Chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></button>
+    <button class="dkb" data-v="reglages" aria-label="Réglages" title="Réglages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#111"/><circle cx="15" cy="12" r="2" fill="#111"/><circle cx="8" cy="18" r="2" fill="#111"/></svg></button>
+  </div>
+  <form class="ask" id="askForm" autocomplete="off">
+    <label for="askIn" class="sr">Demande à Friyday</label>
+    <input id="askIn" placeholder="Demande à Friyday…" enterkeyhint="send">
+    <button class="send" type="submit" aria-label="Envoyer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </form>
+</nav>
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>

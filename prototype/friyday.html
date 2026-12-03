@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Friyday">
+<meta name="theme-color" content="#EDEBE6">
+<title>Friyday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style> .leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; } .leaflet-container { overflow: hidden; } .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow { -webkit-user-select: none; -moz-user-select: none; user-select: none; -webkit-user-drag: none; } .leaflet-tile::selection { background: transparent; } .leaflet-safari .leaflet-tile { image-rendering: -webkit-optimize-contrast; } .leaflet-safari .leaflet-tile-container { width: 1600px; height: 1600px; -webkit-transform-origin: 0 0; } .leaflet-marker-icon, .leaflet-marker-shadow { display: block; } .leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; } .leaflet-container .leaflet-marker-pane img, .leaflet-container .leaflet-shadow-pane img, .leaflet-container .leaflet-tile-pane img, .leaflet-container img.leaflet-image-layer, .leaflet-container .leaflet-tile { max-width: none !important; max-height: none !important; width: auto; padding: 0; } .leaflet-container img.leaflet-tile { mix-blend-mode: plus-lighter; } .leaflet-container.leaflet-touch-zoom { -ms-touch-action: pan-x pan-y; touch-action: pan-x pan-y; } .leaflet-container.leaflet-touch-drag { -ms-touch-action: pinch-zoom; touch-action: none; touch-action: pinch-zoom; } .leaflet-container.leaflet-touch-drag.leaflet-touch-zoom { -ms-touch-action: none; touch-action: none; } .leaflet-container { -webkit-tap-highlight-color: transparent; } .leaflet-container a { -webkit-tap-highlight-color: rgba(51, 181, 229, 0.4); } .leaflet-tile { filter: inherit; visibility: hidden; } .leaflet-tile-loaded { visibility: inherit; } .leaflet-zoom-box { width: 0; height: 0; -moz-box-sizing: border-box; box-sizing: border-box; z-index: 800; } .leaflet-overlay-pane svg { -moz-user-select: none; } .leaflet-pane { z-index: 400; } .leaflet-tile-pane { z-index: 200; } .leaflet-overlay-pane { z-index: 400; } .leaflet-shadow-pane { z-index: 500; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; } .leaflet-map-pane canvas { z-index: 100; } .leaflet-map-pane svg { z-index: 200; } .leaflet-vml-shape { width: 1px; height: 1px; } .lvml { behavior: url(#default#VML); display: inline-block; position: absolute; } .leaflet-control { position: relative; z-index: 800; pointer-events: visiblePainted; pointer-events: auto; } .leaflet-top, .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; } .leaflet-top { top: 0; } .leaflet-right { right: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-control { float: left; clear: both; } .leaflet-right .leaflet-control { float: right; } .leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-bottom .leaflet-control { margin-bottom: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; } .leaflet-fade-anim .leaflet-popup { opacity: 0; -webkit-transition: opacity 0.2s linear; -moz-transition: opacity 0.2s linear; transition: opacity 0.2s linear; } .leaflet-fade-anim .leaflet-map-pane .leaflet-popup { opacity: 1; } .leaflet-zoom-animated { -webkit-transform-origin: 0 0; -ms-transform-origin: 0 0; transform-origin: 0 0; } svg.leaflet-zoom-animated { will-change: transform; } .leaflet-zoom-anim .leaflet-zoom-animated { -webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1); -moz-transition: -moz-transform 0.25s cubic-bezier(0,0,0.25,1); transition: transform 0.25s cubic-bezier(0,0,0.25,1); } .leaflet-zoom-anim .leaflet-tile, .leaflet-pan-anim .leaflet-tile { -webkit-transition: none; -moz-transition: none; transition: none; } .leaflet-zoom-anim .leaflet-zoom-hide { visibility: hidden; } .leaflet-interactive { cursor: pointer; } .leaflet-grab { cursor: -webkit-grab; cursor: -moz-grab; cursor: grab; } .leaflet-crosshair, .leaflet-crosshair .leaflet-interactive { cursor: crosshair; } .leaflet-popup-pane, .leaflet-control { cursor: auto; } .leaflet-dragging .leaflet-grab, .leaflet-dragging .leaflet-grab .leaflet-interactive, .leaflet-dragging .leaflet-marker-draggable { cursor: move; cursor: -webkit-grabbing; cursor: -moz-grabbing; cursor: grabbing; } .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-image-layer, .leaflet-pane > svg path, .leaflet-tile-container { pointer-events: none; } .leaflet-marker-icon.leaflet-interactive, .leaflet-image-layer.leaflet-interactive, .leaflet-pane > svg path.leaflet-interactive, svg.leaflet-image-layer.leaflet-interactive path { pointer-events: visiblePainted; pointer-events: auto; } .leaflet-container { background: #ddd; outline-offset: 1px; } .leaflet-container a { color: #0078A8; } .leaflet-zoom-box { border: 2px dotted #38f; background: rgba(255,255,255,0.5); } .leaflet-container { font-family: "Helvetica Neue", Arial, Helvetica, sans-serif; font-size: 12px; font-size: 0.75rem; line-height: 1.5; } .leaflet-bar { box-shadow: 0 1px 5px rgba(0,0,0,0.65); border-radius: 4px; } .leaflet-bar a { background-color: #fff; border-bottom: 1px solid #ccc; width: 26px; height: 26px; line-height: 26px; display: block; text-align: center; text-decoration: none; color: black; } .leaflet-bar a, .leaflet-control-layers-toggle { background-position: 50% 50%; background-repeat: no-repeat; display: block; } .leaflet-bar a:hover, .leaflet-bar a:focus { background-color: #f4f4f4; } .leaflet-bar a:first-child { border-top-left-radius: 4px; border-top-right-radius: 4px; } .leaflet-bar a:last-child { border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; border-bottom: none; } .leaflet-bar a.leaflet-disabled { cursor: default; background-color: #f4f4f4; color: #bbb; } .leaflet-touch .leaflet-bar a { width: 30px; height: 30px; line-height: 30px; } .leaflet-touch .leaflet-bar a:first-child { border-top-left-radius: 2px; border-top-right-radius: 2px; } .leaflet-touch .leaflet-bar a:last-child { border-bottom-left-radius: 2px; border-bottom-right-radius: 2px; } .leaflet-control-zoom-in, .leaflet-control-zoom-out { font: bold 18px 'Lucida Console', Monaco, monospace; text-indent: 1px; } .leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out { font-size: 22px; } .leaflet-control-layers { box-shadow: 0 1px 5px rgba(0,0,0,0.4); background: #fff; border-radius: 5px; } .leaflet-control-layers-toggle { background-image: url(images/layers.png); width: 36px; height: 36px; } .leaflet-retina .leaflet-control-layers-toggle { background-image: url(images/layers-2x.png); background-size: 26px 26px; } .leaflet-touch .leaflet-control-layers-toggle { width: 44px; height: 44px; } .leaflet-control-layers .leaflet-control-layers-list, .leaflet-control-layers-expanded .leaflet-control-layers-toggle { display: none; } .leaflet-control-layers-expanded .leaflet-control-layers-list { display: block; position: relative; } .leaflet-control-layers-expanded { padding: 6px 10px 6px 6px; color: #333; background: #fff; } .leaflet-control-layers-scrollbar { overflow-y: scroll; overflow-x: hidden; padding-right: 5px; } .leaflet-control-layers-selector { margin-top: 2px; position: relative; top: 1px; } .leaflet-control-layers label { display: block; font-size: 13px; font-size: 1.08333em; } .leaflet-control-layers-separator { height: 0; border-top: 1px solid #ddd; margin: 5px -10px 5px -6px; } .leaflet-default-icon-path { background-image: url(images/marker-icon.png); } .leaflet-container .leaflet-control-attribution { background: #fff; background: rgba(255, 255, 255, 0.8); margin: 0; } .leaflet-control-attribution, .leaflet-control-scale-line { padding: 0 5px; color: #333; line-height: 1.4; } .leaflet-control-attribution a { text-decoration: none; } .leaflet-control-attribution a:hover, .leaflet-control-attribution a:focus { text-decoration: underline; } .leaflet-attribution-flag { display: inline !important; vertical-align: baseline !important; width: 1em; height: 0.6669em; } .leaflet-left .leaflet-control-scale { margin-left: 5px; } .leaflet-bottom .leaflet-control-scale { margin-bottom: 5px; } .leaflet-control-scale-line { border: 2px solid #777; border-top: none; line-height: 1.1; padding: 2px 5px 1px; white-space: nowrap; -moz-box-sizing: border-box; box-sizing: border-box; background: rgba(255, 255, 255, 0.8); text-shadow: 1px 1px #fff; } .leaflet-control-scale-line:not(:first-child) { border-top: 2px solid #777; border-bottom: none; margin-top: -2px; } .leaflet-control-scale-line:not(:first-child):not(:last-child) { border-bottom: 2px solid #777; } .leaflet-touch .leaflet-control-attribution, .leaflet-touch .leaflet-control-layers, .leaflet-touch .leaflet-bar { box-shadow: none; } .leaflet-touch .leaflet-control-layers, .leaflet-touch .leaflet-bar { border: 2px solid rgba(0,0,0,0.2); background-clip: padding-box; } .leaflet-popup { position: absolute; text-align: center; margin-bottom: 20px; } .leaflet-popup-content-wrapper { padding: 1px; text-align: left; border-radius: 12px; } .leaflet-popup-content { margin: 13px 24px 13px 20px; line-height: 1.3; font-size: 13px; font-size: 1.08333em; min-height: 1px; } .leaflet-popup-content p { margin: 17px 0; margin: 1.3em 0; } .leaflet-popup-tip-container { width: 40px; height: 20px; position: absolute; left: 50%; margin-top: -1px; margin-left: -20px; overflow: hidden; pointer-events: none; } .leaflet-popup-tip { width: 17px; height: 17px; padding: 1px; margin: -10px auto 0; pointer-events: auto; -webkit-transform: rotate(45deg); -moz-transform: rotate(45deg); -ms-transform: rotate(45deg); transform: rotate(45deg); } .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: white; color: #333; box-shadow: 0 3px 14px rgba(0,0,0,0.4); } .leaflet-container a.leaflet-popup-close-button { position: absolute; top: 0; right: 0; border: none; text-align: center; width: 24px; height: 24px; font: 16px/24px Tahoma, Verdana, sans-serif; color: #757575; text-decoration: none; background: transparent; } .leaflet-container a.leaflet-popup-close-button:hover, .leaflet-container a.leaflet-popup-close-button:focus { color: #585858; } .leaflet-popup-scrolled { overflow: auto; } .leaflet-oldie .leaflet-popup-content-wrapper { -ms-zoom: 1; } .leaflet-oldie .leaflet-popup-tip { width: 24px; margin: 0 auto; -ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)"; filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678); } .leaflet-oldie .leaflet-control-zoom, .leaflet-oldie .leaflet-control-layers, .leaflet-oldie .leaflet-popup-content-wrapper, .leaflet-oldie .leaflet-popup-tip { border: 1px solid #999; } .leaflet-div-icon { background: #fff; border: 1px solid #666; } .leaflet-tooltip { position: absolute; padding: 6px; background-color: #fff; border: 1px solid #fff; border-radius: 3px; color: #222; white-space: nowrap; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,0.4); } .leaflet-tooltip.leaflet-interactive { cursor: pointer; pointer-events: auto; } .leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { position: absolute; pointer-events: none; border: 6px solid transparent; background: transparent; content: ""; } .leaflet-tooltip-bottom { margin-top: 6px; } .leaflet-tooltip-top { margin-top: -6px; } .leaflet-tooltip-bottom:before, .leaflet-tooltip-top:before { left: 50%; margin-left: -6px; } .leaflet-tooltip-top:before { bottom: 0; margin-bottom: -12px; border-top-color: #fff; } .leaflet-tooltip-bottom:before { top: 0; margin-top: -12px; margin-left: -6px; border-bottom-color: #fff; } .leaflet-tooltip-left { margin-left: -6px; } .leaflet-tooltip-right { margin-left: 6px; } .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { top: 50%; margin-top: -6px; } .leaflet-tooltip-left:before { right: 0; margin-right: -12px; border-left-color: #fff; } .leaflet-tooltip-right:before { left: 0; margin-left: -12px; border-right-color: #fff; } @media print { .leaflet-control { -webkit-print-color-adjust: exact; print-color-adjust: exact; } } </style>
+<style>
+/* VOICE  : agent perso cash, phrases courtes, il propose, Yosh valide.
+   IDEA   : un tableau de bord en tuiles (bento) + un dock noir qui regroupe onglets et chat.
+   PICTURE: la tuile noire "prochain truc" avec un gros compte à rebours ; la vraie carte de Genève.
+   COLOUR : gris chaud #EDEBE6, tuiles blanches, noir #111, accent tomate #FF4D2E ; une couleur par source.
+   TYPE   : Space Grotesk pour les chiffres, Manrope pour le texte. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#EDEBE6,#141312);--tile:light-dark(#fff,#211F1D);--ink:light-dark(#1C1917,#F2EFEA);--mute:light-dark(#57534E,#B3ADA6);
+ --line:light-dark(#E2DED7,#37332F);--soft:light-dark(#F6F5F2,#2A2725);--hero:light-dark(#111,#050505);
+ --acc:#FF4D2E;--accink:light-dark(#B8341A,#FF8F78);--accsoft:light-dark(#FFE8E1,#3B221B);--accsofti:light-dark(#8A2A15,#FFC2B4);
+ --g:#3B6CF6;--gs:light-dark(#E8EEFF,#1C2542);--gi:light-dark(#1E3A8A,#B9CAFF);
+ --m:#FF4D2E;--ms:light-dark(#FFE8E1,#3B221B);--mi:light-dark(#8A2A15,#FFC2B4);
+ --i:#8B5CF6;--is:light-dark(#EFE9FF,#2A2142);--ii:light-dark(#4C1D95,#D8C8FF);
+ --e:#22A060;--es:light-dark(#DFF5E8,#163325);--ei:light-dark(#14532D,#A6E9C2);
+ --shab:light-dark(#E6E2DB,#2B2826);--shabl:light-dark(#D6D1C8,#3A3633);
+ --map:light-dark(#F1EEE8,#1B1A18);--water:light-dark(#BFD6F5,#1E3550);--road:light-dark(#fff,#3A3733);--road2:light-dark(#D9D4CB,#2C2926)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sg{font-family:'Space Grotesk',Manrope,sans-serif}
+.hide{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#app{min-height:100%;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 120px max(16px,env(safe-area-inset-left));max-width:1400px;margin:0 auto}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;height:48px;margin-bottom:12px}
+.logo{font:700 26px/1 'Space Grotesk',sans-serif;letter-spacing:-.03em}.logo b{color:var(--acc)}.logo small{color:var(--mute);font-size:19px;font-weight:500}
+.topr{font:700 14px Manrope,sans-serif;color:var(--mute);text-align:right}
+.tile{background:var(--tile);border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.t{font:800 13px Manrope,sans-serif;color:var(--mute);letter-spacing:.01em;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--soft);color:var(--ink);font:700 14px Manrope,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn.ok{background:var(--acc);color:#fff}.btn.dk{background:#111;color:#fff}.btn.ghost{background:transparent;border:1.5px solid var(--line)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{font:800 11px Manrope,sans-serif;padding:4px 10px;border-radius:12px;white-space:nowrap;display:inline-block}
+.p-mci{background:var(--ms);color:var(--mi)}.p-ecole{background:var(--es);color:var(--ei)}.p-rdv{background:var(--gs);color:var(--gi)}.p-admin{background:var(--is);color:var(--ii)}.p-hidden{background:var(--soft);color:var(--mute)}
+.c-google{--c:var(--g);--cs:var(--gs);--ci:var(--gi)}.c-mci{--c:var(--m);--cs:var(--ms);--ci:var(--mi)}.c-icloud{--c:var(--i);--cs:var(--is);--ci:var(--ii)}
+.muted{color:var(--mute)}.small{font-size:13px}
+.empty{color:var(--mute);font-weight:600;font-size:14px;padding:8px 0}
+input.f,select.f,textarea.f{width:100%;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--tile);padding:10px 14px;font-size:16px}
+textarea.f{min-height:120px;resize:vertical;line-height:1.5}
+label.l{display:block;font:800 13px Manrope,sans-serif;color:var(--mute);margin:10px 0 6px}
+/* HOME */
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(190px,auto);gap:14px}
+.hero{grid-column:span 2;grid-row:span 2;background:var(--hero);color:#fff;justify-content:space-between}
+.hero .t{color:#B3ADA6}
+.count{font:700 clamp(72px,11vw,132px)/.9 'Space Grotesk',sans-serif;letter-spacing:-.05em}
+.say{font-size:20px;line-height:1.4;font-weight:600;max-width:520px;margin:0}
+.ag-item{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--cs)}
+.ag-item .h{font:700 16px 'Space Grotesk',sans-serif;width:50px;flex:none}
+.ag-item b{display:block;font-size:14px}.ag-item span{font-size:12px;color:var(--mute);font-weight:600}
+.shabt{background:#2B2552;color:#fff}.shabt .t{color:#C7C2F0}
+.big{font:700 40px/1 'Space Grotesk',sans-serif;letter-spacing:-.03em}
+.mrow{display:flex;align-items:center;gap:10px;padding:8px 4px;border-radius:12px;border:0;background:transparent;text-align:left;width:100%}
+.mrow .s{font-size:14px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .pill{width:74px;text-align:center}
+.valt{background:var(--accsoft)}.valt .t{color:var(--accsofti)}
+.prop{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:18px;background:var(--tile)}
+.prop b{font-size:16px}
+.span2{grid-column:span 2}
+/* DOCK */
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(1000px,calc(100% - 24px));min-height:72px;border-radius:36px;background:#111;display:flex;align-items:center;gap:6px;padding:10px 12px;z-index:900;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.dk-tabs{display:flex;gap:2px}
+.dkb{width:48px;height:48px;border-radius:24px;border:0;background:transparent;color:#A8A29E;display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+.dkb.on{background:#fff;color:#111}
+.dkb .dot{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:5px;background:var(--acc)}
+.ask{flex:1;height:52px;border-radius:26px;background:#262321;display:flex;align-items:center;gap:6px;padding:0 6px 0 18px;margin-left:6px}
+.ask input{flex:1;border:0;outline:0;background:transparent;color:#fff;font:600 16px Manrope,sans-serif;min-width:0}
+.ask input::placeholder{color:#A8A29E}
+.send{width:42px;height:42px;border-radius:21px;border:0;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+/* CHAT */
+.sheet{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));bottom:100px;width:min(440px,calc(100% - 24px));background:var(--tile);border-radius:28px;z-index:800;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.22);transform:translateX(calc(100% + 40px));transition:transform .28s ease}
+.sheet.open{transform:none}
+.sh-h{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.mu{align-self:flex-end;max-width:85%;background:#111;color:#fff;border-radius:20px 20px 6px 20px;padding:10px 14px;font-weight:600;white-space:pre-wrap}
+.ma{align-self:flex-start;max-width:100%;display:flex;flex-direction:column;gap:8px}
+.ma .txt{background:var(--soft);border-radius:20px 20px 20px 6px;padding:10px 14px;font-weight:600;white-space:pre-wrap;line-height:1.45}
+.card{border:1.5px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--tile)}
+.card .k{font:800 11px Manrope,sans-serif;color:var(--mute);letter-spacing:.02em}
+.thinking{color:var(--mute);font-weight:700;font-size:14px}
+/* AGENDA */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.seg{display:flex;background:var(--tile);border-radius:22px;padding:4px}
+.seg button{min-height:38px;padding:0 14px;border:0;border-radius:18px;background:transparent;font:700 14px Manrope,sans-serif;color:var(--mute)}
+.seg button.on{background:#111;color:#fff}
+.chip{min-height:38px;padding:0 12px;border-radius:19px;border:1.5px solid var(--line);background:var(--tile);font:700 13px Manrope,sans-serif;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:10px;height:10px;border-radius:5px;background:var(--c)}
+.chip.off{opacity:.45}
+.cal{background:var(--tile);border-radius:26px;overflow:hidden}
+.calh{display:grid;border-bottom:1px solid var(--line)}
+.calh div{padding:10px 6px;text-align:center;font:800 13px Manrope,sans-serif;color:var(--mute)}
+.calh div.today{color:var(--accink)}
+.calb{display:grid;position:relative;max-height:calc(100vh - 250px);overflow-y:auto}
+.hcol{position:relative}
+.hcol div{position:absolute;right:6px;font:700 11px 'Space Grotesk',sans-serif;color:var(--mute);transform:translateY(-50%)}
+.dcol{position:relative;border-left:1px solid var(--line)}
+.dcol.today{background:light-dark(#FFF8F5,#241C19)}
+.hl{position:absolute;left:0;right:0;border-top:1px solid var(--line);opacity:.6}
+.ev{position:absolute;left:3px;right:3px;border-radius:10px;padding:4px 7px;background:var(--cs);border-left:4px solid var(--c);font-size:12px;line-height:1.25;overflow:hidden;text-align:left;border-top:0;border-right:0;border-bottom:0;color:var(--ink)}
+.ev b{display:block;font-size:12.5px}.ev span{font:600 11px 'Space Grotesk',sans-serif;color:var(--mute)}
+.ev.prop{background:var(--accsoft);border:2px dashed var(--acc);border-left:2px dashed var(--acc)}
+.blk{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,var(--shab) 0 7px,var(--shabl) 7px 14px);font:800 10.5px Manrope,sans-serif;color:var(--mute);padding:4px 6px;letter-spacing:.02em;pointer-events:none}
+.now{position:absolute;left:0;right:0;height:2px;background:var(--acc);z-index:3}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.mc{min-height:104px;border-left:1px solid var(--line);border-top:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:3px;text-align:left;background:transparent;border-right:0;border-bottom:0}
+.mc .n{font:700 13px 'Space Grotesk',sans-serif}
+.mc.out{opacity:.4}.mc.today .n{color:var(--accink)}
+.mc.sh{background:repeating-linear-gradient(135deg,transparent 0 7px,var(--shab) 7px 14px)}
+.mev{font-size:11px;font-weight:700;border-radius:6px;padding:1px 5px;background:var(--cs);color:var(--ci);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* MAIL */
+.mail{display:grid;grid-template-columns:220px 360px minmax(0,1fr);gap:14px;align-items:start}
+.flt{display:flex;flex-direction:column;gap:2px}
+.fb{min-height:42px;border-radius:14px;border:0;background:transparent;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:700 14px Manrope,sans-serif;text-align:left;width:100%;gap:8px}
+.fb.on{background:#111;color:#fff}
+.fb i{width:10px;height:10px;border-radius:5px;display:inline-block;margin-right:8px}
+.ml{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 220px);overflow:auto}
+.mi{padding:12px 14px;border-radius:18px;background:transparent;border:0;text-align:left;display:flex;flex-direction:column;gap:4px;width:100%}
+.mi.on{background:var(--accsoft)}
+.mi .top{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:800}
+.mi .sum{font-size:12.5px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi.done{opacity:.55}
+.box{background:var(--soft);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.box.acc{background:var(--accsoft)}.box.acc .k{color:var(--accsofti)}
+.k{font:800 12px Manrope,sans-serif;color:var(--mute);letter-spacing:.02em}
+.body{white-space:pre-wrap;font-size:14px;line-height:1.6;background:var(--soft);border-radius:16px;padding:14px}
+/* MAP */
+.mapw{display:grid;grid-template-columns:380px minmax(0,1fr);gap:14px;align-items:stretch}
+#map{height:calc(100vh - 170px);min-height:420px;border-radius:26px;background:var(--map);z-index:1}
+.leaflet-container{background:var(--map);font-family:Manrope,sans-serif}
+.step{display:flex;gap:12px;align-items:flex-start}
+.sd{width:32px;height:32px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;font:800 13px Manrope,sans-serif;color:#fff;background:#111}
+.sd.w{background:var(--soft);color:var(--ink)}
+.lbl-q{font:800 11px Manrope,sans-serif;color:var(--mute);letter-spacing:.06em;white-space:nowrap;text-shadow:0 0 3px var(--map),0 0 3px var(--map)}
+.pin{width:20px;height:20px;border-radius:10px;border:4px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.dep{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;padding:6px 0;border-bottom:1px solid var(--line)}
+.ln{min-width:34px;height:26px;border-radius:8px;color:#fff;font:800 13px Manrope,sans-serif;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+/* SCHOOLS */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.note{font:700 44px/1 'Space Grotesk',sans-serif;letter-spacing:-.03em}
+.note small{font-size:18px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 12px;font-size:14px}
+.kv dt{font-weight:800;color:var(--mute);font-size:13px}.kv dd{margin:0;font-weight:600}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}
+table.cmp th,table.cmp td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp th{font:800 12px Manrope,sans-serif;color:var(--mute)}
+.scroll{overflow-x:auto}
+.deck{position:fixed;inset:0;background:#111;z-index:1000;display:flex;flex-direction:column}
+.slides{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+.slide{flex:0 0 100%;scroll-snap-align:start;padding:clamp(24px,5vw,64px);color:#fff;display:flex;flex-direction:column;gap:18px;overflow:auto}
+.slide h2{font:700 clamp(32px,5vw,56px)/1.02 'Space Grotesk',sans-serif;margin:0;letter-spacing:-.03em}
+/* MODAL + TOAST */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1100;display:flex;align-items:center;justify-content:center;padding:16px}
+.mbox{background:var(--tile);border-radius:28px;padding:22px;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;background:#111;color:#fff;padding:12px 18px;border-radius:18px;font-weight:700;z-index:1200;max-width:calc(100% - 32px)}
+.banner{background:var(--soft);border-radius:16px;padding:10px 14px;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:12px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+@media (max-width:1100px){.mail{grid-template-columns:200px minmax(0,1fr)}.mail .md{grid-column:1 / -1}}
+@media (max-width:1000px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.mapw{grid-template-columns:minmax(0,1fr)}#map{height:60vh}}
+@media (max-width:700px){
+ .bento{grid-template-columns:minmax(0,1fr)}.hero,.span2{grid-column:auto}.hero{grid-row:auto}
+ .mail{grid-template-columns:minmax(0,1fr)}.ml{max-height:none}
+ .dock{flex-wrap:wrap;border-radius:28px;padding:8px}.dk-tabs{width:100%;justify-content:space-between}.ask{margin-left:0;width:100%}
+ #app{padding-bottom:170px}.sheet{bottom:150px}.toast{bottom:160px}
+ .kv{grid-template-columns:minmax(0,1fr)}
+ .topr{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="logo" id="logo">friyday<b>.</b> <small id="crumb"></small></div>
+    <div class="topr" id="topr">Genève</div>
+  </header>
+  <div class="banner" id="demoBanner">Prototype : agenda, mails et candidatures sont des <b>données d'exemple</b>. Vrais : Chabbat et fêtes (Hebcal), carte (OpenStreetMap), horaires TPG (transport.opendata.ch), fiches écoles (sites officiels).</div>
+  <main>
+    <section id="v-home" class="view" aria-label="Ta journée"></section>
+    <section id="v-agenda" class="view hide" aria-label="Agenda"></section>
+    <section id="v-mail" class="view hide" aria-label="Mail"></section>
+    <section id="v-carte" class="view hide" aria-label="Carte">
+      <div class="mapw">
+        <div class="tile" id="tripPanel">
+          <div class="t">TRAJET · TRAM, BUS, À PIED</div>
+          <form id="tripForm" autocomplete="off">
+            <label class="l" for="tFrom">Départ</label>
+            <input class="f" id="tFrom" placeholder="Chez toi">
+            <label class="l" for="tTo">Où tu vas</label>
+            <input class="f" id="tTo" placeholder="ex. Gare Cornavin, Rue du Rhône 50…" required>
+            <div class="row" style="margin-top:4px">
+              <div style="flex:1"><label class="l" for="tDate">Jour</label><input class="f" id="tDate" type="date"></div>
+              <div style="flex:1"><label class="l" for="tTime">Rdv à</label><input class="f" id="tTime" type="time"></div>
+            </div>
+            <div class="row" style="margin-top:12px"><button class="btn ok" type="submit" id="tGo">Comment j'y vais ?</button><button class="btn" type="button" id="tDeps">Prochains départs</button></div>
+          </form>
+          <div id="tripOut"></div>
+        </div>
+        <div id="map" role="region" aria-label="Carte de Genève"></div>
+      </div>
+    </section>
+    <section id="v-ecoles" class="view hide" aria-label="Écoles"></section>
+    <section id="v-reglages" class="view hide" aria-label="Réglages"></section>
+  </main>
+</div>
+
+<aside class="sheet" id="sheet" aria-label="Chat avec Friyday">
+  <div class="sh-h"><b class="sg" style="font-size:20px">Friyday</b><div class="row"><span class="small muted" id="aiState"></span><button class="btn sm" id="clearChat">Effacer</button><button class="btn sm" id="closeChat" aria-label="Fermer le chat">Fermer</button></div></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+</aside>
+
+<nav class="dock" aria-label="Navigation et chat">
+  <div class="dk-tabs" role="tablist">
+    <button class="dkb on" data-v="home" aria-label="Ta journée" title="Ta journée"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button>
+    <button class="dkb" data-v="agenda" aria-label="Agenda" title="Agenda"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+    <button class="dkb" data-v="mail" aria-label="Mail" title="Mail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></button>
+    <button class="dkb" data-v="carte" aria-label="Carte" title="Carte"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+    <button class="dkb" data-v="ecoles" aria-label="Écoles" title="Écoles"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5L2 9z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></button>
+    <button class="dkb" id="chatBtn" aria-label="Ouvrir le chat" title="Chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></button>
+    <button class="dkb" data-v="reglages" aria-label="Réglages" title="Réglages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#111"/><circle cx="15" cy="12" r="2" fill="#111"/><circle cx="8" cy="18" r="2" fill="#111"/></svg></button>
+  </div>
+  <form class="ask" id="askForm" autocomplete="off">
+    <label for="askIn" class="sr">Demande à Friyday</label>
+    <input id="askIn" placeholder="Demande à Friyday…" enterkeyhint="send">
+    <button class="send" type="submit" aria-label="Envoyer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </form>
+</nav>
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+<script type="application/json" id="d-jewish">{"blocks":[["2026-12-04T16:32","2026-12-05T17:40","Chabbat"],["2026-12-11T16:31","2026-12-12T17:40","Chabbat"],["2026-12-18T16:32","2026-12-19T17:42","Chabbat"],["2026-12-25T16:36","2026-12-26T17:46","Chabbat"],["2027-01-01T16:41","2027-01-02T17:51","Chabbat"],["2027-01-08T16:49","2027-01-09T17:58","Chabbat"],["2027-01-15T16:57","2027-01-16T18:06","Chabbat"],["2027-01-22T17:07","2027-01-23T18:15","Chabbat"],["2027-01-29T17:17","2027-01-30T18:24","Chabbat"],["2027-02-05T17:27","2027-02-06T18:34","Chabbat"],["2027-02-12T17:38","2027-02-13T18:44","Chabbat"],["2027-02-19T17:48","2027-02-20T18:53","Chabbat"],["2027-02-26T17:58","2027-02-27T19:03","Chabbat"],["2027-03-05T18:08","2027-03-06T19:13","Chabbat"],["2027-03-12T18:18","2027-03-13T19:22","Chabbat"],["2027-03-19T18:28","2027-03-20T19:32","Chabbat"],["2027-03-26T18:37","2027-03-27T19:42","Chabbat"],["2027-04-02T19:46","2027-04-03T20:52","Chabbat"],["2027-04-09T19:56","2027-04-10T21:02","Chabbat"],["2027-04-16T20:05","2027-04-17T21:12","Chabbat"],["2027-04-21T20:12","2027-04-24T21:23","Pessah̲"],["2027-04-27T20:20","2027-04-29T21:31","Pessah̲"],["2027-04-30T20:24","2027-05-01T21:34","Chabbat"],["2027-05-07T20:33","2027-05-08T21:44","Chabbat"],["2027-05-14T20:41","2027-05-15T21:55","Chabbat"],["2027-05-21T20:50","2027-05-22T22:05","Chabbat"],["2027-05-28T20:57","2027-05-29T22:13","Chabbat"],["2027-06-04T21:03","2027-06-05T22:21","Chabbat"],["2027-06-10T21:08","2027-06-12T22:26","Chavou’ot"],["2027-06-18T21:11","2027-06-19T22:30","Chabbat"],["2027-06-25T21:13","2027-06-26T22:31","Chabbat"],["2027-07-02T21:12","2027-07-03T22:29","Chabbat"],["2027-07-09T21:09","2027-07-10T22:25","Chabbat"],["2027-07-16T21:05","2027-07-17T22:18","Chabbat"],["2027-07-23T20:58","2027-07-24T22:10","Chabbat"],["2027-07-30T20:50","2027-07-31T22:00","Chabbat"],["2027-08-06T20:41","2027-08-07T21:49","Chabbat"],["2027-08-13T20:30","2027-08-14T21:36","Chabbat"],["2027-08-20T20:18","2027-08-21T21:23","Chabbat"],["2027-08-27T20:06","2027-08-28T21:09","Chabbat"],["2027-09-03T19:52","2027-09-04T20:55","Chabbat"],["2027-09-10T19:39","2027-09-11T20:41","Chabbat"],["2027-09-17T19:25","2027-09-18T20:26","Chabbat"],["2027-09-24T19:11","2027-09-25T20:12","Chabbat"],["2027-10-01T18:58","2027-10-03T19:57","Roch Hachanah 5788 / Roch Hachanah"],["2027-10-08T18:44","2027-10-09T19:45","Chabbat"],["2027-10-10T18:40","2027-10-11T19:42","Yom Kippour"],["2027-10-15T18:31","2027-10-17T19:31","Soukkot"],["2027-10-22T18:19","2027-10-24T19:19","Chemini Atzéret / Simh̲at Torah"],["2027-10-29T18:08","2027-10-30T19:10","Chabbat"],["2027-11-05T16:57","2027-11-06T18:01","Chabbat"],["2027-11-12T16:48","2027-11-13T17:53","Chabbat"],["2027-11-19T16:41","2027-11-20T17:47","Chabbat"],["2027-11-26T16:36","2027-11-27T17:43","Chabbat"],["2027-12-03T16:32","2027-12-04T17:40","Chabbat"],["2027-12-10T16:31","2027-12-11T17:40","Chabbat"],["2027-12-17T16:32","2027-12-18T17:42","Chabbat"],["2027-12-24T16:35","2027-12-25T17:45","Chabbat"]],"hol":[["2026-12-04","H̲anoukah: 1 Bougie"],["2026-12-05","H̲anoukah: 2 Bougies"],["2026-12-06","H̲anoukah: 3 Bougies"],["2026-12-07","H̲anoukah: 4 Bougies"],["2026-12-08","H̲anoukah: 5 Bougies"],["2026-12-09","H̲anoukah: 6 Bougies"],["2026-12-10","H̲anoukah: 7 Bougies"],["2026-12-11","H̲anoukah: 8 Bougies"],["2026-12-12","H̲anoukah: 8ème jour"],["2027-03-22","Erev Pourim"],["2027-03-23","Pourim"],["2027-04-21","Erev Pessah̲"],["2027-04-22","Pessah̲ I"],["2027-04-23","Pessah̲ II"],["2027-04-24","Pessah̲ III (H̲’’M)"],["2027-04-25","Pessah̲ IV (H̲’’M)"],["2027-04-26","Pessah̲ V (H̲’’M)"],["2027-04-27","Pessah̲ VI (H̲’’M)"],["2027-04-28","Pessah̲ VII"],["2027-04-29","Pessah̲ VIII"],["2027-06-10","Erev Chavou’ot"],["2027-06-11","Chavou’ot I"],["2027-06-12","Chavou’ot II"],["2027-08-11","Erev Tich’ah beAv"],["2027-08-12","Tich’ah beAv"],["2027-10-01","Erev Roch Hachanah"],["2027-10-02","Roch Hachanah 5788"],["2027-10-03","Roch Hachanah II"],["2027-10-10","Erev Yom Kippour"],["2027-10-11","Yom Kippour"],["2027-10-15","Erev Soukkot"],["2027-10-16","Soukkot I"],["2027-10-17","Soukkot II"],["2027-10-18","Soukkot III (H̲’’M)"],["2027-10-19","Soukkot IV (H̲’’M)"],["2027-10-20","Soukkot V (H̲’’M)"],["2027-10-21","Soukkot VI (H̲’’M)"],["2027-10-22","Soukkot VII (Hochanah Rabbah)"],["2027-10-23","Chemini Atzéret"],["2027-10-24","Simh̲at Torah"],["2027-12-24","H̲anoukah: 1 Bougie"],["2027-12-25","H̲anoukah: 2 Bougies"],["2027-12-26","H̲anoukah: 3 Bougies"],["2027-12-27","H̲anoukah: 4 Bougies"],["2027-12-28","H̲anoukah: 5 Bougies"],["2027-12-29","H̲anoukah: 6 Bougies"],["2027-12-30","H̲anoukah: 7 Bougies"],["2027-12-31","H̲anoukah: 8 Bougies"]]}</script>
+<script type="application/json" id="d-schools">[{"id":"unine-economie-sport","ecole":"Université de Neuchâtel (UniNE) – Faculté des sciences économiques","programme":"Bachelor of Science en économie et sport","pays":"Suisse","ville":"Neuchâtel","format":"bachelor","domaine":"Économie / management du sport (90 ECTS sport + 90 ECTS économie, méthodes quantitatives en 1re année)","langue":"français","duree":"180 ECTS (bachelor, 3 ans)","prix":"Étudiant·e·s suisses (ou domicilié·e·s en Suisse à l'obtention de la maturité) : CHF 515.- par semestre ; étudiant·e·s étranger·ère·s : CHF 790.- par semestre","prix_chf_an":1030,"admission":"Diplôme suisse de fin d'études secondaires supérieures (maturité) ou titre jugé équivalent ; test d'aptitude physique : non trouvé sur la page du programme","stages":"Dès la 2e année : possibilité de faire un stage dans une organisation sportive (optionnel)","debouches":"Enseignement du sport, organisations sportives privées/publiques, fédérations nationales et internationales, organisation d'événements sportifs, activités physiques adaptées, entreprises de loisirs ; accès aux masters en management du sport","date_limite":"30 avril (délai général bachelors pour le semestre d'automne, publié sans année ; à reconfirmer pour 2027)","date_limite_iso":"2027-04-30","portes_ouvertes":"Journée d'information le mercredi 4 novembre 2026 (déjà passée) ; prochaine édition 2027 : non trouvé","portes_ouvertes_iso":null,"lien":"https://www.unine.ch/formation/bachelor-of-science-en-economie-et-sport","sources":["https://www.unine.ch/formation/bachelor-of-science-en-economie-et-sport","https://www.unine.ch/admission/taxes-universitaires/","https://www.unine.ch/admission/registration-and-conditions/","https://www.unine.ch/etudier/s-informer/journee-dinformation/"],"verifie_le":"2026-12-03","note":8,"raison_note":"Le meilleur compromis suisse : ~1 000 CHF/an, en français, à 1h30 de Genève, sport + économie avec méthodes quantitatives et stage possible — mais la data/IA n'est pas au cœur du cursus."},{"id":"unil-sciences-sport","ecole":"Université de Lausanne (UNIL) – Faculté SSP / Institut des sciences du sport (ISSUL)","programme":"Baccalauréat universitaire ès Sciences en sciences du mouvement et du sport (majeure) + mineure à choix (ex. Management HEC)","pays":"Suisse","ville":"Lausanne","format":"bachelor","domaine":"Sciences du sport ; ouverture management via la mineure HEC ; master avec orientation « Gestion du sport et des loisirs »","langue":"français","duree":"Bachelor (3 ans, 180 ECTS)","prix":"Taxes d'inscription aux cours et taxes semestrielles : CHF 580.– par semestre (année 2026-2027) ; examen préalable d'APS : Fr. 100.-","prix_chf_an":1160,"admission":"Immatriculation UNIL (maturité) + réussite obligatoire de l'examen préalable d'aptitudes physiques (agrès, éducation du mouvement, athlétisme, jeux, natation) ; brevet de sauvetage exigé au 30 novembre de la 1re année","stages":"non trouvé (pas de stage obligatoire mentionné sur la page du bachelor)","debouches":"Enseignement de l'éducation physique, entreprises privées (sport/santé, fitness, camps), associations et fédérations sportives (entraînement, gestion, communication), services publics des sports, offices du tourisme","date_limite":"Inscription à l'Université : 30 avril (délai publié sans année) ; examen préalable d'APS les 1er, 2 et 3 juillet 2027 (sous réserve)","date_limite_iso":"2027-04-30","portes_ouvertes":"Journées Découverte des Bachelors les 2 et 3 décembre 2026 (en cours / juste passées) ; édition 2027 : non trouvé","portes_ouvertes_iso":"2026-12-02","lien":"https://www.unil.ch/ssp/fr/home/menuinst/formations/bachelor/sciences-du-sport.html","sources":["https://www.unil.ch/ssp/fr/home/menuinst/formations/bachelor/sciences-du-sport.html","https://www.unil.ch/issul/fr/home/menuinst/formations/admission.html","https://www.unil.ch/unil/fr/home/menuinst/etudier/immatriculations-et-inscriptions/etudiants-unil/taxes.html","https://wp.unil.ch/decouverte/"],"verifie_le":"2026-12-03","note":7,"raison_note":"Pas cher, en français, à 45 min de Genève et la mineure Management HEC ajoute la dimension business — mais très orienté sciences du sport/enseignement, quasi pas de data, et l'examen physique est éliminatoire."},{"id":"hefsm-macolin-bsc-sport","ecole":"Haute école fédérale de sport de Macolin (HEFSM / EHSM)","programme":"Bachelor of Science HEFSM in Sports (spécialisation possible en management du sport)","pays":"Suisse","ville":"Macolin (Magglingen, BE)","format":"bachelor (HES)","domaine":"Sport : enseignement, sciences de l'entraînement, management du sport","langue":"allemand principalement, quelques cours en français (bonnes connaissances des deux langues exigées)","duree":"Bachelor (6 semestres)","prix":"CHF 900.00 par semestre (sans les cotisations HES-BE et association des étudiants) ; inscription au test d'aptitude : Fr 100.-","prix_chf_an":1800,"admission":"Maturité (gymnasiale, professionnelle ou spécialisée) + certificat premiers secours + Brevet Basis Pool SSS ; test d'aptitude d'une journée (motricité + compréhension écrite) ; 40 places maximum selon classement","stages":"5e semestre : semestre à l'étranger ou stage professionnel de longue durée (lié à la spécialisation management du sport ou didactique)","debouches":"Carrières dans le sport (enseignement, entraînement, management/organisation du sport) ; accès aux études de master","date_limite":"Inscription au test d'aptitude du 15 février au 30 avril 2027 ; test les 22/23/24 juin 2027 ; maturité à fournir au 15 juillet 2027 ; début du semestre 20 septembre 2027","date_limite_iso":"2027-04-30","portes_ouvertes":"Séance d'information en ligne le mardi 1er décembre 2026, 17h30-18h30 (déjà passée)","portes_ouvertes_iso":"2026-12-01","lien":"https://www.ehsm.admin.ch/fr/bachelor-of-science-ehsm-in-sports-fr","sources":["https://www.ehsm.admin.ch/fr/bachelor-of-science-ehsm-in-sports-fr","https://www.ehsm.admin.ch/fr/etudes-bachelor-en-sport","https://www.ehsm.admin.ch/fr/test-daptitude","https://www.ehsm.admin.ch/fr/seance-dinformation-bsc"],"verifie_le":"2026-12-03","note":5,"raison_note":"Très pro et pas cher, avec un vrai stage long et une spé management du sport, mais l'enseignement est surtout en allemand, seulement 40 places et la data reste marginale."},{"id":"reichman-econ-entrepreneurship-data-science","ecole":"Reichman University – Raphael Recanati International School (RRIS)","programme":"Double Major BA Economics & Entrepreneurship with Data Science (vertical « Sportech » au choix en 2e année)","pays":"Israël","ville":"Herzliya","format":"bachelor","domaine":"Data science, machine learning, économie et entrepreneuriat, avec un cours vertical Sportech","langue":"anglais","duree":"3 ans (6 semestres), 122 crédits","prix":"Tuition $20,900 USD per year (2027-2028) + $300 USD materials fee (School of Entrepreneurship) ; application fee $100 USD ; confirmation fee $1,050 USD (≈ 16 700 CHF/an de scolarité)","prix_chf_an":16700,"admission":"Dossier : relevés de notes du secondaire, test d'anglais si applicable, SAT/ACT optionnel, CV, essai (250-500 mots), 2 lettres de recommandation ; cours préparatoire de maths en 1re année ; admissions en continu","stages":"Capstone de 3e année avec l'industrie (dont data science en collaboration avec l'industrie, ou internship d'un an dans un fonds VC) ; stages proposés aux étudiants avec une bonne moyenne","debouches":"Postes de management et d'entrepreneuriat à forte composante analytique, data analyst, secteur public et privé","date_limite":"Application deadline: July 15, 2027 (rentrée 2027-2028)","date_limite_iso":"2027-07-15","portes_ouvertes":"non trouvé","portes_ouvertes_iso":null,"lien":"https://www.runi.ac.il/en/schools/rris/undergraduate/economics-entrepreneurship-with-data-science","sources":["https://runi.ac.il/media/iooptpme/mini-ba-2027_web.pdf","https://www.runi.ac.il/media/ukwj0nxd/ba-brochure_2026-27.pdf","https://www.runi.ac.il/en/schools/rris/undergraduate/economics-entrepreneurship-with-data-science"],"verifie_le":"2026-12-03","note":5,"raison_note":"Le seul vrai combo data/IA + sport-tech en anglais trouvé en Israël, avec projets industrie, mais à ~16 700 CHF/an il explose le budget et le sport n'y est qu'un cours optionnel (Sportech listé dans la brochure 2026-27, à reconfirmer pour 2027)."},{"id":"cruyff-data-analytics-sport-online","ecole":"Johan Cruyff Institute","programme":"Course in Data Analytics in Sport Online","pays":"Espagne (en ligne)","ville":"Barcelone / en ligne","format":"certificat court en ligne","domaine":"Data et IA appliquées au sport (fan engagement, performance analytics, IoT, machine learning & IA, blockchain)","langue":"anglais ou espagnol","duree":"5 semaines, 3 ECTS (10-12 h/semaine)","prix":"€ 685.- (Fees for the academic year 2026-27) (≈ 640 CHF)","prix_chf_an":640,"admission":"Inscription ouverte jusqu'au début du cours ; prérequis : non trouvé","stages":"Pas de stage ; phase pratique de 3 semaines (cas pratiques, « build your own analytics »)","debouches":"Complément de CV pour postes data/analytics dans les organisations sportives ; certificat Johan Cruyff Institute (blockchain)","date_limite":"Registration open until the start of the course : 8 juin 2027","date_limite_iso":"2027-06-08","portes_ouvertes":"non trouvé","portes_ouvertes_iso":null,"lien":"https://johancruyffinstitute.com/en/programa/course-in-data-analytics-in-sport-online/","sources":["https://johancruyffinstitute.com/en/programa/course-in-data-analytics-in-sport-online/"],"verifie_le":"2026-12-03","note":6,"raison_note":"Pile dans le thème sport + data/IA, en anglais, pas cher et faisable avant septembre 2027, mais c'est un module de 5 semaines : un complément, pas une formation principale."},{"id":"barca-intro-sports-analytics","ecole":"Barça Innovation Hub (FC Barcelona) – Barça Education","programme":"Introduction to Sports Analytics (Certificate)","pays":"Espagne (en ligne)","ville":"Barcelone / en ligne","format":"certificat en ligne","domaine":"Sports analytics : KPIs de performance, wearables, statistiques et analyse prédictive avec R/RStudio, communication de la data","langue":"anglais, espagnol","duree":"4 mois à partir de la date de début","prix":"675 € (≈ 635 CHF)","prix_chf_an":635,"admission":"non trouvé","stages":"Pas de stage ; pratique de R/RStudio et des données de wearables incluse","debouches":"Selon le site : compétences pour travailler dans une organisation sportive professionnelle (sports analytics)","date_limite":"non trouvé (prochaine session affichée : début le 7 décembre 2026 ; sessions 2027 non publiées)","date_limite_iso":null,"portes_ouvertes":"non trouvé","portes_ouvertes_iso":null,"lien":"https://barcainnovationhub.fcbarcelona.com/education/introduction-to-sports-analytics/","sources":["https://barcainnovationhub.fcbarcelona.com/education/introduction-to-sports-analytics/"],"verifie_le":"2026-12-03","note":6,"raison_note":"Le contenu le plus concret côté data sport (R, stats, wearables) pour ~635 CHF en anglais, mais simple certificat sans stage et sans date 2027 publiée."},{"id":"barca-business-intelligence-sports","ecole":"Barça Innovation Hub (FC Barcelona) – Barça Education","programme":"Business Intelligence in Sports (Certificate)","pays":"Espagne (en ligne)","ville":"Barcelone / en ligne","format":"certificat en ligne","domaine":"Business intelligence appliquée au sport : segmentation des fans, sponsoring, data visualisation (management du sport + data)","langue":"anglais, espagnol","duree":"2 mois à partir de la date de début (~5 semaines à 8-10 h/semaine selon la FAQ)","prix":"249 € (≈ 235 CHF)","prix_chf_an":235,"admission":"Pas de prérequis obligatoire ; bases en analyse de données recommandées","stages":"Pas de stage ; études de cas réels et exercices pratiques","debouches":"Selon le site : Sports Data Analyst, Business Intelligence Manager, Sports Marketing Analyst","date_limite":"non trouvé (prochaine session affichée : début le 7 décembre 2026 ; sessions 2027 non publiées)","date_limite_iso":null,"portes_ouvertes":"non trouvé","portes_ouvertes_iso":null,"lien":"https://barcainnovationhub.fcbarcelona.com/education/business-intelligence-in-sports/","sources":["https://barcainnovationhub.fcbarcelona.com/education/business-intelligence-in-sports/"],"verifie_le":"2026-12-03","note":5,"raison_note":"Très bon marché et à l'intersection management du sport + data, mais court, introductif et sans stage : à prendre comme un bonus, pas comme une formation."}]</script>
+<script type="application/json" id="d-osm">{"gva":{"m":["gwdyGg~wd@`WlT|AdBrEvGtApAd_@nWna@~Wf@Pa@_@ib@uXk^yVwAwA{E_HcBkByU}R","cq|xGc~wd@VhEIkE","oo|xGijwd@[oL","oo|xGijwd@?`@","_oayGghud@tPdLz@z@fCfEw@sBoAsA","ka`yGwasd@pC|Nu@cHc@oBqVos@","_f_yGy`qd@eS}h@sAaF","s{dyGg`pd@lGMvEJtGh@vG`A}DaAqJ_AcJIoMl@","_{cyG}|od@xKdD|BF","}bcyGsvod@??","s_cyGo|od@??","cfbyGk_pd@hBtALa@]UyA]eDmBiBi@mHjC","qdcyGwyod@uDfA","imbyGsmmd@}FeI_F}C[Cu@hBuA~AqCtAcBTqB?wD}@wBhFo@|@u@b@}A@iG}A_AFk@ZwAtBq@zCaFpGwA|CoCpEjCaDvBmE~DmFxAmF","wbcyGktod@jFjh@HvDUvB","imbyGsmmd@hP~T~EdGpAbAtAb@dKxFmDdOsHfq@qCpJ^k@^IQrA}J`i@cGp^","c}byG{|md@TXfCfA","c}byG{|md@j@sC","}cayG{qpd@}I~AaCx@{EdD_FhFaAd@s@F","}cayG{qpd@fMwB","kbbyGw}od@FO","y`byGq`pd@i@hA","gy_yGiwod@qYm\\{@[","_f_yGy`qd@dB|EJhA_BpKm@pA_CpC]t@qK`K","gy_yGiwod@Zd@","aeeyGmdld@nCiCzDcF","igeyG}iid@jKbQt@d@j@Cd@i@L}@g@uBqNgS","}zdyGywhd@xC~Et@Z|ACj@TrDzFnEdIRpFr@p@l@Dh@S\\u@DoAYwAkFeLwJeO}EmE","kodyGkuhd@cBcBm@Gi@Rg@x@Ix@F|@^bA","cuayGgmhd@a@NgBA{B[qBiAuAeBsFuM~DuDeAd@yExFfA]r@ZrEbK~BbCxBx@`EDb@PRUMa@SHA^","enbyGq~hd@sGdMoJvL{NfUk@\\","khbyGikgd@v@kEReDvRmgAxHqs@v@_EnCcJa@i@kJ_FkCO","usayGq~id@o@nE\\@","ewayGkvid@_B`DwAjBgGjE","ctayGglhd@jKmArDOiCIyHbA}BB","yu`yGajhd@aEuBaBk@}BUqBH","cbayGeohd@hBVpBt@tBpA|B~CzA\\vIyAzF_@j_AoJ~A_@fEqBtAUvVh@|DInASnBs@zCgCzS{WpAsB~DsKl@}@~@]hCO`KaDjS{D","{eayG{nhd@fEVfBh@lCxAbAHn@vD?xB_@`DuCdN","ol|xGo{hd@qDlAgCX_Xk@cBDqATmDhBaBb@q~@fJgEn@","yu`yGajhd@?J","}ucyGikgd@w@_A_FgM","kcdyGwugd@lEhI","}b~xGkvqd@bBgKrE_SlBeQbAyFrAuF`IqWn@_Dz@oJJiUl@aHjBqFxF{HrBiEpAiGZmG","wu}xGyhsd@`Ax@~CbAZ?UQyD{A","e}|xGi|rd@Vl@~OrR|QjP\\HQc@}QcPgP{RuDoD{By@}F{@","wh~xGwaqd@oCrEqB{CmMeE","mb_yGqwpd@~AsLfMbEhBxC","m__yGeeqd@D_@","yk_yGebpd@jBoAzAkB^gD","gm~xGc{pd@SZ","}b~xGkvqd@cAfH","wh~xGwaqd@`@aArAiH","o|zxGwpqd@v@oADs@i@gAw@Wx@zAG|AsDjJ}CjMr@b@|Cn@w@pJXnDtHjZ`I~P","qw{xGquqd@zEvEfG?r@a@p@qEh@sAz@MlCr@","qfzxGiqmd@NmDa@dD","yezxGimmd@w@_B","}gzxGwomd@lCvF","afzxGwvmd@VuGKcEcBaImCsF","kl~xGi`ld@|@`@w@{@","or{xGa~kd@uOlAmr@M}Fv@iGs@qBiB","{f~xG}{kd@^VxG|@bF_Alq@L~OoA","}~{xGezkd@|P_Bj_@o@VQB_@Ya@YLeXZ}R~@wDd@BlAd@DEuA","ob{xGykjd@wEd@}@l@{E`MyI|L","_lzxG__ld@zF@","}czxGabld@qERm@P","kmzxG{`ld@F|@"],"s":["{~`yGgewd@t@jDxAbE?`ANNPCbAlA{@{ACc@sA{CaBoFqAgIg@_Io@{C","it}xGihsd@m@OyGoF_Ae@mAKiFXkBLFjJJnABi@D}MEmXxCs\\hD{r@n@}GpBqJpCpCpGrDvGfKrDlExElH","w}}xGmrwd@fAmDA]SVwBpH}AdKmDht@yAlNiAhOMdDDlV","ez}xG}zwd@k@bA","k{}xGsxwd@~AsC","w}}xGmrwd@SO","oozxGcqvd@zCf@bAh@M_@q@]sBYk@DgA}D]}D?mJWiBk@aB}@oAeAu@kKaFaByB","su~xGaird@LfDpAt@bBvE_@kBcDiIyAaI}Jsc@cKcQmFcTCi@Pg@xDwCXs@HmNWeBiA}AqDmBwAOyC^}@MoS_S","iy`yGiwvd@FM","uy`yGgyvd@SJ","y~_yGo}od@oOl]uLuFmUwNqHuBkDqBeAjAuB|GaAfFeDdWwBtJmDtK","exbyGyymd@z@aDbCuGx@mDbGmb@zBuHp@qArCxAdJjCnSlMvMhGaAvAe@`Ba@fHcFbAuPm@kJn@cGGqDp@aJnCgAJ","}o_yGywld@e@\\mAtFoHxWm@b@aBd@aOo@{AWoEoDkBoByBuDbOia@tI_YpCeGpBm^zEeL","{x`yGm{md@_GfHwC|FkC~GiExQOz@Xc@`FmT","cb`yGylnd@vGpHz@RRlGbAxBe@}Po@nAAdB|_@}ChU|Eb@O`OyMR_@Qa@{@@hAn@rBtBvElGvUtk@","{x`yGm{md@~AsGx@sJ","ym~xG}dnd@RiCUcCeFxCc[dC_NgNa@{@","_c`yG{hnd@vA{@","ea`yGgvnd@yEy@yDeEo@YMH","kg`yGiand@_@Zq@~A{H|Wu@pAaMp\\nB`B","kg`yGiand@jEbYyApKKdCnAbXBfHO~F[rDqKly@","_a`yGegmd@xBeQh@wB|AwD","mw_yGyend@o@|A","el~xGcald@_BwAq@MgKwKiFmB}@oAuBcG}C}Cu@Ao@uGuAqH","uu_yGwhnd@GL","qa`yGatkd@PVBe@QgC","ab`yGalkd@`@gF`AjBPyAe@gA","_``yG{qkd@r@[Ru@","{x_yG{pjd@yD{XGeD","a_`yGkrkd@Hs@","a}_yGkvkd@U|@","{x_yG{pjd@pGxd@hB~Jh@dPx@fF{@b@_@IYg@SXj@h@b@FvAa@DWOUUXP\\","{qayGgajd@pFnDd@FzHsHvDoCnBa@pLm@","qhayG}{id@iAM","uq`yGqfid@??","yp`yGahid@h@}B","yr`yGo`id@KlLsA~G","uu~xG}erd@ExCtGySLw@EaAItAg@rB","}l~xGwyrd@C_H","mm|xGsosd@ZAfAo@T[[FiAl@sFbEwAbB_BrCuXnw@aNkK","oozxGcqvd@cBJcA\\qA`AcAxAuBfH{B~Em@fDcA`KmCxH_MxVgAtAeC`BqBrBuDjH}A|A","{}{xGkatd@|AeA","c~|xGizrd@t@Q","gd~xGipqd@_@\\w@KuAqAoAcBiB}D","gg_yGocqd@vDyA`Ab@","g__yGefqd@x@gG","qz~xGsuqd@{AdF","qz~xGsuqd@tCoJ","g__yGefqd@{@E","{m~xGgzpd@fTz\\\\Vm@gBcSg[","_g~xGwoqd@|@rA`B~ExF|IjEfOLzBxFmG`EkLkMcL","ez}xGe{pd@b@YdD_M","uv}xGc_pd@T_CrA}BlCzJqCtDmB{Ck@lOmEzMm@G_@b@IxE`ANpM\\","wi}xGmknd@aBkFg@yDkAeWoA{BlF_I|BoFv@i@x@OzB`@q@i@{@OaAJy@^oFdK","uv}xGc_pd@GvC","}s}xGkkpd@KjAgAlB@hC","}r}xGutod@QY","iu}xG}npd@zAjE","uw}xGs{od@Vf@","oa~xGksnd@{BCoGbE","gq_yGwuld@bA}@m@mK","op_yGocmd@`B^","om}xGoqnd@o@O","sl|xGoxld@gKgVoFqNuBgEuCqC","a}{xG{pod@WaDyBaBgBq@mE{@gMgAu@q@yAuCaA_A","{a}xGugpd@PK","a`{xGuupd@tHt@rHc@fDt@Tc@_@kABg@z@oAl@G","sf{xGixpd@sEfRc@nHBhJ","sm{xGgbpd@j@}D","k}{xGcsod@Q|ALTRSEWSA","{|{xGcpod@dGn@hDrAb@gC","{v}xGa|kd@nLiVhAsDxBsEjJsK","uwzxGejod@qDdC","ko{xG_lod@lAh@","_~zxG{eod@E`@PVXYMc@uJ_B_Cu@","y`{xGqfod@pAp@","{|zxGmeod@\\g@","qg{xGowmd@vT}Cv@s@t@zBlElIgIhLWMyGyLuHnFQOa@}L","ilzxGgald@wTu`@Gc@SIoAyB?_@","qg{xGowmd@d@|LGl@b@ZdAhBD^RDzRr]^t@Fp@","_f{xGuimd@KB","ob{xGwbmd@HM","}b{xGkdmd@KL","ye{xGugmd@JO","qgzxGipmd@qEuJLaCa@Li@p@","mdzxGegvd@Q_@","ohzxGqnvd@nBjE","_dzxGw}md@wB_@wAq@","cnzxG_|md@g@}A","umzxGa`nd@dBG","wp~xGidld@jC~B","wh~xGq}kd@l@pAp@f@|SpEtAh@bAnAxBvI?u@mAgFk@yAs@y@iAi@oTyEm@s@","eh}xGsdkd@XfAnApB~Tp\\jIx^T?L[mJk_@oWk`@wD{V","ki}xG{sld@SEkJnS}AtB","ag}xG_yld@yAxC","cj}xGusld@HP","ku}xGq_ld@g@nB","ci_yGcghd@k@gA","um_yGsehd@L_@","_m|xGwvld@vJdU^vB","c_|xG{|kd@M{@sKwW","em|xGixld@??","c`|xGkzkd@`@pLB`IXbCf@vAvAxAfBh@x@D|Bi@r@BhG|EVQIg@sDgBwAsAw@KaBb@_A?mCy@gAsAc@qBSkDQaS","gg{xGssjd@Kh@","_g{xGwqjd@|A|E","od|xGmaid@|O~q@","qd|xGafid@YAMV","er{xGgmgd@ePat@","kc{xGekjd@_BuF"],"tram":["q{}xGyxwd@oCrJqA|IoDht@eDl_@?be@O`CBjHPlCGxFiI~s@gClOqHbi@RrBh@^zLwDj@CxBjChCJ^NvA`F`@\\lAe@lCA^mBp@kAn@Q","ia~xGernd@~Oj@hKhKxb@vdA`@`KHbJ[f@sBLYm@Rm@VCjAn@^MTg@YeRYmBsb@cdAkJuJgA]kRc@iNfI}[hCcNiNm@}@wFiAeFcGwLsFwSqMoN{Ey@t@cCnImGtc@fBqK~C}UpCsJ\\c@f@GrCpArDfA","grbyG}gnd@d@}B","gzayGoxod@m@[","wv`yGybod@lEvB|D~El@hB`AzAnLhN|@JrOoALxBrA@TNvAh_@`BvMbHbIrL~K","cn|xGw`jd@wW}`@iCsJ_AcBwAw@yUkF{CqCe@{@eOmOcB_NeCut@Qu@aAYg@gBkBJoBt@iIxE_@?qCmA_E_@mAzAq@^uA|DRv@jAbB`@vD_IjW","{hbyGkkgd@xAiKlRgfAhHqp@~@eGpC}JhN__@|J{[Du@]kCqAwBCeAfAoCZWn@b@lBfC","ef`yGcqnd@ZR","}c`yG_ond@`@Td@S`@}CXc@\\ChDnAfIwExB{@|AGf@jBVTpBe@","s|_yG}snd@[W","ef`yGoqnd@Vd@","qd`yGkvnd@i@G","{``yGornd@I_A","sf`yGqtnd@It@Ll@","qd`yGavnd@g@H","ss`yGydmd@iN~^}ChLmIjt@_VduA","{g`yGsdnd@Cw@","u_~xGkrnd@e@]EmCUa@_Mi@iCoCk@?}LvDk@]OmBnH{h@|AuIpJyy@FuGOaCCaHLsC@kd@dDm_@nDit@zA_KdCmI","cw~xGq{pd@c@ZWAb@|@?|@","_|~xG_|pd@~Af@","}w~xGsvpd@Et@","cw~xGq{pd@L[","}r~xGi}nd@x@jA","kd_yGwvnd@SaC","}r~xGi}nd@]Y","yg_yG{ynd@C`BXjCBvIKl@s@`@","af_yGexnd@i@NK|@","ee_yGmznd@VjDkAjBKv@","}b_yG}xnd@}AV","qo~xGyynd@q@c@","eo~xG_znd@}@]","}r~xGi}nd@o@k@","cg_yGaond@LbBCfF|AOV{@","ad_yGcend@xA]nLeAzKaH","_g_yGugnd@Bp@XVxCU","_b_yGefnd@WIM_@","el~xGsynd@`DR`IHdEWxWuCbBCnBPfQ|Dt@hAdAvE|CdBlAdDZZvMkBzDoD\\KxKdCtBbCrAdEn@t@`BH]SsAIoBmFaCkC}K_CmEzDqMjB[WoAgD{CaBiAgFs@_AoOmDkD_@uBDgWrCwEZgA~AOtA[R","a}}xG}xnd@kDC","gb~xGgrnd@\\QHi@","sh~xGqrnd@?t@Y`@","wh~xGmynd@i@R?|@","ey|xG_~nd@ZXH|AXXr@MX[@y@[[","gx|xG}|nd@D`BRNXC","{pzxGgand@lB`GhHxN","amzxGo~md@lAtAZCPg@Ww@aBB","kizxG_}md@eBw@","olzxGi~md@zA~@","iizxGe}md@uAw@","qizxGq|md@gAs@","_l}xGkokd@~CzKnWl`@hYvnA","ao|xGu{ld@Qu@","}gzxGwsjd@mOzCwI|BYYqAmEaEoCoAmAw@MaBb@{@BqBa@gAw@q@kA]{AQ_H","k_|xGofkd@UN{AD","ms|xG_hjd@Oc@","ws{xGgqgd@iWchA","y~{xG_hkd@TjGd@~Al@|@lAv@jB\\p@AfBe@t@JlAjA~DhCtArEZ\\xI}BnO{C","uuzxGkojd@u@D","_dzxGoimd@iH{N{AaF"],"riv":["mt_yGq{od@EfE~@bEfAdPfBbLRh_@rA`FbEhHnA~EZrFWhLZvKbCbRpDzN~BnO@jFc@|DkIzYK|Mr@`GzBlEpFrGhGnE","kezxGc~sd@kAgJ","edzxGi}sd@gDwD","cfzxGsfwd@qCvF_Bp\\r@nFfChE","qdzxGgfqd@u@vBsArA{DnBgFdAgFmBcNyAwCXuCpBuAzDc@rDk@xWNtQg@bG}@nDyBxCm]~MmB~@eBpBmJvT}EtNcMhToDbJkBjI{@hIa@xHHtT","ejzxGadtd@kDwEiH@yFf@eOxGkGzEgCrD_ChHo@`FFhEl@`DfArBlFtAvGKrUvNdOpBfCdE"]},"lake":"ucyyGyqge@@vBJKl@h@B`@`Ar@Kw@XQbEfFdB~@hAxAxFtENf@ZNJc@dAZrBlAl@jAhCrAbBfCz@zCv@v@|AjElBgA~BN`Ap@nAzAhAhCvA~HpCxD\\|A|CnCjCjDh@Oh@r@r@RVyBnHkFhFcBzBBzMzG~ArAdJvCMj@xAhCK~@dA_B^t@nBNvHrDz@OhBr@fAn@N`Ah@]|@~AfDnB~BpC`B`At@pBd@@lBrArA^tD`F@rBC}@^pARQnAdKrDbK|@nL\\Vb@q@HTu@lCnAzBr@EtByCpCWxANb@]`AhAi@kANObACSjAf@kAdAL?[~Dw@?i@\\CS\\nE_B|@?j@h@|Ab@fHzGlArBA\\ZSQ`@^KrCpCnDrBvBhBFj@zDzB~FjBH^Ba@^AxAbAl@fAZRHWLJn@tAJIf@h@T]t@d@zDxGg@bA@p@`@R[SEi@XMJo@PRbAxCTnCRHQ[Ra@j@~A?r@Jk@|@xCDtBJYOYVU^xBWh@Xc@LVSPRIp@vCP?Tt@c@|BPNK{@d@}@VnA_@\\^OL^@bBJw@f@LVdApAj@ZnABc@XHd@d@Ib@Le@TLVTGf@FKx@`A?i@^Ht@dBC_@ZMFTQPVMTl@?Wb@PNj@LKp@x@Jr@TNKg@VTVl@I\\Z]d@XI\\VFGe@nA~@`@h@Ul@d@s@^`@Wj@Ze@Vj@So@NKNd@~DvDXvANLMWd@?rAbB@`@Dk@tCfDf@hB_@zA`@yA`AA|Bv@VjAb@^[a@NcA\\`@Eh@L_@xD~AbBvADQbB|@@hAFcA~EhDCr@Ni@f@z@^?~ArB@p@LWj@j@PfAA_AVNAp@FOtBjCLjAEuAbC~BrCnG`Ar@jEhAXz@M_@RArFdEbB`ChB`EHx@OVLMn@j@~@FnAdBd@bCg@~@?nAHmAb@k@VxASJd@CJf@}@xB\\{@RLo@xCDnABoA^C@lDMCBtC_@tBJPCc@XK@hAJWF|@JSNdGm@nBX?A}@b@MDrBVIUf@BhA[?Cb@F]Z?Tf@@`B^~AEbA_@P~@rCh@Q\\|@Kx@VlAMRRSYmAN_@n@jBSNFb@m@p@Nh@Ie@`Ay@lCbE~F`E|Bv@X~@f@Rh@IEQc@N[QJ_AjAPM`@P_@n@ZrEpCp@dCt@b@^U_@Nq@c@MeAZ_@z@h@Lf@|DbEvBKRZnAkARpAWoBsDVi@`@y@{@Jo@`B`@hDGTp@p@]fABtAdArFtAXTEd@Fc@NBjCrAPGVb@jAIhEaBVOEo@PKh@BH\\f@_@r@\\FOdATzHzC~AX~@l@Fj@PSLh@Pw@VCV`B^sAJf@Wn@RNT{A@\\z@NIpAx@^LsAd@DA`ART`DLRQbCf@VsARQjAL|BcC[EgAbASeAQBc@\\Cl@H}@~@}@l@G^iARZIdATHt@oEpAe@vAR@Yd@B_@Tt@@Aj@r@N[K?_@f@GTXA`@WEhCx@rE_AfCh@@OzD^dAh@t@nDj@q@d@DTYjBXjCdBBZr@l@jAZhCJ~Bt@~CfB|HvHMVx@l@GTf@J~NxLhJzLxF~DjAtDxBnBQi@sA_A`@wAdBlAE^LW`W`Qt@xA|@VHSd[jSTj@LfDB{@l@?^rFRBRdBg@v@VEFPH~DMhCa@pAm@u@KjAaB`ETZ{@dBJl@XCCm@pCsFNPnBiBXv@`A}@m@wBvAsCfFyEjEtLm@j@|JtXIJkGgG_@PYYaDvCFRj@i@tA|A?|@Jg@RDzAjBVdAHUt@Vl@l@d@`BxATz@zBFU^DZl@Hz@YnEu@b@]CM^z@hDPpNf@BUM[gNc@gCP]vCo@xB`Go@fAI|HV}Hl@o@|IzU}@jAbAaAzHtSLfB}ClR@zCwJ~Ii@m@?eAg@m@q@J{DkEd@{@q@q@N}@U{@eAo@s@ZiJmKj@aB{@pA{AS_F|@YkDJaB\\a@zBY\\TAg@cEp@S~B^vCMZmEv@BWQ@QJHNkTvDwBy@C[\\Wo@?_C{@eB?BY[R_BqBJQn@PV{@w@l@W[ONKYcDgAoACaAXaCxCHPS^uAdANf@k@r@SaAZYBu@k@fB}A|BwBX[K[ZB^iEdEQGJH_@n@Yi@d@_AeB~CmBp@W^iAC{@u@y@LQKFi@b@LZQ]Fg@e@CR{@FTgA^B?SUAg@p@qAOm@ZcCSCSkBMo@i@qB]_ABAp@_BCDqB`A@ZUwBJgCjCwDqD_BCBg@j@Um@LUn@cA@w@lAMc@b@c@?g@a@`A[EIVC[ETaALBVc@DDc@MBz@eA}@|@@f@aAb@n@kC_AxBo@TuBm@Ae@\\e@i@f@qAO?SCRaCa@JoAT?N`@Uk@WNMhAy@WJw@`@JUUg@jAuFUHu@ZYy@`ASAP_ACRcADeBs@ToAWlA[[Ks@Pi@x@NBQ{@Mq@lAqBq@F{@Iz@g@MLq@`@Oa@LUv@o@AkBkB}BmA{GdBYIIgBBrAo@QAm@j@}@_Ar@{AOoA_C_@MeALqBzAqCvFkBnBu@WF[X@mAO{@r@y@NiFPBoAZg@c@XG`A[XgAIPeAa@v@sBQK]THQQXEQIQ^SGOMF]iAsAS@\\Qe@LPu@Ul@q@OiEuGb@m@n@BTmAoAb@Ka@u@MK]]PoAoCeDgBp@_BKWo@pB[UHYOTOUf@[iAPoA[aE_BFWRR?USEOZaDoADa@MV[M\\KOQc@P[MZm@YX]ONeAh@Ne@YY~@]FuBu@kC_CcBaFuBoCuFoEE[]P_Bw@q@qAmBeKXgDMa@VYJmAOCa@r@q@oCRS|AXIrAfAaB`AFn@`AYTt@gA]b@k@u@oAq@sAPyBcAwM}BsLsCWg@cA?uAi@M{@i@GmIaFi@nAQKQP]g@Je@aA{@kF?NuBfAPh@mBuBdA{@KM]ILw@g@}AVi@~@Dj@LJ@y@|@s@Av@gA|AYYYD]eBDl@SRyAn@G[uAp@MUkA|@aExA[THb@Sh@}BtAS`@WGwCjBw@dAq@Qe@hAoH~AuCi@Kg@GNi@SGi@_AJa@aBmBiAUACVgAy@_Ad@i@oAiE]J]kCQ]_@b@g@w@WC_BCxAsAH_F_@qBs@U_JRM\\XnCImC?g@U}@|D}CpBeErA}DZe@\\iAK@[_BN_Cc@ENBSo@LwDk@ERaBuAyB[I_@kDsBgDoGmDeFm@yDf@_DOUa@TY[Nm@|@l@hAzBm@tDPxAn@aAHiCk@cCuG{Io@XDeBg@IgAqAe@sA{E_CBYwACoAu@_C{C@w@MPSs@a@FeBcBV}@g@B_AfB`@}AUa@l@oCKuAc@y@o@KbAv@P|Bk@tBg@GY~@m@Ci@a@P{DWxBgGkA_EmG@]{BuBEg@[D{GsFaBy@JO]?}C{BuEaFOP{@{@u@gBcAc@iA}CBq@kF_Ik@{A^oAsCmFSDeBuCsAm@k@D[]IRk@WcEyD{@M_FyF`@eCaA?i@t@{AYsDuB?WyD_BUL?[w@YCUOJ}Ai@IZGe@m@YBo@Qj@uAWoBHoA[s@aBa@HKc@{Bw@G]QRR{@{Ab@yBeAQe@GPoAqAIPIc@u@k@MEIj@aA_@C_@eCSo@g@Fi@s@IDYcA}@aBRkFuB?Vk@L[_@{@fAaDp@]MCNs@BJUODK]mDkA_@bA[J_AU}C_Ce@l@`@s@m@c@o@?aDsESgAsBmA_GuH_Bo@QP_A[[\\uAPEOu@v@i@s@Fd@w@j@]DUWwBf@sBs@oAgB}@Tw@Mk@VuAE{BXc@Ke@_AKb@{@h@eE\\mCMUG?[AVi@SuB{EdAoES?m@jDmA?mAe@{EmIq@k@eBMyAgCwDuB_Ba@u@qAYGB_@a@FkB{@C[gB@mCs@s@wBTu@n@e@q@^q@E}@sE]m@aGs@Ac@c@J}Bm@ATmCq@Ey@_@a@P{@qAeCc@n@OEq@mDLs@u@MqAuCmE?Qa@INuBk@kDeCkBsCPuAyCkAa@}AiAgBc@mAm@yFPe@cAoAAcAi@CmDqEUw@TCBT?]}Ak@o@q@kDeHD]sAyACo@[CgBoBa@@]iA}FmEYo@Pm@]ZEu@qBoAZyAsAEeA_@u@sC_BJyAk@Y~@a@qBeDLcBSCT}A_@WsAYh@{@c@A}@KLgBqADQ{@m@k@_HyBwCRcCKaBG`EQJgA[uDgFMkA}@c@Sw@{@k@e@iBZ_Aj@n@nAFh@d@|@e@{@FwBk@aA_AmAEmM_LcAyAaAuCWuCrDgCASm@\\QQ}B@{A]Wf@D{@{@n@o@YqA`@y@EuFsB{@_BKXSu@d@aAeA}Aw@t@gIgRc@_AMFSkAiAgAeGoN[}BVc@aCaHMoAa@VUq@R}Aa@zAw@eAq@?W_@OiJXs@QoAT_EKaCDaBb@u@o@VV[FqE|@mGj@HZuAvAmBaBfBa@m@n@_BJLBi@JJt@yCf@bBSr@d@qARJB~Ao@jBv@{AZkB]uB`@r@NEQyAHoK"}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+"use strict";
+/* ---------- utils ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const uid = () => Math.random().toString(36).slice(2, 9);
+const DAYS = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
+const DAYSL = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const hm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const localIso = d => ymd(d) + 'T' + hm(d);
+const parseLocal = s => { const m = String(s).match(/^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?/); return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : new Date(s); };
+const sod = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const sameDay = (a, b) => ymd(a) === ymd(b);
+const dayLabel = d => { const t = sod(new Date()); const diff = Math.round((sod(d) - t) / 864e5); if (diff === 0) return "aujourd'hui"; if (diff === 1) return 'demain'; if (diff === -1) return 'hier'; return DAYSL[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 4).replace(/\.$/, '') ; };
+const fullDay = d => DAYSL[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+const durTxt = min => min < 60 ? min + ' min' : Math.floor(min / 60) + 'h' + (min % 60 ? pad(min % 60) : '');
+const store = {
+  get(k, def) { try { const v = localStorage.getItem('friyday:' + k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
+  set(k, v) { try { localStorage.setItem('friyday:' + k, JSON.stringify(v)); } catch (e) {} }
+};
+function toast(msg, ms) { const r = $('#toastRoot'); r.innerHTML = '<div class="toast" role="status">' + esc(msg) + '</div>'; clearTimeout(toast.t); toast.t = setTimeout(() => { r.innerHTML = ''; }, ms || 3200); }
+function modal(html, onMount) {
+  const r = $('#modalRoot');
+  r.innerHTML = '<div class="modal" role="dialog" aria-modal="true"><div class="mbox">' + html + '</div></div>';
+  const m = r.firstChild;
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) closeModal(); });
+  if (onMount) onMount(m.firstChild);
+  const f = m.querySelector('input,select,textarea,button'); if (f) f.focus();
+}
+function closeModal() { $('#modalRoot').innerHTML = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#modalRoot').innerHTML) closeModal(); else if ($('#sheet').classList.contains('open')) toggleChat(false); } });
+
+/* ---------- embedded real data ---------- */
+const JEW = JSON.parse($('#d-jewish').textContent);
+const BLOCKS = JEW.blocks.map(b => ({ start: parseLocal(b[0]), end: parseLocal(b[1]), label: cleanHolLabel(b[2]) }));
+function cleanHolLabel(l) { if (l === 'Chabbat') return 'Chabbat'; const p = l.split(' / ').map(x => x.replace(/\s\d{4}$/, '').trim()); return Array.from(new Set(p)).join(' · '); }
+const HOLS = JEW.hol.map(h => ({ date: h[0], title: h[1] }));
+let SCHOOLS = JSON.parse($('#d-schools').textContent);
+const short = s => (s.ecole || '').split(/\s[–-]\s|\s\(/)[0];
+
+/* ---------- settings + state ---------- */
+const DEFAULT_SETTINGS = {
+  home: { label: '', lat: null, lon: null },
+  margin: 5, dayStart: 8, dayEnd: 22,
+  crit: { domaines: 'Sport + data/IA ; management du sport ; digital/IA ; journalisme sportif', formats: 'Bachelor, certificat court, cours en ligne ; idéalement avec stages', pays: 'Suisse et Israël en priorité ; Espagne ou ailleurs possible', langues: 'Français ou anglais', budget: 10000, rentree: 'Septembre 2027' }
+};
+const S = Object.assign({}, DEFAULT_SETTINGS, store.get('settings', {}));
+S.crit = Object.assign({}, DEFAULT_SETTINGS.crit, S.crit || {});
+const saveSettings = () => store.set('settings', S);
+const HOME_FALLBACK = { label: 'Eaux-Vives (adresse à saisir dans Réglages)', lat: 46.2009, lon: 6.1609 };
+const home = () => (S.home && S.home.lat ? S.home : HOME_FALLBACK);
+
+const st = {
+  view: 'home', calMode: 'week', calRef: sod(new Date()), srcOn: { google: true, mci: true, icloud: true },
+  mailAcc: 'all', mailCat: 'prio', mailSel: null, mailQuery: '', mailHits: null,
+  proposals: store.get('proposals', []), created: store.get('created', []), mailState: store.get('mailState', {}),
+  apps: store.get('apps', {}), chat: store.get('chat', [])
+};
+const persist = () => { store.set('proposals', st.proposals); store.set('created', st.created); store.set('mailState', st.mailState); store.set('apps', st.apps); store.set('chat', st.chat.slice(-60)); };
+
+/* ---------- calendars ---------- */
+const CALS = { google: 'Google Agenda', mci: 'Outlook MCI', icloud: 'iCloud' };
+function D(off, h, m) { const d = addD(sod(new Date()), off); d.setHours(h, m || 0, 0, 0); return d; }
+function sampleEvents() {
+  const E = (off, h, m, dur, title, cal, loc, note) => ({ id: 's' + off + '-' + h + '-' + m, title, cal, start: D(off, h, m), end: new Date(D(off, h, m).getTime() + dur * 60000), loc: loc || '', note: note || '', sample: true });
+  const list = [
+    E(-3, 9, 0, 60, 'Réunion équipe MCI', 'mci', 'Bureau MCI Sport'), E(-3, 14, 0, 120, 'Bloc dossier écoles', 'google'), E(-3, 19, 0, 90, 'Salle', 'icloud'),
+    E(-2, 10, 0, 120, 'Visite club partenaire', 'mci'), E(-2, 18, 0, 60, 'Appel parents', 'icloud'),
+    E(-1, 9, 0, 30, 'Stand-up MCI', 'mci'), E(-1, 13, 0, 60, 'Déjeuner', 'google', 'Place du Molard, Genève'), E(-1, 17, 0, 90, 'Foot', 'icloud', 'Centre sportif du Bout-du-Monde, Genève'),
+    E(0, 9, 30, 60, 'Call Clément Michon', 'mci', 'Teams', 'Point clubs semaine prochaine'), E(0, 12, 30, 60, 'Déjeuner avec Noam', 'google', 'Place du Molard, Genève'),
+    E(0, 14, 0, 60, 'Rdv conseiller banque', 'google', 'Rue du Rhône 50, Genève'), E(0, 16, 0, 60, 'Webinaire portes ouvertes', 'google', 'En ligne'), E(0, 19, 0, 90, 'Foot', 'icloud', 'Centre sportif du Bout-du-Monde, Genève'),
+    E(1, 9, 0, 30, 'Stand-up MCI', 'mci'), E(1, 13, 0, 60, 'Point hebdo MCI', 'mci', 'Bureau MCI Sport'),
+    E(2, 11, 0, 90, 'Brunch famille', 'icloud', 'Carouge, Genève'), E(2, 15, 0, 120, 'Bloc dossier écoles', 'google'),
+    E(3, 10, 0, 120, 'Visite club partenaire', 'mci', 'Stade de Genève, Lancy'), E(3, 18, 30, 60, 'Salle', 'icloud'),
+    E(4, 9, 0, 30, 'Stand-up MCI', 'mci'), E(4, 12, 0, 60, 'Déjeuner Clément', 'mci', 'Plainpalais, Genève'),
+    E(5, 14, 0, 60, 'Coiffeur', 'icloud', 'Rue de la Servette 20, Genève'), E(6, 10, 0, 60, 'Réunion équipe MCI', 'mci'),
+    E(8, 9, 30, 60, 'Call partenaires', 'mci'), E(9, 19, 0, 90, 'Foot', 'icloud', 'Centre sportif du Bout-du-Monde, Genève'), E(11, 10, 0, 120, 'Bloc dossier écoles', 'google')
+  ];
+  return list.filter(e => !inBlock(e.start, e.end));
+}
+const SAMPLE_EVENTS = sampleEvents();
+function allEvents() {
+  const made = st.created.map(e => Object.assign({}, e, { start: parseLocal(e.start), end: parseLocal(e.end) }));
+  return SAMPLE_EVENTS.concat(made).sort((a, b) => a.start - b.start);
+}
+function eventsBetween(a, b, all) { return allEvents().filter(e => e.end > a && e.start < b && (all || st.srcOn[e.cal])); }
+function inBlock(a, b) { return BLOCKS.find(x => a < x.end && b > x.start) || null; }
+function blocksBetween(a, b) { return BLOCKS.filter(x => x.end > a && x.start < b); }
+function nextBlock(from) { return BLOCKS.find(x => x.end > from) || null; }
+
+/* free-slot finder: 8h-22h, not on chabbat/yom tov, not over events or pending proposals, not in the past */
+function findSlots(durMin, from, to, max, opts) {
+  opts = opts || {};
+  const out = []; const now = new Date(); now.setMinutes(Math.ceil(now.getMinutes() / 15) * 15, 0, 0);
+  const busy = allEvents().map(e => [e.start, e.end]).concat(st.proposals.filter(p => p.status === 'pending').map(p => [parseLocal(p.start), parseLocal(p.end)]));
+  for (let d = sod(from); d <= to && out.length < (max || 5); d = addD(d, 1)) {
+    let t = new Date(d); t.setHours(opts.minHour || S.dayStart, 0, 0, 0);
+    const end = new Date(d); end.setHours(S.dayEnd, 0, 0, 0);
+    if (t < now) t = new Date(Math.max(t, now));
+    let found = 0;
+    while (t.getTime() + durMin * 60000 <= end.getTime() && out.length < (max || 5)) {
+      const e = new Date(t.getTime() + durMin * 60000);
+      const clash = busy.find(b => t < b[1] && e > b[0]) || inBlock(t, e);
+      if (clash) { t = new Date(Math.max(t.getTime() + 15 * 60000, (clash.end || clash[1]).getTime())); continue; }
+      out.push({ start: new Date(t), end: e }); found++;
+      if (opts.perDay && found >= opts.perDay) break;
+      t = new Date(e.getTime() + 60 * 60000);
+    }
+  }
+  return out;
+}
+
+/* ---------- proposals (nothing is written without a click) ---------- */
+function propose(p) {
+  const pr = Object.assign({ id: 'p' + uid(), status: 'pending', cal: 'google', createdAt: localIso(new Date()) }, p);
+  if (pr.start instanceof Date) pr.start = localIso(pr.start);
+  if (pr.end instanceof Date) pr.end = localIso(pr.end);
+  st.proposals.push(pr); persist(); refresh(); return pr;
+}
+function proposalWarn(p) {
+  const a = parseLocal(p.start), b = parseLocal(p.end);
+  const bl = inBlock(a, b);
+  if (bl) return 'Ça tombe pendant ' + bl.label + ' (' + fullDay(bl.start) + ' ' + hm(bl.start) + ' → ' + fullDay(bl.end) + ' ' + hm(bl.end) + ').';
+  if (a.getHours() < S.dayStart || b.getHours() + b.getMinutes() / 60 > S.dayEnd) return 'Hors de ta plage ' + S.dayStart + 'h–' + S.dayEnd + 'h.';
+  return '';
+}
+function acceptProposal(id) {
+  const p = st.proposals.find(x => x.id === id); if (!p) return;
+  const w = proposalWarn(p); if (w) { toast(w + ' Modifie le créneau.'); return; }
+  p.status = 'accepted';
+  if (p.kind === 'status') { st.apps[p.schoolId] = p.newStatus; toast('Suivi mis à jour : ' + p.newStatus); }
+  else { st.created.push({ id: 'c' + uid(), title: p.title, cal: p.cal, start: p.start, end: p.end, loc: p.loc || '', note: p.note || '', fromProposal: p.id }); toast('Ajouté à ' + CALS[p.cal] + ' (simulé dans le prototype).'); }
+  if (p.mailId) { st.mailState[p.mailId] = Object.assign({}, st.mailState[p.mailId], { task: true }); }
+  persist(); refresh();
+}
+function refuseProposal(id) { const p = st.proposals.find(x => x.id === id); if (!p) return; p.status = 'refused'; persist(); refresh(); toast('Refusé. Je ne le reproposerai pas.'); }
+function editProposal(id) {
+  const p = st.proposals.find(x => x.id === id); if (!p) return;
+  if (p.kind === 'status') { modal('<h2 class="sg" style="margin:0">Modifier le statut</h2><select class="f" id="mSt">' + APP_STATUSES.map(s => '<option' + (s === p.newStatus ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select><div class="row"><button class="btn ok" id="mOk">Valider</button><button class="btn" data-close>Annuler</button></div>', b => { $('#mOk', b).onclick = () => { p.newStatus = $('#mSt', b).value; persist(); closeModal(); acceptProposal(p.id); }; }); return; }
+  const a = parseLocal(p.start), b2 = parseLocal(p.end);
+  modal('<h2 class="sg" style="margin:0">Modifier avant de valider</h2>' +
+    '<label class="l" for="mT">Quoi</label><input class="f" id="mT" value="' + esc(p.title) + '">' +
+    '<div class="row"><div style="flex:1"><label class="l" for="mD">Jour</label><input class="f" type="date" id="mD" value="' + ymd(a) + '"></div>' +
+    '<div style="flex:1"><label class="l" for="mS">Début</label><input class="f" type="time" id="mS" value="' + hm(a) + '"></div>' +
+    '<div style="flex:1"><label class="l" for="mE">Fin</label><input class="f" type="time" id="mE" value="' + hm(b2) + '"></div></div>' +
+    '<label class="l" for="mC">Calendrier</label><select class="f" id="mC">' + Object.keys(CALS).map(k => '<option value="' + k + '"' + (k === p.cal ? ' selected' : '') + '>' + CALS[k] + '</option>').join('') + '</select>' +
+    '<p class="small muted" id="mW" style="margin:4px 0 0"></p>' +
+    '<div class="row"><button class="btn ok" id="mOk">Valider avec ces changements</button><button class="btn" id="mFree">Autre créneau libre</button><button class="btn" data-close>Annuler</button></div>', box => {
+      const upd = () => { const t = { start: $('#mD', box).value + 'T' + $('#mS', box).value, end: $('#mD', box).value + 'T' + $('#mE', box).value }; $('#mW', box).textContent = proposalWarn(t); };
+      ['#mD', '#mS', '#mE'].forEach(s => $(s, box).addEventListener('input', upd)); upd();
+      $('#mFree', box).onclick = () => { const dur = Math.max(15, (parseLocal(p.end) - parseLocal(p.start)) / 60000); const after = parseLocal($('#mD', box).value + 'T' + $('#mE', box).value); const s = findSlots(dur, after, addD(after, 14), 1, {})[0]; if (s) { $('#mD', box).value = ymd(s.start); $('#mS', box).value = hm(s.start); $('#mE', box).value = hm(s.end); upd(); } };
+      $('#mOk', box).onclick = () => { p.title = $('#mT', box).value.trim() || p.title; p.start = $('#mD', box).value + 'T' + $('#mS', box).value; p.end = $('#mD', box).value + 'T' + $('#mE', box).value; p.cal = $('#mC', box).value; const w = proposalWarn(p); if (w) { $('#mW', box).textContent = w; return; } persist(); closeModal(); acceptProposal(p.id); };
+    });
+}
+function propHTML(p, compact) {
+  const a = parseLocal(p.start), b = parseLocal(p.end);
+  const when = p.kind === 'status' ? 'Suivi candidature → ' + esc(p.newStatus) : esc(fullDay(a)) + ' · ' + hm(a) + '–' + hm(b) + ' · ' + esc(CALS[p.cal]);
+  const stTxt = p.status === 'accepted' ? '<span class="pill p-ecole">Validé</span>' : p.status === 'refused' ? '<span class="pill p-hidden">Refusé</span>' : '';
+  return '<div class="' + (compact ? 'prop' : 'card') + '" data-prop="' + esc(p.id) + '">' + (compact ? '' : '<span class="k">PROPOSITION · À VALIDER</span>') +
+    '<b>' + esc(p.title) + '</b><span class="small muted" style="font-weight:700">' + when + (p.why ? ' · ' + esc(p.why) : '') + '</span>' +
+    (p.status === 'pending' ? '<div class="row"><button class="btn ok sm" data-act="acc">Valider</button><button class="btn sm" data-act="edit">Modifier</button><button class="btn sm ghost" data-act="ref">Refuser</button></div>' : stTxt) + '</div>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const host = b.closest('[data-prop]'); if (!host) return;
+  const id = host.dataset.prop; const a = b.dataset.act;
+  if (a === 'acc') acceptProposal(id); else if (a === 'edit') editProposal(id); else if (a === 'ref') refuseProposal(id);
+});
+
+/* ---------- sample mails ---------- */
+const CAT = { mci: 'MCI Sport', ecole: 'École', rdv: 'Rdv & dates', admin: 'Admin perso', hidden: 'Masqué' };
+const CATORDER = { mci: 0, ecole: 1, rdv: 2, admin: 3, hidden: 9 };
+const APP_STATUSES = ['À envoyer', 'Envoyée', 'Réponse reçue', 'Acceptée', 'Refusée'];
+function sampleMails() {
+  const s1 = SCHOOLS[0] || { ecole: 'École A', id: '' }, s2 = SCHOOLS[1] || { ecole: 'École B', id: '' };
+  const M = (id, cat, acc, from, offH, subject, sum, todo, body, extra) => Object.assign({ id, cat, acc, from, date: new Date(Date.now() - offH * 3600e3), subject, sum, todo, body }, extra || {});
+  const dl = addD(sod(new Date()), 12);
+  return [
+    M('m1', 'mci', 'outlook', 'Clément Michon', 22, 'Planning clubs — tes dispos ?', 'Clément cale les visites clubs de la semaine prochaine. Il veut tes créneaux avant vendredi.', 'Lui envoyer 2–3 créneaux. T\'es en retard d\'un jour.',
+      'Salut,\n\nOn cale les visites clubs pour la semaine prochaine. Tu peux m\'envoyer tes dispos (2-3 créneaux) d\'ici vendredi ?\n\nMerci\nClément', { task: { title: 'Répondre à Clément (créneaux clubs)', dur: 15, cal: 'mci' }, replyTo: 'Clément' }),
+    M('m2', 'mci', 'outlook', 'Club partenaire', 30, 'Visuels saison : validation avant lundi', 'Le club attend ta validation des visuels de la saison.', 'Valider ou commenter les visuels avant lundi.',
+      'Bonjour,\n\nVous trouverez les visuels pour la saison. Merci de nous faire un retour avant lundi.\n\nCordialement', { task: { title: 'Valider les visuels du club', dur: 60, cal: 'mci' } }),
+    M('m3', 'ecole', 'gmail', 'Admissions · ' + short(s1), 2, 'Votre candidature : pièce manquante (exemple)', 'Il manque ta lettre de motivation pour compléter le dossier.', 'Envoyer la lettre de motivation avant le ' + dl.getDate() + ' ' + MONTHS[dl.getMonth()] + '.',
+      'Bonjour,\n\nVotre dossier est incomplet : merci de nous transmettre votre lettre de motivation avant le ' + fullDay(dl) + '.\n\nService des admissions\n\n[Mail d\'exemple généré pour le prototype]', { task: { title: 'Lettre de motivation · ' + short(s1), dur: 120, cal: 'google' }, schoolId: s1.id, statusHint: 'Réponse reçue' }),
+    M('m4', 'ecole', 'gmail', short(s2), 50, 'Séance d\'information en ligne (exemple)', 'Invitation à une séance d\'info en ligne sur le programme.', 'Décider si tu y vas. Je peux l\'ajouter à l\'agenda.',
+      'Bonjour,\n\nNous organisons une séance d\'information en ligne sur nos programmes. Inscription via notre site.\n\n[Mail d\'exemple généré pour le prototype]', { task: { title: 'Séance d\'info · ' + short(s2), dur: 60, cal: 'google' }, schoolId: s2.id }),
+    M('m5', 'rdv', 'gmail', 'Cabinet dentaire', 70, 'Confirmation de votre rendez-vous lundi 10:00', 'Rdv confirmé lundi à 10:00, Rue de la Terrassière 12.', 'L\'ajouter à l\'agenda.',
+      'Bonjour,\n\nNous vous confirmons votre rendez-vous lundi à 10h00.\nAdresse : Rue de la Terrassière 12, 1207 Genève.\n\nCabinet dentaire', { address: 'Rue de la Terrassière 12, 1207 Genève', event: { dayOfWeek: 1, h: 10, m: 0, dur: 45, title: 'Dentiste', cal: 'icloud' } }),
+    M('m6', 'admin', 'gmail', 'Opérateur mobile', 96, 'Votre facture de novembre : 59.90 CHF', 'Facture de 59.90 CHF à payer avant le 20.', 'Payer avant le 20.', 'Bonjour,\n\nVotre facture de 59.90 CHF est disponible. Échéance : le 20 du mois.\n', { task: { title: 'Payer facture mobile (59.90 CHF)', dur: 15, cal: 'icloud' } }),
+    M('m7', 'admin', 'gmail', 'Assurance maladie', 120, 'Décompte de prestations', 'Nouveau décompte disponible. Rien à payer.', 'Rien. Juste à archiver.', 'Bonjour,\n\nUn nouveau décompte est disponible dans votre espace client.\n'),
+    M('m8', 'hidden', 'gmail', 'Newsletter sport', 5, '-30% ce week-end seulement', 'Pub.', '', 'Promo.'),
+    M('m9', 'hidden', 'outlook', 'Webinar marketing', 26, 'Les 10 tendances du sport business', 'Newsletter.', '', 'Newsletter.'),
+    M('m10', 'hidden', 'gmail', 'Appli de running', 40, 'Ton récap de la semaine', 'Notification.', '', 'Récap.')
+  ];
+}
+let MAILS = sampleMails();
+const mailDone = m => !!(st.mailState[m.id] && (st.mailState[m.id].task || st.mailState[m.id].replied));
+function prioMails() { return MAILS.filter(m => m.cat !== 'hidden').sort((a, b) => (mailDone(a) - mailDone(b)) || (CATORDER[a.cat] - CATORDER[b.cat]) || (b.date - a.date)); }
+
+function proposeFromMail(m) {
+  if (m.event) {
+    let d = sod(new Date()); for (let i = 1; i < 8; i++) { const x = addD(d, i); if (x.getDay() === m.event.dayOfWeek) { d = x; break; } }
+    const a = new Date(d); a.setHours(m.event.h, m.event.m, 0, 0);
+    return propose({ title: m.event.title, start: a, end: new Date(a.getTime() + m.event.dur * 60000), cal: m.event.cal, loc: m.address || '', mailId: m.id, why: 'tiré du mail « ' + m.subject + ' »' });
+  }
+  const t = m.task || { title: m.subject, dur: 30, cal: 'google' };
+  const slot = findSlots(t.dur, new Date(), addD(new Date(), 21), 1)[0];
+  if (!slot) { toast('Aucun créneau libre dans les 3 semaines.'); return null; }
+  return propose({ title: t.title, start: slot.start, end: slot.end, cal: t.cal, mailId: m.id, why: 'premier créneau libre' });
+}
+
+/* ---------- HOME : Ta journée ---------- */
+function nextEvent() { const now = new Date(); return allEvents().find(e => e.start > now) || allEvents().find(e => e.end > now); }
+function curEvent() { const now = new Date(); return allEvents().find(e => e.start <= now && e.end > now); }
+function friydaySays() {
+  const now = new Date(); const today = eventsBetween(sod(now), addD(sod(now), 1), true);
+  const late = prioMails().filter(m => !mailDone(m) && m.todo && (now - m.date) > 18 * 3600e3);
+  const pend = st.proposals.filter(p => p.status === 'pending').length;
+  const parts = [];
+  parts.push(today.length ? today.length + ' rdv aujourd\'hui.' : 'Rien dans l\'agenda aujourd\'hui.');
+  if (late.length) parts.push(late.length === 1 ? 'Un mail traîne : ' + late[0].from + '. Fais-le maintenant.' : late.length + ' mails traînent. ' + late[0].from + ' d\'abord.');
+  if (pend) parts.push(pend + ' truc' + (pend > 1 ? 's' : '') + ' à valider.');
+  const bl = nextBlock(now); if (bl && bl.start - now < 36 * 3600e3 && bl.start > now) parts.push(bl.label + ' ' + dayLabel(bl.start) + ' à ' + hm(bl.start) + '. Rien de calé après.');
+  return parts.join(' ');
+}
+function renderHome() {
+  const now = new Date(); const nx = nextEvent();
+  let count = '—', nxt = 'Rien de prévu.';
+  const cur = curEvent();
+  if (nx) { const mins = Math.round((nx.start - now) / 60000); nxt = 'Prochain · ' + nx.title + ' ' + (sameDay(nx.start, now) ? 'à ' : dayLabel(nx.start) + ' ') + hm(nx.start); if (cur) nxt = 'En ce moment · ' + cur.title + ' jusqu\'à ' + hm(cur.end) + '. ' + nxt; count = mins <= 0 ? 'en cours' : mins < 60 ? mins + ' min' : Math.floor(mins / 60) + 'h' + pad(mins % 60); }
+  const today = eventsBetween(sod(now), addD(sod(now), 1), true);
+  const bl = nextBlock(now);
+  const pend = st.proposals.filter(p => p.status === 'pending');
+  const mails = prioMails().filter(m => !mailDone(m)).slice(0, 4);
+  const dls = schoolDeadlines().slice(0, 3);
+  $('#v-home').innerHTML = '<div class="bento">' +
+    '<div class="tile hero"><div class="t"><span>TA JOURNÉE · ' + esc(fullDay(now).toUpperCase()) + '</span><span id="aiDot"></span></div>' +
+      '<div><div style="font:700 15px Manrope,sans-serif;color:#B3ADA6">' + esc(nxt) + '</div><div class="count">' + esc(count) + '</div></div>' +
+      '<p class="say">' + esc(friydaySays()) + '</p>' +
+      '<div class="row">' + (mails[0] && mails[0].replyTo ? '<button class="btn ok" data-go="draft" data-id="' + mails[0].id + '">Répondre à ' + esc(mails[0].replyTo) + '</button>' : '') +
+      (nx && nx.loc && !/teams|en ligne|bureau/i.test(nx.loc) ? '<button class="btn" style="background:#262321;color:#fff" data-go="trip" data-to="' + esc(nx.loc) + '" data-at="' + localIso(nx.start) + '">Comment j\'y vais ?</button>' : '') + '</div></div>' +
+    '<div class="tile" style="grid-row:span 2"><div class="t"><span>AGENDA · AUJOURD\'HUI</span><button class="btn sm" data-go="agenda">Semaine</button></div>' +
+      (today.length ? today.map(e => '<button class="ag-item c-' + e.cal + '" style="border:0;text-align:left;width:100%" data-ev="' + esc(e.id) + '"><span class="h">' + hm(e.start) + '</span><span><b>' + esc(e.title) + '</b><span>' + esc(CALS[e.cal]) + (e.loc ? ' · ' + esc(e.loc) : '') + '</span></span></button>').join('') : '<p class="empty">Journée libre.</p>') + '</div>' +
+    '<div class="tile shabt"><div class="t"><span>' + (bl ? esc(bl.label.toUpperCase()) : 'CHABBAT') + '</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFD27A" stroke-width="1.8" aria-hidden="true"><path d="M8 22V11h3v11M13 22V11h3v11"/><path d="M9.5 8c-1-1-1-2.5 0-4 1 1.5 1 3 0 4zM14.5 8c-1-1-1-2.5 0-4 1 1.5 1 3 0 4z"/></svg></div>' +
+      (bl ? (bl.start <= now ? '<div class="big">en cours</div><div class="small" style="color:#DAD6F7;font-weight:700">Fin ' + esc(dayLabel(bl.end)) + ' ' + hm(bl.end) + '</div>' : '<div class="big">' + esc(DAYS[bl.start.getDay()]) + ' ' + hm(bl.start) + '</div><div class="small" style="color:#DAD6F7;font-weight:700">→ ' + esc(DAYS[bl.end.getDay()]) + ' ' + hm(bl.end) + ' · ' + esc(fullDay(bl.start)) + '. Agenda bloqué.</div>') : '<p>Pas de données.</p>') +
+      '<div class="small" style="color:#C7C2F0">Horaires Hebcal · Genève</div></div>' +
+    '<div class="tile"><div class="t"><span>ÉCOLES · DATES LIMITES</span><button class="btn sm" data-go="ecoles">Voir</button></div>' +
+      (dls.length ? dls.map(x => '<div style="display:flex;align-items:baseline;gap:10px"><span class="sg" style="white-space:nowrap;font-size:' + (x === dls[0] ? 34 : 18) + 'px;font-weight:700;color:var(--accink)">J-' + x.days + '</span><span class="small" style="font-weight:700">' + esc(x.label) + '</span></div>').join('') : '<p class="empty">Aucune date limite 2027 publiée pour l\'instant. Je surveille.</p>') + '</div>' +
+    '<div class="tile span2"><div class="t"><span>MAILS PRIORITAIRES</span><button class="btn sm" data-go="mail">Boîte</button></div>' +
+      (mails.length ? mails.map(m => '<button class="mrow" data-mail="' + m.id + '"><span class="pill p-' + m.cat + '">' + esc(CAT[m.cat]) + '</span><span class="s">' + esc(m.subject) + '</span><span class="small muted" style="font-weight:700">' + esc(m.from) + '</span></button>').join('') : '<p class="empty">Rien d\'urgent. Propre.</p>') + '</div>' +
+    '<div class="tile span2 valt"><div class="t"><span>À VALIDER</span><span>' + pend.length + '</span></div>' +
+      (pend.length ? pend.slice(0, 3).map(p => propHTML(p, true)).join('') : '<p class="empty" style="color:var(--accsofti)">Rien en attente. Ouvre un mail et fais « Créer la tâche », ou demande-moi « trouve-moi 2h cette semaine ».</p>') + '</div>' +
+  '</div>';
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { const k = g.dataset.go;
+    if (k === 'draft') { st.mailSel = g.dataset.id; show('mail'); askDraft(MAILS.find(m => m.id === g.dataset.id)); }
+    else if (k === 'trip') { goTrip(g.dataset.to, g.dataset.at ? parseLocal(g.dataset.at) : null); }
+    else show(k); return; }
+  const mm = e.target.closest('[data-mail]'); if (mm) { st.mailSel = mm.dataset.mail; show('mail'); return; }
+  const ev = e.target.closest('[data-ev]'); if (ev) { const x = allEvents().find(z => z.id === ev.dataset.ev); if (x) eventModal(x); }
+});
+function eventModal(x) {
+  modal('<span class="pill p-' + (x.cal === 'mci' ? 'mci' : x.cal === 'google' ? 'rdv' : 'admin') + '" style="align-self:flex-start">' + esc(CALS[x.cal]) + '</span><h2 class="sg" style="margin:0">' + esc(x.title) + '</h2><p style="margin:0;font-weight:700">' + esc(fullDay(x.start)) + ' · ' + hm(x.start) + '–' + hm(x.end) + '</p>' + (x.loc ? '<p class="muted" style="margin:0">' + esc(x.loc) + '</p>' : '') + (x.note ? '<p style="margin:0">' + esc(x.note) + '</p>' : '') +
+    '<div class="row">' + (x.loc && !/teams|en ligne|bureau/i.test(x.loc) ? '<button class="btn ok" id="mTrip">Comment j\'y vais ?</button>' : '') + '<button class="btn" data-close>Fermer</button></div>', b => { const t = $('#mTrip', b); if (t) t.onclick = () => { closeModal(); goTrip(x.loc, x.start); }; });
+}
+
+/* ---------- MAIL view ---------- */
+function mailList() {
+  let l = MAILS.filter(m => st.mailAcc === 'all' || m.acc === st.mailAcc);
+  if (st.mailHits) l = l.filter(m => st.mailHits.includes(m.id));
+  else if (st.mailCat === 'prio') l = l.filter(m => m.cat !== 'hidden'); else l = l.filter(m => m.cat === st.mailCat);
+  return l.sort((a, b) => (mailDone(a) - mailDone(b)) || (CATORDER[a.cat] - CATORDER[b.cat]) || (b.date - a.date));
+}
+function renderMail() {
+  const cnt = c => MAILS.filter(m => (st.mailAcc === 'all' || m.acc === st.mailAcc) && (c === 'prio' ? m.cat !== 'hidden' : m.cat === c)).length;
+  const list = mailList(); if (!st.mailSel || !MAILS.find(m => m.id === st.mailSel)) st.mailSel = (list[0] || {}).id;
+  const m = MAILS.find(x => x.id === st.mailSel);
+  const fb = (k, label, dot, on) => '<button class="fb' + (on ? ' on' : '') + '" data-mf="' + k + '"><span>' + (dot ? '<i style="background:' + dot + '"></i>' : '') + esc(label) + '</span><span class="sg small">' + (k.startsWith('acc:') ? '' : cnt(k)) + '</span></button>';
+  $('#v-mail').innerHTML = '<div class="mail">' +
+    '<div class="tile flt"><span class="k" style="padding:0 12px 4px">COMPTES</span>' +
+      ['all', 'gmail', 'outlook'].map(a => '<button class="fb' + (st.mailAcc === a ? ' on' : '') + '" data-ma="' + a + '">' + (a === 'all' ? 'Tous' : a === 'gmail' ? 'Gmail perso' : 'Outlook MCI') + '</button>').join('') +
+      '<span class="k" style="padding:14px 12px 4px">PRIORITÉ</span>' + fb('prio', 'Importants', '', st.mailCat === 'prio' && !st.mailHits) +
+      fb('mci', 'MCI Sport', 'var(--m)', st.mailCat === 'mci') + fb('ecole', 'Écoles', 'var(--e)', st.mailCat === 'ecole') + fb('rdv', 'Rdv & dates', 'var(--g)', st.mailCat === 'rdv') + fb('admin', 'Admin perso', 'var(--i)', st.mailCat === 'admin') +
+      '<div style="height:10px"></div>' + fb('hidden', 'Masqués (pub, newsletters)', '', st.mailCat === 'hidden') + '</div>' +
+    '<div class="tile" style="padding:12px"><form id="mSearch" class="row" style="flex-wrap:nowrap"><label class="sr" for="mq">Rechercher</label><input class="f" id="mq" placeholder="« le mail de l\'école sur les documents »" value="' + esc(st.mailQuery) + '"><button class="btn sm" type="submit">OK</button></form>' +
+      (st.mailHits ? '<div class="row small" style="font-weight:700">' + st.mailHits.length + ' résultat(s) <button class="btn sm ghost" id="mClr">Effacer</button></div>' : '') +
+      '<div class="ml">' + (list.length ? list.map(x => '<button class="mi' + (x.id === st.mailSel ? ' on' : '') + (mailDone(x) ? ' done' : '') + '" data-mi="' + x.id + '"><span class="top"><span class="pill p-' + x.cat + '">' + esc(CAT[x.cat]) + '</span>' + esc(x.from) + '<span class="sg muted" style="margin-left:auto;font-size:12px">' + esc(sameDay(x.date, new Date()) ? hm(x.date) : DAYS[x.date.getDay()] + ' ' + x.date.getDate()) + '</span></span><b style="font-size:14px">' + esc(x.subject) + '</b><span class="sum">' + esc(x.sum) + '</span></button>').join('') : '<p class="empty">Rien ici.</p>') + '</div></div>' +
+    '<div class="tile md" id="mDetail">' + (m ? mailDetail(m) : '<p class="empty">Choisis un mail.</p>') + '</div></div>';
+}
+function mailDetail(m) {
+  const msx = st.mailState[m.id] || {};
+  const sch = m.schoolId && SCHOOLS.find(s => s.id === m.schoolId);
+  return '<div class="row"><span class="pill p-' + m.cat + '">' + esc(CAT[m.cat]) + '</span><span class="small muted" style="font-weight:700">' + esc(m.from) + ' · ' + (m.acc === 'outlook' ? 'Outlook MCI' : 'Gmail') + ' · ' + esc(dayLabel(m.date)) + ' ' + hm(m.date) + '</span>' + (mailDone(m) ? '<span class="pill p-ecole">Traité</span>' : '') + '</div>' +
+    '<h2 class="sg" style="margin:0;font-size:28px;line-height:1.1">' + esc(m.subject) + '</h2>' +
+    (m.cat === 'hidden' ? '<p class="muted" style="margin:0">Masqué : pub ou newsletter. Je ne te dérange pas avec ça.</p>' :
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"><div class="box"><span class="k">RÉSUMÉ</span><span style="font-weight:600">' + esc(m.sum) + '</span></div><div class="box acc"><span class="k">CE QUE TU DOIS FAIRE</span><span style="font-weight:700">' + esc(m.todo || 'Rien.') + '</span></div></div>' +
+    '<div class="row">' + (m.task || m.event ? '<button class="btn ok" id="mTask">Créer la tâche</button>' : '') + '<button class="btn" id="mDraft">Rédiger une réponse</button>' + (m.address ? '<button class="btn" id="mGo">Comment j\'y vais ?</button>' : '') + (sch ? '<button class="btn" id="mStat">Mettre à jour le suivi</button>' : '') + '</div>') +
+    '<div id="mDraftBox">' + (msx.draft ? draftHTML(m, msx.draft) : '') + '</div>' +
+    '<details><summary class="small" style="font-weight:800;cursor:pointer">Voir le mail</summary><div class="body" style="margin-top:8px">' + esc(m.body) + '</div></details>';
+}
+function draftHTML(m, text) {
+  return '<div class="card" style="border:2px solid var(--ink)" data-draft="' + m.id + '"><span class="k">BROUILLON · RELIS AVANT D\'ENVOYER</span><label class="sr" for="dt-' + m.id + '">Brouillon</label><textarea class="f" id="dt-' + m.id + '">' + esc(text) + '</textarea><div class="row"><button class="btn ok" data-dr="send">Envoyer</button><button class="btn" data-dr="redo">Réécrire</button><button class="btn ghost" data-dr="cancel">Annuler</button></div></div>';
+}
+function askDraft(m) {
+  if (!m) return;
+  modal('<h2 class="sg" style="margin:0">Répondre à ' + esc(m.from) + '</h2><label class="l" for="dq">Tu veux dire quoi ?</label><input class="f" id="dq" placeholder="ex. je suis dispo jeudi matin"><div class="row"><button class="btn ok" id="dOk">Rédiger</button><button class="btn" data-close>Annuler</button></div>', b => {
+    const go = async () => { const want = $('#dq', b).value.trim(); if (!want) return; closeModal(); await makeDraft(m, want); };
+    $('#dOk', b).onclick = go; $('#dq', b).addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  });
+}
+async function makeDraft(m, want) {
+  let text = '';
+  const box = $('#mDraftBox'); if (box && st.view === 'mail') box.innerHTML = '<p class="thinking">Friyday rédige…</p>';
+  if (AI.sample) {
+    try {
+      const r = await AI.sample('Rédige une réponse courte en français à ce mail, ton naturel et direct, tutoiement si le mail tutoie. Ce que Yosh veut dire : "' + want + '". Signe exactement "Yosh". Ne renvoie QUE le texte du mail, sans objet ni commentaire.\n\nMail de ' + m.from + ' :\n' + m.body, { cache: false, modelTier: 'quick' });
+      text = (r.text || '').trim();
+    } catch (e) { text = ''; }
+  }
+  if (!text) { const hi = /^salut|^hello|^coucou/i.test(m.body) ? 'Salut ' + (m.replyTo || '') + ',' : 'Bonjour,'; text = hi.trim() + '\n\n' + want.charAt(0).toUpperCase() + want.slice(1) + (/[.!?]$/.test(want) ? '' : '.') + '\n\nYosh'; }
+  st.mailState[m.id] = Object.assign({}, st.mailState[m.id], { draft: text }); persist();
+  if (st.view === 'mail') renderMail();
+  return text;
+}
+document.addEventListener('click', e => {
+  const t = e.target;
+  const ma = t.closest('[data-ma]'); if (ma) { st.mailAcc = ma.dataset.ma; renderMail(); return; }
+  const mf = t.closest('[data-mf]'); if (mf) { st.mailCat = mf.dataset.mf; st.mailHits = null; st.mailQuery = ''; st.mailSel = null; renderMail(); return; }
+  const mi = t.closest('[data-mi]'); if (mi) { st.mailSel = mi.dataset.mi; renderMail(); if (innerWidth < 1100) $('#mDetail').scrollIntoView({ behavior: 'smooth' }); return; }
+  if (t.closest('#mClr')) { st.mailHits = null; st.mailQuery = ''; renderMail(); return; }
+  const m = MAILS.find(x => x.id === st.mailSel);
+  if (t.closest('#mTask') && m) { const p = proposeFromMail(m); if (p) toast('Proposé : ' + p.title + ' · ' + fullDay(parseLocal(p.start)) + ' ' + hm(parseLocal(p.start)) + '. Valide-le dans « Ta journée » ou l\'agenda.', 4500); return; }
+  if (t.closest('#mDraft') && m) { askDraft(m); return; }
+  if (t.closest('#mGo') && m) { goTrip(m.address, m.event ? null : null); return; }
+  if (t.closest('#mStat') && m) { const p = propose({ kind: 'status', schoolId: m.schoolId, newStatus: m.statusHint || 'Réponse reçue', title: 'Suivi ' + ((SCHOOLS.find(s => s.id === m.schoolId) || {}).ecole || '') + ' → ' + (m.statusHint || 'Réponse reçue'), start: localIso(new Date()), end: localIso(new Date()), mailId: m.id }); editProposal(p.id); return; }
+  const dr = t.closest('[data-dr]');
+  if (dr) { const host = dr.closest('[data-draft]'); const mm = MAILS.find(x => x.id === host.dataset.draft); const ta = host.querySelector('textarea');
+    if (dr.dataset.dr === 'send') { st.mailState[mm.id] = Object.assign({}, st.mailState[mm.id], { replied: true, draft: null, sent: ta.value }); persist(); toast('Envoi simulé : dans le prototype, rien ne part vraiment.', 4000); refresh(); }
+    else if (dr.dataset.dr === 'cancel') { st.mailState[mm.id] = Object.assign({}, st.mailState[mm.id], { draft: null }); persist(); refresh(); }
+    else askDraft(mm); }
+});
+document.addEventListener('input', e => { const ta = e.target.closest('[data-draft] textarea'); if (ta) { const id = ta.closest('[data-draft]').dataset.draft; st.mailState[id] = Object.assign({}, st.mailState[id], { draft: ta.value }); persist(); } });
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'mSearch') return; e.preventDefault();
+  const q = $('#mq').value.trim(); st.mailQuery = q; if (!q) { st.mailHits = null; renderMail(); return; }
+  st.mailHits = await searchMails(q); renderMail();
+});
+async function searchMails(q) {
+  if (AI.sample) {
+    try {
+      const idx = MAILS.map(m => ({ id: m.id, de: m.from, objet: m.subject, resume: m.sum, categorie: CAT[m.cat], date: ymd(m.date) }));
+      const r = await AI.sample.json('Voici des mails (JSON). Renvoie un tableau JSON des id qui répondent à la recherche "' + q + '", du plus pertinent au moins pertinent. Tableau vide si rien.\n' + JSON.stringify(idx), { cache: false, modelTier: 'quick' });
+      if (Array.isArray(r)) return r.filter(id => MAILS.find(m => m.id === id));
+    } catch (e) {}
+  }
+  const w = q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/\W+/).filter(x => x.length > 2 && !['les', 'des', 'sur', 'mail', 'mails', 'une', 'pour', 'avec'].includes(x));
+  return MAILS.map(m => { const h = (m.from + ' ' + m.subject + ' ' + m.sum + ' ' + m.body + ' ' + CAT[m.cat]).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); return [m.id, w.filter(x => h.includes(x)).length]; }).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+}
+
+/* ---------- AGENDA ---------- */
+const HSTART = 7, HEND = 23, PXH = 52;
+function calRange() {
+  const r = sod(st.calRef);
+  if (st.calMode === 'day') return [r, addD(r, 1), 1];
+  if (st.calMode === 'week') { const m = addD(r, -((r.getDay() + 6) % 7)); return [m, addD(m, 7), 7]; }
+  const f = new Date(r.getFullYear(), r.getMonth(), 1); const s = addD(f, -((f.getDay() + 6) % 7));
+  return [s, addD(s, 42), 42];
+}
+function calTitle() {
+  const [a, b] = calRange();
+  if (st.calMode === 'day') return fullDay(a);
+  if (st.calMode === 'month') { const r = st.calRef; return MONTHS[r.getMonth()].replace(/^./, c => c.toUpperCase()) + ' ' + r.getFullYear(); }
+  const e = addD(b, -1); return a.getDate() + (a.getMonth() !== e.getMonth() ? ' ' + MONTHS[a.getMonth()] : '') + ' – ' + e.getDate() + ' ' + MONTHS[e.getMonth()] + ' ' + e.getFullYear();
+}
+function renderAgenda() {
+  const [a, b, n] = calRange(); const now = new Date();
+  const pend = st.proposals.filter(p => p.status === 'pending' && p.kind !== 'status');
+  let html = '<div class="toolbar"><div class="seg" role="group" aria-label="Vue">' + [['day', 'Jour'], ['week', 'Semaine'], ['month', 'Mois']].map(m => '<button data-cm="' + m[0] + '"' + (st.calMode === m[0] ? ' class="on"' : '') + '>' + m[1] + '</button>').join('') + '</div>' +
+    '<button class="btn sm" data-cn="-1" aria-label="Précédent">‹</button><button class="btn sm" data-cn="0">Aujourd\'hui</button><button class="btn sm" data-cn="1" aria-label="Suivant">›</button>' +
+    '<b class="sg" style="font-size:20px;margin:0 6px">' + esc(calTitle()) + '</b><span style="flex:1"></span>' +
+    Object.keys(CALS).map(k => '<button class="chip c-' + k + (st.srcOn[k] ? '' : ' off') + '" data-src="' + k + '" aria-pressed="' + st.srcOn[k] + '"><i></i>' + esc(CALS[k]) + '</button>').join('') +
+    '<button class="btn ok sm" id="findBtn">Trouver un créneau</button></div>';
+  if (pend.length) html += '<div class="tile" style="margin-bottom:12px;gap:8px"><div class="t"><span>À VALIDER · ' + pend.length + '</span></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px">' + pend.map(p => propHTML(p, true)).join('') + '</div></div>';
+  if (st.calMode === 'month') {
+    html += '<div class="cal"><div class="calh" style="grid-template-columns:repeat(7,minmax(0,1fr))">' + DAYS.slice(1).concat(DAYS[0]).map(d => '<div>' + esc(d) + '</div>').join('') + '</div><div class="month">';
+    for (let i = 0; i < 42; i++) {
+      const d = addD(a, i), de = addD(d, 1); const evs = eventsBetween(d, de);
+      const sh = blocksBetween(d, de).find(x => x.start <= new Date(d.getTime() + 12 * 3600e3) && x.end >= new Date(d.getTime() + 12 * 3600e3));
+      const pp = pend.filter(p => sameDay(parseLocal(p.start), d));
+      html += '<button class="mc' + (d.getMonth() !== st.calRef.getMonth() ? ' out' : '') + (sameDay(d, now) ? ' today' : '') + (sh ? ' sh' : '') + '" data-day="' + ymd(d) + '"><span class="n">' + d.getDate() + '</span>' +
+        (sh ? '<span class="small muted" style="font-weight:800;font-size:10.5px">' + esc(sh.label) + '</span>' : '') +
+        evs.slice(0, 3).map(e => '<span class="mev c-' + e.cal + '">' + hm(e.start) + ' ' + esc(e.title) + '</span>').join('') + (evs.length > 3 ? '<span class="small muted">+' + (evs.length - 3) + '</span>' : '') +
+        pp.map(p => '<span class="mev" style="background:var(--accsoft);color:var(--accsofti)">? ' + esc(p.title) + '</span>').join('') + '</button>';
+    }
+    html += '</div></div>';
+  } else {
+    const cols = '52px repeat(' + n + ',minmax(0,1fr))';
+    html += '<div class="cal"><div class="calh" style="grid-template-columns:' + cols + '"><div></div>';
+    for (let i = 0; i < n; i++) { const d = addD(a, i); html += '<div' + (sameDay(d, now) ? ' class="today"' : '') + '>' + esc(DAYS[d.getDay()]) + ' ' + d.getDate() + '</div>'; }
+    html += '</div><div class="calb" id="calb" style="grid-template-columns:' + cols + ';height:' + ((HEND - HSTART) * PXH) + 'px"><div class="hcol">';
+    for (let h = HSTART + 1; h < HEND; h++) html += '<div style="top:' + ((h - HSTART) * PXH) + 'px">' + pad(h) + 'h</div>';
+    html += '</div>';
+    const y = d => ((d.getHours() + d.getMinutes() / 60) - HSTART) * PXH;
+    for (let i = 0; i < n; i++) {
+      const d = addD(a, i), d0 = new Date(d), d1 = new Date(d); d0.setHours(HSTART, 0, 0, 0); d1.setHours(HEND, 0, 0, 0);
+      html += '<div class="dcol' + (sameDay(d, now) ? ' today' : '') + '" data-dcol="' + ymd(d) + '">';
+      for (let h = HSTART + 1; h < HEND; h++) html += '<div class="hl" style="top:' + ((h - HSTART) * PXH) + 'px"></div>';
+      blocksBetween(d0, d1).forEach(bl => { const s = bl.start < d0 ? d0 : bl.start, e = bl.end > d1 ? d1 : bl.end; html += '<div class="blk" style="top:' + y(s) + 'px;height:' + (y(e) - y(s)) + 'px">' + esc(bl.label.toUpperCase()) + (bl.start >= d0 ? ' · DÈS ' + hm(bl.start) : '') + (bl.end <= d1 ? ' · FIN ' + hm(bl.end) : '') + '</div>'; });
+      const evs = eventsBetween(d0, d1);
+      // simple overlap columns
+      const lanes = []; evs.forEach(e => { let l = lanes.findIndex(end => end <= e.start); if (l < 0) { l = lanes.length; lanes.push(e.end); } else lanes[l] = e.end; e._lane = l; });
+      const L = Math.max(1, lanes.length);
+      evs.forEach(e => { const s = e.start < d0 ? d0 : e.start, en = e.end > d1 ? d1 : e.end; html += '<button class="ev c-' + e.cal + '" data-ev="' + esc(e.id) + '" style="top:' + y(s) + 'px;height:' + Math.max(22, y(en) - y(s) - 2) + 'px;left:calc(' + (e._lane * 100 / L) + '% + 3px);right:auto;width:calc(' + (100 / L) + '% - 6px)"><b>' + esc(e.title) + '</b><span>' + hm(e.start) + '–' + hm(e.end) + (n === 1 && e.loc ? ' · ' + esc(e.loc) : '') + '</span></button>'; });
+      pend.filter(p => sameDay(parseLocal(p.start), d)).forEach(p => { const s = parseLocal(p.start), en = parseLocal(p.end); html += '<button class="ev prop" data-pe="' + p.id + '" style="top:' + y(s) + 'px;height:' + Math.max(22, y(en) - y(s) - 2) + 'px"><b>? ' + esc(p.title) + '</b><span>' + hm(s) + '–' + hm(en) + ' · à valider</span></button>'; });
+      if (sameDay(d, now) && now.getHours() >= HSTART && now.getHours() < HEND) html += '<div class="now" style="top:' + y(now) + 'px"></div>';
+      html += '</div>';
+    }
+    html += '</div></div>';
+  }
+  html += '<p class="small muted" style="margin-top:10px">Zones hachurées : Chabbat et fêtes (Hebcal, Genève, havdala à la tombée de la nuit). Rien n\'y est proposé. Les créneaux proposés restent entre ' + S.dayStart + 'h et ' + S.dayEnd + 'h.</p>';
+  $('#v-agenda').innerHTML = html;
+  const cb = $('#calb'); if (cb) cb.scrollTop = Math.max(0, (Math.min(Math.max(now.getHours(), 8), 18) - HSTART - 1) * PXH);
+}
+document.addEventListener('click', e => {
+  const t = e.target;
+  const cm = t.closest('[data-cm]'); if (cm) { st.calMode = cm.dataset.cm; renderAgenda(); return; }
+  const cn = t.closest('[data-cn]'); if (cn) { const k = +cn.dataset.cn; if (!k) st.calRef = sod(new Date()); else if (st.calMode === 'month') st.calRef = new Date(st.calRef.getFullYear(), st.calRef.getMonth() + k, 1); else st.calRef = addD(st.calRef, k * (st.calMode === 'day' ? 1 : 7)); renderAgenda(); return; }
+  const sr = t.closest('[data-src]'); if (sr) { st.srcOn[sr.dataset.src] = !st.srcOn[sr.dataset.src]; renderAgenda(); return; }
+  const dd = t.closest('[data-day]'); if (dd) { st.calRef = parseLocal(dd.dataset.day + 'T00:00'); st.calMode = 'day'; renderAgenda(); return; }
+  const pe = t.closest('[data-pe]'); if (pe) { editProposal(pe.dataset.pe); return; }
+  if (t.closest('#findBtn')) { findModal(); return; }
+});
+function findModal(pre) {
+  pre = pre || {};
+  modal('<h2 class="sg" style="margin:0">Trouver un créneau</h2>' +
+    '<label class="l" for="fT">Pour quoi ?</label><input class="f" id="fT" value="' + esc(pre.title || '') + '" placeholder="ex. Préparer le dossier UNIL">' +
+    '<div class="row"><div style="flex:1"><label class="l" for="fD">Durée</label><select class="f" id="fD">' + [30, 60, 90, 120, 180].map(m => '<option value="' + m + '"' + (m === (pre.dur || 120) ? ' selected' : '') + '>' + durTxt(m) + '</option>').join('') + '</select></div>' +
+    '<div style="flex:1"><label class="l" for="fW">Quand</label><select class="f" id="fW"><option value="7">Cette semaine</option><option value="14">2 semaines</option><option value="30">Ce mois</option></select></div>' +
+    '<div style="flex:1"><label class="l" for="fC">Calendrier</label><select class="f" id="fC">' + Object.keys(CALS).map(k => '<option value="' + k + '">' + CALS[k] + '</option>').join('') + '</select></div></div>' +
+    '<div id="fOut" style="display:flex;flex-direction:column;gap:6px"></div><div class="row"><button class="btn ok" id="fGo">Chercher</button><button class="btn" data-close>Fermer</button></div>', box => {
+      const go = () => {
+        const dur = +$('#fD', box).value; const sl = findSlots(dur, new Date(), addD(new Date(), +$('#fW', box).value), 4, { perDay: 1 });
+        $('#fOut', box).innerHTML = sl.length ? '<span class="k">LIBRE (HORS CHABBAT, ' + S.dayStart + 'H–' + S.dayEnd + 'H)</span>' + sl.map((s, i) => '<button class="btn" style="justify-content:space-between" data-si="' + i + '">' + esc(fullDay(s.start)) + '<b>' + hm(s.start) + '–' + hm(s.end) + '</b></button>').join('') : '<p class="empty">Rien de libre sur cette période.</p>';
+        $$('[data-si]', box).forEach(bt => bt.onclick = () => { const s = sl[+bt.dataset.si]; closeModal(); const p = propose({ title: $('#fT', box).value.trim() || 'Bloc de travail', start: s.start, end: s.end, cal: $('#fC', box).value, why: 'créneau libre' }); toast('Proposé. Valide-le pour l\'ajouter.'); show('agenda'); });
+      };
+      $('#fGo', box).onclick = go; go();
+    });
+}
+
+/* ---------- capabilities ---------- */
+const AI = { sample: null, mcp: null, downloads: null };
+function setAiState() { const s = $('#aiState'); if (s) s.textContent = AI.sample ? 'IA connectée' : 'mode hors IA'; }
+
+/* Firecrawl relay: the page can't call APIs directly (sandbox), so it reads JSON through the Firecrawl connector */
+const FC_CACHE = {};
+function findRaw(o, depth) {
+  if (o == null || (depth || 0) > 6) return null;
+  if (typeof o === 'string') return o;
+  if (Array.isArray(o)) { for (const x of o) { const r = findRaw(x, (depth || 0) + 1); if (r) return r; } return null; }
+  if (typeof o === 'object') {
+    for (const k of ['rawHtml', 'html', 'markdown', 'text', 'content']) if (typeof o[k] === 'string') return o[k];
+    for (const k of Object.keys(o)) { const r = findRaw(o[k], (depth || 0) + 1); if (r) return r; }
+  }
+  return null;
+}
+function parseJsonLoose(s) {
+  try { return JSON.parse(s); } catch (e) {}
+  const t = s.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  try { return JSON.parse(t); } catch (e) {}
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e) {} }
+  return null;
+}
+async function fcJson(url, objective, ttlMs) {
+  const c = FC_CACHE[url]; if (c && Date.now() - c.t < (ttlMs || 60e3)) return c.v;
+  if (!AI.mcp) { const e = new Error('no_mcp'); e.code = 'no_mcp'; throw e; }
+  const res = await AI.mcp.callTool('Firecrawl', 'firecrawl_scrape', { url, formats: ['rawHtml'], maxAge: 0, objective });
+  let p = res && res.payload; if (typeof p === 'string') { const j = parseJsonLoose(p); if (j && !j.connections && !j.stationboard && !j.results && !j.stations) p = j; else if (j) { FC_CACHE[url] = { t: Date.now(), v: j }; return j; } }
+  const raw = findRaw(p); const v = raw ? parseJsonLoose(raw) : null;
+  if (!v) { const e = new Error('bad_payload'); e.code = 'bad_payload'; throw e; }
+  FC_CACHE[url] = { t: Date.now(), v }; return v;
+}
+function fcErrText(e) {
+  const c = e && e.code;
+  if (c === 'no_mcp' || c === 'not_granted') return 'Il faut autoriser le connecteur Firecrawl pour cette page (c\'est lui qui va chercher les horaires TPG en direct).';
+  if (c === 'needs_reauth') return 'Le connecteur Firecrawl doit être reconnecté dans les réglages de Claude.';
+  if (c === 'server_not_connected') return 'Le connecteur Firecrawl n\'est pas connecté à ton compte Claude.';
+  if (c === 'approval_required') return 'Claude attend ton accord pour utiliser Firecrawl. Accepte et réessaie.';
+  if (c === 'server_unavailable') return 'Firecrawl ne répond pas. Réessaie dans un instant.';
+  return 'Pas réussi à lire les horaires (' + esc(c || (e && e.message) || 'erreur') + ').';
+}
+
+/* ---------- polyline + map ---------- */
+function decodePoly(str) {
+  let i = 0, lat = 0, lng = 0; const out = [];
+  while (i < str.length) {
+    let b, s = 0, r = 0; do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << s; s += 5; } while (b >= 32); lat += (r & 1) ? ~(r >> 1) : (r >> 1);
+    s = 0; r = 0; do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << s; s += 5; } while (b >= 32); lng += (r & 1) ? ~(r >> 1) : (r >> 1);
+    out.push([lat / 1e5, lng / 1e5]);
+  }
+  return out;
+}
+const LINE_COLORS = { '12': '#F28C00', '14': '#7B3FA0', '15': '#8B5A2B', '17': '#00A6A6', '18': '#D1007A' };
+const lineColor = (cat, num) => LINE_COLORS[num] || (cat === 'T' ? '#1E5BC6' : '#5B6470');
+let MAP = null, tripLayer = null, homeMk = null;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || null;
+function initMap() {
+  if (MAP || typeof L === 'undefined') { if (MAP) setTimeout(() => MAP.invalidateSize(), 50); return; }
+  const OSM = JSON.parse($('#d-osm').textContent);
+  MAP = L.map('map', { zoomControl: true, attributionControl: true, minZoom: 12, maxZoom: 17, maxBounds: [[46.15, 6.06], [46.26, 6.24]] }).setView([home().lat, home().lon], 14);
+  MAP.attributionControl.setPrefix(false).addAttribution('© contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>');
+  const water = css('--water') || '#B9D6E8', road = css('--road') || '#FFFFFF';
+  L.polygon(decodePoly(OSM.lake), { stroke: false, fillColor: water, fillOpacity: 1, interactive: false }).addTo(MAP);
+  OSM.gva.riv.forEach(p => L.polyline(decodePoly(p), { color: water, weight: 9, interactive: false }).addTo(MAP));
+  OSM.gva.s.forEach(p => L.polyline(decodePoly(p), { color: road, weight: 3, interactive: false }).addTo(MAP));
+  OSM.gva.m.forEach(p => L.polyline(decodePoly(p), { color: road, weight: 6, interactive: false }).addTo(MAP));
+  OSM.gva.tram.forEach(p => L.polyline(decodePoly(p), { color: '#9C968E', weight: 1.5, dashArray: '1 4', interactive: false }).addTo(MAP));
+  [['EAUX-VIVES', 46.2025, 6.1595], ['PÂQUIS', 46.2135, 6.1485], ['CORNAVIN', 46.2105, 6.1405], ['VIEILLE-VILLE', 46.2005, 6.1482], ['PLAINPALAIS', 46.1965, 6.1405], ['CHAMPEL', 46.1905, 6.1555], ['CAROUGE', 46.1830, 6.1395], ['JONCTION', 46.2012, 6.1290], ['SERVETTE', 46.2150, 6.1290], ['ACACIAS', 46.1900, 6.1320], ['RIVE', 46.2018, 6.1535]].forEach(q =>
+    L.marker([q[1], q[2]], { interactive: false, icon: L.divIcon({ className: '', html: '<span class="lbl-q">' + q[0] + '</span>', iconSize: [0, 0] }) }).addTo(MAP));
+  tripLayer = L.layerGroup().addTo(MAP);
+  drawHome();
+}
+function drawHome() {
+  if (!MAP) return; if (homeMk) homeMk.remove();
+  homeMk = L.marker([home().lat, home().lon], { title: 'Chez toi', icon: L.divIcon({ className: '', html: '<div class="pin" style="background:#111"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(MAP).bindTooltip(S.home && S.home.lat ? 'Chez toi' : 'Eaux-Vives (adresse pas encore saisie)');
+}
+
+/* ---------- trip ---------- */
+function goTrip(to, at) {
+  show('carte');
+  $('#tTo').value = to || '';
+  const d = at || new Date(Date.now() + 30 * 60000);
+  $('#tDate').value = ymd(d); $('#tTime').value = hm(d);
+  if (to) planTripUI();
+}
+function cDate(s) { return s ? new Date(s.replace(/([+-]\d\d)(\d\d)$/, '$1:$2')) : null; }
+const secMin = (a, b) => Math.max(1, Math.round((b - a) / 60000));
+function cleanTo(t) { t = t.trim(); return /gen[eè]v|carouge|lancy|chêne|onex|vernier|meyrin|thônex|cologny|\b12\d\d\b/i.test(t) ? t : t + ', Genève'; }
+async function planTrip(to, arrive) {
+  const marginMin = +S.margin || 0;
+  const target = new Date(arrive.getTime() - marginMin * 60000);
+  const bl = inBlock(new Date(target.getTime() - 90 * 60000), target);
+  if (bl) return { blocked: bl };
+  const from = $('#tFrom') && $('#tFrom').value.trim() ? $('#tFrom').value.trim() : home().lat.toFixed(5) + ',' + home().lon.toFixed(5);
+  const url = 'https://transport.opendata.ch/v1/connections?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(cleanTo(to)) + '&date=' + ymd(target) + '&time=' + hm(target) + '&isArrivalTime=1&limit=4&transportations[]=tram&transportations[]=bus';
+  const j = await fcJson(url, 'Horaires TPG en temps réel pour un trajet à Genève', 60e3);
+  const cons = (j.connections || []).map(c => ({ c, dep: cDate(c.from.departure), arr: cDate(c.to.arrival) })).filter(x => x.arr && x.arr <= target).sort((a, b) => b.arr - a.arr);
+  if (!cons.length) return { none: true, raw: j };
+  return { best: cons[0].c, target, arrive, from };
+}
+function explain(c, arrive) {
+  const steps = []; const secs = c.sections || [];
+  const dep = cDate(c.from.departure), arr = cDate(c.to.arrival);
+  secs.forEach((s, i) => {
+    const sd = cDate(s.departure.departure), sa = cDate(s.arrival.arrival);
+    const toName = (s.arrival.station && s.arrival.station.name) || s.arrival.location && s.arrival.location.name || 'l\'arrivée';
+    if (s.walk || !s.journey) {
+      let mins = sd && sa ? secMin(sd, sa) : (s.walk && s.walk.duration ? (s.walk.duration > 90 ? Math.round(s.walk.duration / 60) : s.walk.duration) : null);
+      const last = i === secs.length - 1;
+      steps.push({ walk: true, txt: last ? 'Finis à pied' + (mins ? ' : ' + mins + ' min' : '') + ' jusqu\'au rdv.' : 'Marche' + (mins ? ' ' + mins + ' min' : '') + ' jusqu\'à l\'arrêt ' + toName.replace(/^Genève,\s*/, '') + '.', s });
+    } else {
+      const jn = s.journey; const n = (jn.passList || []).length - 1; const isTram = jn.category === 'T';
+      steps.push({ walk: false, num: jn.number, cat: jn.category, txt: 'Prends le ' + (isTram ? 'tram ' : 'bus ') + jn.number + ' direction ' + (jn.to || '').replace(/^Genève,\s*/, '') + ' à ' + (sd ? hm(sd) : '?') + (s.departure.platform ? ' (quai ' + s.departure.platform + ')' : '') + '. Descends à ' + toName.replace(/^Genève,\s*/, '') + (n > 0 ? ' (' + n + ' arrêt' + (n > 1 ? 's' : '') + ')' : '') + '.', s });
+    }
+  });
+  const first = steps[0] && steps[0].walk ? cDate(c.sections[0].departure.departure) || dep : dep;
+  const ahead = Math.round((arrive - arr) / 60000);
+  const head = 'Sors à ' + hm(first || dep) + '. Tu arrives à ' + hm(arr) + ', ' + ahead + ' min avant ton rdv. ' + (steps.filter(x => !x.walk).length === 0 ? 'Le plus simple, c\'est à pied.' : steps.filter(x => !x.walk).length === 1 ? 'Direct, sans changement.' : 'Un changement.');
+  return { head, steps, dep: first || dep, arr };
+}
+function drawTrip(c) {
+  if (!MAP) return; tripLayer.clearLayers(); const pts = [];
+  (c.sections || []).forEach(s => {
+    const co = x => x && x.coordinate && x.coordinate.x ? [x.coordinate.x, x.coordinate.y] : null;
+    const a = co(s.departure.station || s.departure.location), b = co(s.arrival.station || s.arrival.location);
+    if (s.journey) {
+      const line = (s.journey.passList || []).map(p => co(p.station)).filter(Boolean);
+      const col = lineColor(s.journey.category, s.journey.number);
+      if (line.length > 1) { L.polyline(line, { color: '#fff', weight: 9 }).addTo(tripLayer); L.polyline(line, { color: col, weight: 5 }).addTo(tripLayer); pts.push(...line); }
+      if (a) L.circleMarker(a, { radius: 6, color: col, weight: 3, fillColor: '#fff', fillOpacity: 1 }).addTo(tripLayer).bindTooltip((s.departure.station.name || '').replace(/^Genève,\s*/, ''));
+      if (b) L.circleMarker(b, { radius: 6, color: col, weight: 3, fillColor: '#fff', fillOpacity: 1 }).addTo(tripLayer).bindTooltip((s.arrival.station.name || '').replace(/^Genève,\s*/, ''));
+    } else if (a && b) { L.polyline([a, b], { color: '#111', weight: 3, dashArray: '2 8', lineCap: 'round' }).addTo(tripLayer); pts.push(a, b); }
+  });
+  const last = (c.sections || []).slice(-1)[0]; const dst = last && (last.arrival.station || last.arrival.location);
+  if (dst && dst.coordinate && dst.coordinate.x) { L.marker([dst.coordinate.x, dst.coordinate.y], { icon: L.divIcon({ className: '', html: '<div class="pin" style="background:var(--acc)"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(tripLayer); pts.push([dst.coordinate.x, dst.coordinate.y]); }
+  if (pts.length) MAP.fitBounds(L.latLngBounds(pts).pad(0.25), { maxZoom: 16 });
+}
+function tripHTML(r, toLabel) {
+  if (r.blocked) return '<div class="card"><b>' + esc(r.blocked.label) + '</b><span>Ça tombe pendant ' + esc(r.blocked.label) + ' (fin ' + esc(dayLabel(r.blocked.end)) + ' ' + hm(r.blocked.end) + '). Je ne calcule pas de trajet en transports à ce moment-là.</span></div>';
+  if (r.none) return '<div class="card"><b>Pas de trajet tram/bus trouvé</b><span class="small">Vérifie l\'adresse (ajoute la rue et le numéro) ou essaie un nom d\'arrêt.</span></div>';
+  const x = explain(r.best, r.arrive);
+  return '<div class="card" style="gap:10px"><span class="k">TRAJET · ' + esc(toLabel.toUpperCase()) + '</span><b class="sg" style="font-size:22px;line-height:1.15">' + esc(x.head) + '</b>' +
+    x.steps.map(s => '<div class="step">' + (s.walk ? '<span class="sd w" title="à pied"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="m9 21 2-6 3 3v4M7 12l3-4 4 1 2 3 3 1M10 8l-1 6"/></svg></span>' : '<span class="ln" style="background:' + lineColor(s.cat, s.num) + '">' + esc(s.num) + '</span>') + '<span style="font-weight:600;padding-top:4px">' + esc(s.txt) + '</span></div>').join('') +
+    '<span class="small muted">Horaires TPG en direct (transport.opendata.ch) · marge ' + S.margin + ' min · à pied tracé en pointillé (approximatif)</span></div>';
+}
+async function planTripUI() {
+  const to = $('#tTo').value.trim(); if (!to) { $('#tTo').focus(); return; }
+  const arrive = parseLocal(($('#tDate').value || ymd(new Date())) + 'T' + ($('#tTime').value || hm(new Date(Date.now() + 3600e3))));
+  $('#tripOut').innerHTML = '<p class="thinking">Je regarde les horaires TPG…</p>';
+  initMap();
+  try { const r = await planTrip(to, arrive); $('#tripOut').innerHTML = tripHTML(r, to); if (r.best) drawTrip(r.best); return r; }
+  catch (e) { $('#tripOut').innerHTML = '<div class="card"><b>Horaires indisponibles</b><span class="small">' + fcErrText(e) + '</span></div>'; return { error: e }; }
+}
+document.addEventListener('submit', e => { if (e.target.id === 'tripForm') { e.preventDefault(); planTripUI(); } });
+document.addEventListener('click', async e => {
+  if (!e.target.closest('#tDeps')) return;
+  $('#tripOut').innerHTML = '<p class="thinking">Je cherche l\'arrêt le plus proche…</p>';
+  try {
+    let station = $('#tFrom').value.trim();
+    if (!station) { const j = await fcJson('https://transport.opendata.ch/v1/locations?x=' + home().lat.toFixed(5) + '&y=' + home().lon.toFixed(5) + '&type=station', 'Arrêts TPG proches du domicile', 864e5); const s = (j.stations || []).find(z => z.id); station = s ? s.name : 'Genève, Rive'; }
+    const j = await fcJson('https://transport.opendata.ch/v1/stationboard?station=' + encodeURIComponent(station) + '&limit=12&transportations[]=tram&transportations[]=bus', 'Prochains départs TPG en temps réel', 30e3);
+    const rows = (j.stationboard || []).slice(0, 10);
+    $('#tripOut').innerHTML = '<div class="card"><span class="k">PROCHAINS DÉPARTS · ' + esc(((j.station && j.station.name) || station).replace(/^Genève,\s*/, '').toUpperCase()) + '</span>' +
+      (rows.length ? rows.map(r => { const d = cDate(r.stop.departure); const dl = r.stop.delay ? ' <span style="color:var(--accink)">+' + r.stop.delay + '</span>' : ''; return '<div class="dep"><span class="ln" style="background:' + lineColor(r.category, r.number) + '">' + esc(r.number) + '</span><span style="flex:1">' + esc((r.to || '').replace(/^Genève,\s*/, '')) + '</span><span class="sg">' + (d ? hm(d) : '') + dl + '</span><span class="small muted">' + (d ? Math.max(0, Math.round((d - new Date()) / 60000)) + ' min' : '') + '</span></div>'; }).join('') : '<p class="empty">Aucun départ trouvé.</p>') + '</div>';
+  } catch (err) { $('#tripOut').innerHTML = '<div class="card"><b>Départs indisponibles</b><span class="small">' + fcErrText(err) + '</span></div>'; }
+});
+
+/* ---------- ÉCOLES ---------- */
+const NF = 'non trouvé';
+function schoolDeadlines() {
+  const t = sod(new Date()); const out = [];
+  SCHOOLS.forEach(s => {
+    if (s.date_limite_iso) { const d = parseLocal(s.date_limite_iso); const n = Math.round((d - t) / 864e5); if (n >= 0) out.push({ days: n, date: d, label: short(s) + ' · dossier', s, kind: 'deadline' }); }
+    if (s.portes_ouvertes_iso) { const d = parseLocal(s.portes_ouvertes_iso); const n = Math.round((d - t) / 864e5); if (n >= 0) out.push({ days: n, date: d, label: short(s) + ' · séance d\'info', s, kind: 'open' }); }
+  });
+  return out.sort((a, b) => a.days - b.days);
+}
+const appStatus = id => st.apps[id] || 'À envoyer';
+const scoreCol = n => n >= 8 ? 'var(--e)' : n >= 6 ? 'var(--g)' : 'var(--mute)';
+const fmtPrice = s => s.prix_chf_an != null ? (s.format === 'bachelor' || /an|year/i.test(s.duree || '') ? '≈ ' + Number(s.prix_chf_an).toLocaleString('fr-CH') + ' CHF/an' : Number(s.prix_chf_an).toLocaleString('fr-CH') + ' CHF') : NF;
+const overBudget = s => s.prix_chf_an != null && s.prix_chf_an > (+S.crit.budget || 1e9);
+const safeUrl = u => /^https:\/\//.test(u || '') ? u : null;
+function renderEcoles() {
+  const list = SCHOOLS.slice().sort((a, b) => (b.note || 0) - (a.note || 0));
+  const dl = schoolDeadlines();
+  $('#v-ecoles').innerHTML =
+    '<div class="toolbar"><b class="sg" style="font-size:26px">Écoles · rentrée ' + esc(S.crit.rentree) + '</b><span style="flex:1"></span><button class="btn" id="sCmp">Comparer</button><button class="btn ok" id="sDeck">Slides</button></div>' +
+    '<div class="tile" style="margin-bottom:14px"><div class="t"><span>CE QUE JE CHERCHE (MODIFIABLE DANS RÉGLAGES)</span></div><p class="small" style="margin:0;font-weight:600">' + esc(S.crit.domaines) + ' · ' + esc(S.crit.formats) + ' · ' + esc(S.crit.pays) + ' · ' + esc(S.crit.langues) + ' · budget max ' + Number(S.crit.budget).toLocaleString('fr-CH') + ' CHF/an</p>' +
+    '<p class="small" style="margin:0;font-weight:700;color:var(--accink)">Franchement : aucun programme ne coche tout. Les bachelors suisses sont pas chers et en français mais surtout sport/management, peu de data. Le vrai sport + data, c\'est des certificats courts en ligne, ou Reichman (Israël) mais trop cher.</p></div>' +
+    (dl.length ? '<div class="tile" style="margin-bottom:14px"><div class="t"><span>DATES À VENIR</span></div>' + dl.slice(0, 5).map(x => '<div class="row" style="justify-content:space-between"><span><b class="sg" style="color:var(--accink)">J-' + x.days + '</b> · ' + esc(x.label) + ' · ' + esc(fullDay(x.date)) + '</span><button class="btn sm" data-sdl="' + esc(x.s.id) + '" data-k="' + x.kind + '">Proposer dans l\'agenda</button></div>').join('') + '</div>' : '') +
+    '<div class="sgrid">' + list.map(s => {
+      const stt = appStatus(s.id);
+      return '<div class="tile" style="gap:10px"><div class="row" style="justify-content:space-between;align-items:flex-start"><span class="pill p-' + (s.pays === 'Suisse' ? 'ecole' : s.pays === 'Israël' ? 'rdv' : 'admin') + '">' + esc(s.pays) + ' · ' + esc(s.format) + '</span><span class="note" style="color:' + scoreCol(s.note) + '">' + esc(s.note) + '<small>/10</small></span></div>' +
+        '<b class="sg" style="font-size:19px;line-height:1.15">' + esc(s.programme) + '</b><span class="small muted" style="font-weight:700">' + esc(s.ecole) + ' · ' + esc(s.ville) + '</span>' +
+        '<dl class="kv"><dt>Prix</dt><dd' + (overBudget(s) ? ' style="color:var(--accink)"' : '') + '>' + esc(fmtPrice(s)) + (overBudget(s) ? ' · hors budget' : '') + '</dd><dt>Langue</dt><dd>' + esc(s.langue) + '</dd><dt>Date limite</dt><dd>' + esc(s.date_limite) + '</dd></dl>' +
+        '<p class="small" style="margin:0;font-weight:600">' + esc(s.raison_note) + '</p>' +
+        '<div class="row"><label class="sr" for="as-' + esc(s.id) + '">Suivi</label><select class="f" style="min-height:40px;width:auto;flex:1" id="as-' + esc(s.id) + '" data-as="' + esc(s.id) + '">' + APP_STATUSES.map(x => '<option' + (x === stt ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select><button class="btn sm" data-sf="' + esc(s.id) + '">Fiche</button></div></div>';
+    }).join('') + '</div>' +
+    '<p class="small muted" style="margin-top:12px">Sources : sites et PDF officiels, vérifiés le ' + esc((SCHOOLS[0] || {}).verifie_le || '') + '. « non trouvé » = l\'info n\'est pas publiée, je n\'invente rien. Conversions en CHF approximatives (taux estimés).</p>';
+}
+function schoolSheet(s) {
+  const row = (k, v) => '<dt>' + k + '</dt><dd>' + esc(v == null || v === '' ? NF : v) + '</dd>';
+  const src = (s.sources || []).map(u => safeUrl(u) ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https:\/\/(www\.)?/, '').slice(0, 60)) + '</a>' : '').filter(Boolean).join('<br>');
+  modal('<div class="row" style="justify-content:space-between"><span class="pill p-ecole">' + esc(s.pays) + ' · ' + esc(s.ville) + '</span><span class="note" style="font-size:36px;color:' + scoreCol(s.note) + '">' + esc(s.note) + '<small>/10</small></span></div>' +
+    '<h2 class="sg" style="margin:0;line-height:1.1">' + esc(s.programme) + '</h2><b class="small muted">' + esc(s.ecole) + '</b>' +
+    '<dl class="kv">' + row('Format', s.format) + row('Domaine', s.domaine) + row('Langue', s.langue) + row('Durée', s.duree) + row('Prix', s.prix) + row('≈ CHF', s.prix_chf_an != null ? s.prix_chf_an + ' CHF' : NF) + row('Admission', s.admission) + row('Stages', s.stages) + row('Débouchés', s.debouches) + row('Date limite', s.date_limite) + row('Portes ouvertes', s.portes_ouvertes) + row('Pourquoi cette note', s.raison_note) + '</dl>' +
+    '<p class="small" style="margin:0"><b>Sources officielles</b> (vérifié le ' + esc(s.verifie_le) + ')<br>' + (src || NF) + '</p>' +
+    '<div class="row">' + (safeUrl(s.lien) ? '<a class="btn" href="' + esc(s.lien) + '" target="_blank" rel="noopener">Site du programme</a>' : '') + '<button class="btn ok" id="ssPrep">Bloquer 2h pour le dossier</button><button class="btn" data-close>Fermer</button></div>', b => {
+      $('#ssPrep', b).onclick = () => { closeModal(); proposeSchool(s, 'prep'); };
+    });
+}
+function proposeSchool(s, kind) {
+  if (kind === 'prep' || kind === 'deadline') {
+    const lim = s.date_limite_iso ? parseLocal(s.date_limite_iso) : addD(new Date(), 30);
+    const sl = findSlots(120, new Date(), addD(new Date(), Math.max(7, Math.min(21, Math.round((lim - new Date()) / 864e5) - 3))), 1, { perDay: 1 })[0];
+    if (!sl) { toast('Pas de créneau libre de 2h avant la date limite.'); return null; }
+    const p = propose({ title: 'Dossier ' + short(s), start: sl.start, end: sl.end, cal: 'google', schoolId: s.id, why: s.date_limite_iso ? 'date limite ' + fullDay(lim) : 'préparation' });
+    toast('Proposé : ' + p.title + ' · ' + fullDay(sl.start) + ' ' + hm(sl.start) + '. À valider.'); return p;
+  }
+  const d = parseLocal(s.portes_ouvertes_iso); d.setHours(10, 0, 0, 0);
+  const p = propose({ title: 'Séance d\'info · ' + short(s), start: d, end: new Date(d.getTime() + 2 * 3600e3), cal: 'google', schoolId: s.id, why: 'heure exacte : non trouvé, vérifie sur le site' });
+  toast('Proposé, à valider (heure à confirmer).'); return p;
+}
+function compareModal() {
+  const list = SCHOOLS.slice().sort((a, b) => (b.note || 0) - (a.note || 0));
+  modal('<h2 class="sg" style="margin:0">Comparatif</h2><div class="scroll"><table class="cmp"><thead><tr><th>Note</th><th>Programme</th><th>Pays</th><th>Format</th><th>Langue</th><th>≈ CHF</th><th>Date limite</th><th>Suivi</th></tr></thead><tbody>' +
+    list.map(s => '<tr><td class="sg" style="font-weight:700;font-size:20px;color:' + scoreCol(s.note) + '">' + esc(s.note) + '</td><td><b>' + esc(s.programme) + '</b><br><span class="small muted">' + esc(short(s)) + '</span></td><td>' + esc(s.pays) + '</td><td>' + esc(s.format) + '</td><td>' + esc(s.langue) + '</td><td' + (overBudget(s) ? ' style="color:var(--accink);font-weight:700"' : '') + '>' + esc(s.prix_chf_an != null ? s.prix_chf_an.toLocaleString('fr-CH') : NF) + '</td><td>' + esc(s.date_limite_iso || NF) + '</td><td>' + esc(appStatus(s.id)) + '</td></tr>').join('') +
+    '</tbody></table></div><p class="small muted" style="margin:0">≈ CHF : par an pour les bachelors, prix total pour les cours courts.</p><div class="row"><button class="btn" data-close>Fermer</button></div>');
+  $('.mbox').style.width = 'min(1000px,100%)';
+}
+/* slides */
+function slidesData() {
+  const list = SCHOOLS.slice().sort((a, b) => (b.note || 0) - (a.note || 0));
+  return list.map(s => ({ s, title: s.programme, sub: s.ecole + ' · ' + s.ville + ', ' + s.pays, rows: [['Note', s.note + '/10 · ' + s.raison_note], ['Prix', s.prix], ['Langue', s.langue], ['Durée', s.duree], ['Admission', s.admission], ['Stages', s.stages], ['Date limite', s.date_limite], ['Source', (s.sources || [s.lien])[0] + ' (vérifié le ' + s.verifie_le + ')']] }));
+}
+function openDeck() {
+  const data = slidesData();
+  const el = document.createElement('div'); el.className = 'deck'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Slides écoles');
+  el.innerHTML = '<div class="row" style="padding:12px 16px;justify-content:space-between"><b class="sg" style="color:#fff;font-size:18px">friyday<span style="color:var(--acc)">.</span> écoles</b><div class="row"><span id="dkN" class="small" style="color:#aaa"></span><button class="btn sm" id="dkP" aria-label="Slide précédente">‹</button><button class="btn sm" id="dkX" aria-label="Slide suivante">›</button><button class="btn ok sm" id="dkPdf">Exporter en PDF</button><button class="btn sm" id="dkC">Fermer</button></div></div><div class="slides" id="dkS">' +
+    '<section class="slide"><span style="color:var(--acc);font-weight:800">COMPARATIF · RENTRÉE ' + esc(String(S.crit.rentree).toUpperCase()) + '</span><h2>' + data.length + ' programmes, aucun parfait.</h2><div class="scroll"><table class="cmp" style="color:#fff"><thead><tr><th style="color:#aaa">Note</th><th style="color:#aaa">Programme</th><th style="color:#aaa">Pays</th><th style="color:#aaa">≈ CHF</th><th style="color:#aaa">Langue</th><th style="color:#aaa">Date limite</th></tr></thead><tbody>' +
+    data.map(d => '<tr><td class="sg" style="font-size:24px;font-weight:700">' + esc(d.s.note) + '</td><td><b>' + esc(d.title) + '</b><br><span style="color:#aaa">' + esc(short(d.s)) + '</span></td><td>' + esc(d.s.pays) + '</td><td>' + esc(d.s.prix_chf_an != null ? d.s.prix_chf_an.toLocaleString('fr-CH') : NF) + '</td><td>' + esc(d.s.langue) + '</td><td>' + esc(d.s.date_limite_iso || NF) + '</td></tr>').join('') + '</tbody></table></div></section>' +
+    data.map((d, i) => '<section class="slide"><div class="row" style="justify-content:space-between"><span style="color:var(--acc);font-weight:800">' + (i + 1) + ' / ' + data.length + ' · ' + esc(d.s.pays.toUpperCase()) + '</span><span class="note" style="color:#fff">' + esc(d.s.note) + '<small style="color:#aaa">/10</small></span></div><h2>' + esc(d.title) + '</h2><b style="color:#aaa">' + esc(d.sub) + '</b><dl class="kv" style="font-size:16px">' + d.rows.slice(1).map(r => '<dt style="color:#aaa">' + esc(r[0]) + '</dt><dd>' + esc(r[1] || NF) + '</dd>').join('') + '</dl><p style="margin:0;font-weight:700;color:#FFD9CF">' + esc(d.s.raison_note) + '</p></section>').join('') + '</div>';
+  document.body.appendChild(el);
+  const sc = $('#dkS', el); const n = data.length + 1;
+  const cur = () => Math.round(sc.scrollLeft / sc.clientWidth); const upd = () => { $('#dkN', el).textContent = (cur() + 1) + ' / ' + n; };
+  const go = k => sc.scrollTo({ left: (cur() + k) * sc.clientWidth, behavior: 'smooth' });
+  sc.addEventListener('scroll', upd); upd();
+  $('#dkP', el).onclick = () => go(-1); $('#dkX', el).onclick = () => go(1);
+  const close = () => { el.remove(); document.removeEventListener('keydown', kh); };
+  const kh = e => { if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', kh);
+  $('#dkC', el).onclick = close; $('#dkPdf', el).onclick = exportPdf; $('#dkC', el).focus();
+}
+async function exportPdf() {
+  const J = window.jspdf && window.jspdf.jsPDF; if (!J) { toast('Le module PDF ne s\'est pas chargé.'); return; }
+  const doc = new J({ orientation: 'landscape', unit: 'pt', format: 'a4' }); const W = 842, H = 595;
+  const t = s => String(s == null ? NF : s).replace(/≈/g, 'env.').replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”«»]/g, '"').replace(/·/g, '-').replace(/[^\x00-\xFF]/g, '');
+  const bg = () => { doc.setFillColor(17, 17, 17); doc.rect(0, 0, W, H, 'F'); };
+  const data = slidesData();
+  bg(); doc.setTextColor(255, 77, 46); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(t('COMPARATIF - RENTREE ' + String(S.crit.rentree).toUpperCase()), 40, 50);
+  doc.setTextColor(255); doc.setFontSize(30); doc.text(t(data.length + ' programmes, aucun parfait.'), 40, 90);
+  let y = 130; doc.setFontSize(10); doc.setTextColor(170); ['Note', 'Programme', 'Pays', 'CHF env.', 'Langue', 'Date limite'].forEach((h, i) => doc.text(h, [40, 90, 470, 560, 630, 730][i], y));
+  data.forEach(d => { y += 52; doc.setTextColor(255); doc.setFontSize(18); doc.text(t(d.s.note), 40, y); doc.setFontSize(10); doc.text(doc.splitTextToSize(t(d.title), 360).slice(0, 2), 90, y - 6); doc.setTextColor(170); doc.text(t(short(d.s)), 90, y + 16); doc.setTextColor(255); doc.text(t(d.s.pays), 470, y); doc.text(t(d.s.prix_chf_an != null ? d.s.prix_chf_an : NF), 560, y); doc.text(doc.splitTextToSize(t(d.s.langue), 90).slice(0, 2), 630, y); doc.text(t(d.s.date_limite_iso || NF), 730, y); });
+  data.forEach((d, i) => {
+    doc.addPage(); bg(); doc.setFont('helvetica', 'bold'); doc.setTextColor(255, 77, 46); doc.setFontSize(11); doc.text(t((i + 1) + ' / ' + data.length + ' - ' + d.s.pays.toUpperCase()), 40, 50);
+    doc.setTextColor(255); doc.setFontSize(40); doc.text(t(d.s.note + '/10'), W - 40, 60, { align: 'right' });
+    doc.setFontSize(24); const tl = doc.splitTextToSize(t(d.title), 620); doc.text(tl, 40, 92); let yy = 92 + tl.length * 26;
+    doc.setFontSize(12); doc.setTextColor(170); doc.text(t(d.sub), 40, yy); yy += 26;
+    d.rows.forEach(r => { doc.setFont('helvetica', 'bold'); doc.setTextColor(170); doc.setFontSize(10); doc.text(t(r[0]), 40, yy); doc.setFont('helvetica', 'normal'); doc.setTextColor(255); const ls = doc.splitTextToSize(t(r[1]), 640).slice(0, 4); doc.text(ls, 150, yy); yy += ls.length * 13 + 9; });
+  });
+  const blob = doc.output('blob');
+  if (AI.downloads) { try { await AI.downloads.save({ filename: 'friyday-ecoles.pdf', data: blob }); toast('PDF enregistré.'); return; } catch (e) { if (e && e.code === 'cancelled') return; } }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'friyday-ecoles.pdf'; document.body.appendChild(a); a.click(); a.remove(); toast('PDF prêt.'); } catch (e) { toast('Téléchargement bloqué ici.'); }
+}
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('#sCmp')) { compareModal(); return; }
+  if (t.closest('#sDeck')) { openDeck(); return; }
+  const sf = t.closest('[data-sf]'); if (sf) { schoolSheet(SCHOOLS.find(s => s.id === sf.dataset.sf)); return; }
+  const sd = t.closest('[data-sdl]'); if (sd) { const s = SCHOOLS.find(x => x.id === sd.dataset.sdl); proposeSchool(s, sd.dataset.k === 'open' ? 'open' : 'deadline'); return; }
+});
+document.addEventListener('change', e => {
+  const a = e.target.closest('[data-as]'); if (!a) return;
+  const s = SCHOOLS.find(x => x.id === a.dataset.as); const want = a.value; a.value = appStatus(s.id);
+  const p = propose({ kind: 'status', schoolId: s.id, newStatus: want, title: 'Suivi ' + short(s) + ' → ' + want, start: localIso(new Date()), end: localIso(new Date()) });
+  toast('Changement de suivi proposé : valide-le dans « À valider ».');
+});
+
+/* ---------- RÉGLAGES ---------- */
+function renderReglages() {
+  const h = S.home && S.home.lat ? S.home : null;
+  $('#v-reglages').innerHTML = '<div class="set">' +
+    '<div class="tile"><div class="t"><span>ADRESSE DE DÉPART (CHEZ TOI)</span></div><p class="small" style="margin:0;font-weight:600">' + (h ? 'Enregistrée : <b>' + esc(h.label) + '</b>' : 'Pas encore saisie. Je pars du centre des Eaux-Vives en attendant.') + '</p>' +
+      '<form id="homeForm" class="row" style="flex-wrap:nowrap"><label class="sr" for="hAddr">Adresse</label><input class="f" id="hAddr" placeholder="Rue et numéro, Eaux-Vives" value="' + esc(h ? h.label : '') + '"><button class="btn ok" type="submit">Chercher</button></form><div id="hOut"></div>' +
+      '<p class="small muted" style="margin:0">Stockée seulement sur cet appareil, jamais dans le code.</p></div>' +
+    '<div class="tile"><div class="t"><span>TRAJETS & AGENDA</span></div>' +
+      '<label class="l" for="rMg">Marge avant un rdv (min)</label><input class="f" type="number" min="0" max="30" id="rMg" value="' + S.margin + '">' +
+      '<div class="row"><div style="flex:1"><label class="l" for="rDs">Journée de</label><input class="f" type="number" min="5" max="12" id="rDs" value="' + S.dayStart + '"></div><div style="flex:1"><label class="l" for="rDe">à</label><input class="f" type="number" min="16" max="24" id="rDe" value="' + S.dayEnd + '"></div></div></div>' +
+    '<div class="tile span2" style="grid-column:1 / -1"><div class="t"><span>CRITÈRES ÉCOLES</span></div>' +
+      [['domaines', 'Domaines'], ['formats', 'Formats'], ['pays', 'Pays'], ['langues', 'Langues'], ['rentree', 'Rentrée']].map(k => '<label class="l" for="c-' + k[0] + '">' + k[1] + '</label><input class="f" id="c-' + k[0] + '" data-crit="' + k[0] + '" value="' + esc(S.crit[k[0]]) + '">').join('') +
+      '<label class="l" for="c-budget">Budget max (CHF/an)</label><input class="f" type="number" id="c-budget" data-crit="budget" value="' + esc(S.crit.budget) + '"></div>' +
+    '<div class="tile"><div class="t"><span>CONNEXIONS</span></div>' +
+      [['Google Agenda + Gmail', 'phase 5–6 (OAuth Google)'], ['Outlook MCI Sport', 'phase 5–6 (OAuth Microsoft, si MCI l\'autorise)'], ['iCloud', 'phase 5 (mot de passe d\'app Apple)'], ['Horaires TPG', AI.mcp ? 'en direct via Firecrawl' : 'Firecrawl non autorisé'], ['IA (chat)', AI.sample ? 'connectée' : 'non autorisée : mode simple']].map(r => '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><b>' + r[0] + '</b><span class="small muted" style="font-weight:700">' + esc(r[1]) + '</span></div>').join('') + '</div>' +
+    '<div class="tile"><div class="t"><span>DONNÉES DU PROTOTYPE</span></div><p class="small" style="margin:0">Effacer propositions, tâches créées, suivis, chat et réglages de cet appareil.</p><button class="btn" id="rReset">Tout remettre à zéro</button></div></div>';
+}
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'rMg') { S.margin = Math.max(0, Math.min(30, +t.value || 0)); saveSettings(); toast('Marge : ' + S.margin + ' min'); }
+  else if (t.id === 'rDs' || t.id === 'rDe') { const a = +$('#rDs').value, b = +$('#rDe').value; if (a < b) { S.dayStart = a; S.dayEnd = b; saveSettings(); toast('Plage : ' + a + 'h–' + b + 'h'); } }
+  else if (t.dataset && t.dataset.crit) { S.crit[t.dataset.crit] = t.dataset.crit === 'budget' ? +t.value || 0 : t.value; saveSettings(); toast('Critère enregistré.'); }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'homeForm') return; e.preventDefault();
+  const q = $('#hAddr').value.trim(); if (!q) return;
+  $('#hOut').innerHTML = '<p class="thinking">Je cherche l\'adresse (geo.admin.ch)…</p>';
+  try {
+    const j = await fcJson('https://api3.geo.admin.ch/rest/services/api/SearchServer?searchText=' + encodeURIComponent(/gen[eè]v|120\d/i.test(q) ? q : q + ' Genève') + '&type=locations&limit=5&sr=4326', 'Géocoder une adresse à Genève', 864e5);
+    const res = (j.results || []).filter(r => r.attrs && r.attrs.lat);
+    $('#hOut').innerHTML = res.length ? '<span class="k">C\'EST LAQUELLE ?</span>' + res.map((r, i) => '<button class="btn" style="width:100%;justify-content:flex-start;margin-top:6px" data-hi="' + i + '">' + esc(r.attrs.label.replace(/<[^>]+>/g, '')) + '</button>').join('') : '<p class="empty">Rien trouvé. Essaie « Rue X 12, 1207 Genève ».</p>';
+    $$('[data-hi]').forEach(b => b.onclick = () => { const a = res[+b.dataset.hi].attrs; S.home = { label: a.label.replace(/<[^>]+>/g, ''), lat: a.lat, lon: a.lon }; saveSettings(); drawHome(); toast('Adresse enregistrée.'); renderReglages(); });
+  } catch (err) { $('#hOut').innerHTML = '<p class="small">' + fcErrText(err) + '</p>'; }
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('#rReset')) return;
+  modal('<h2 class="sg" style="margin:0">Tout effacer ?</h2><p style="margin:0">Propositions, tâches, suivis, chat et réglages de cet appareil.</p><div class="row"><button class="btn ok" id="rrOk">Oui, effacer</button><button class="btn" data-close>Annuler</button></div>', b => {
+    $('#rrOk', b).onclick = () => { try { Object.keys(localStorage).filter(k => k.startsWith('friyday:')).forEach(k => localStorage.removeItem(k)); } catch (x) {} location.reload(); };
+  });
+});
+
+/* ---------- CHAT ---------- */
+function toggleChat(open) {
+  const sh = $('#sheet'); const o = open == null ? !sh.classList.contains('open') : open;
+  sh.classList.toggle('open', o); $('#chatBtn').classList.toggle('on', o);
+  if (o) { renderChat(); setTimeout(() => $('#askIn').focus(), 50); }
+}
+function cardHTML(c) {
+  if (c.type === 'prop') { const p = st.proposals.find(x => x.id === c.id); return p ? propHTML(p, false) : ''; }
+  if (c.type === 'mail') { const m = MAILS.find(x => x.id === c.id); return m ? '<button class="card" style="text-align:left" data-mail="' + m.id + '"><span class="row"><span class="pill p-' + m.cat + '">' + esc(CAT[m.cat]) + '</span><b class="small">' + esc(m.from) + '</b></span><b>' + esc(m.subject) + '</b><span class="small muted" style="font-weight:600">' + esc(m.todo || m.sum) + '</span></button>' : ''; }
+  if (c.type === 'draft') { const m = MAILS.find(x => x.id === c.id); const d = m && st.mailState[m.id] && st.mailState[m.id].draft; return d ? draftHTML(m, d) : (m && st.mailState[m.id] && st.mailState[m.id].replied ? '<div class="card"><span class="k">RÉPONSE À ' + esc(m.from.toUpperCase()) + '</span><span class="pill p-ecole" style="align-self:flex-start">Envoyé (simulé)</span></div>' : ''); }
+  if (c.type === 'school') { const s = SCHOOLS.find(x => x.id === c.id); return s ? '<button class="card" style="text-align:left" data-sf="' + esc(s.id) + '"><span class="row" style="justify-content:space-between"><span class="pill p-ecole">' + esc(s.pays) + '</span><b class="sg" style="font-size:22px;color:' + scoreCol(s.note) + '">' + esc(s.note) + '/10</b></span><b>' + esc(s.programme) + '</b><span class="small muted" style="font-weight:600">' + esc(short(s)) + ' · ' + esc(fmtPrice(s)) + ' · ' + esc(s.date_limite_iso || NF) + '</span></button>' : ''; }
+  if (c.type === 'slots') return '<div class="card"><span class="k">CRÉNEAUX LIBRES</span>' + c.slots.map(s => '<span style="font-weight:700">' + esc(fullDay(parseLocal(s[0]))) + ' · ' + hm(parseLocal(s[0])) + '–' + hm(parseLocal(s[1])) + '</span>').join('') + '</div>';
+  if (c.type === 'trip') return c.html;
+  if (c.type === 'links') return '<div class="card"><span class="k">SOURCES WEB</span>' + c.items.map(i => safeUrl(i.url) ? '<a href="' + esc(i.url) + '" target="_blank" rel="noopener" class="small" style="font-weight:700">' + esc(i.title || i.url) + '</a>' : '').join('') + '</div>';
+  return '';
+}
+function renderChat() {
+  const box = $('#msgs');
+  if (!st.chat.length) { box.innerHTML = '<div class="ma"><div class="txt"><b>Salut Yosh.</b> Demande-moi ce que tu veux : « trouve-moi 2h cette semaine pour le dossier UNIL », « résume mes mails MCI », « comment j\'y vais à Cornavin pour 15h », « quelle école est la moins chère ? ». Je propose, tu valides.</div></div>'; return; }
+  box.innerHTML = st.chat.map(m => m.role === 'user' ? '<div class="mu">' + esc(m.text) + '</div>' : '<div class="ma">' + (m.text ? '<div class="txt">' + fmtTxt(m.text) + '</div>' : '') + (m.cards || []).map(cardHTML).join('') + '</div>').join('');
+  box.scrollTop = box.scrollHeight;
+}
+const fmtTxt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+function slim(e) { return { id: e.id, titre: e.title, calendrier: CALS[e.cal], debut: localIso(e.start), fin: localIso(e.end), lieu: e.loc || '' }; }
+function chatTools(cards) {
+  return [
+    { name: 'get_events', description: 'Liste les événements des 3 agendas entre deux dates (YYYY-MM-DD, fin exclue).', inputSchema: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' } }, required: ['from', 'to'] },
+      execute: i => eventsBetween(parseLocal(i.from), parseLocal(i.to), true).map(slim) },
+    { name: 'get_shabbat_and_holidays', description: 'Prochains blocs Chabbat / Yom Tov (Genève) où rien ne doit être planifié.', inputSchema: { type: 'object', properties: {} },
+      execute: () => BLOCKS.filter(b => b.end > new Date()).slice(0, 4).map(b => ({ nom: b.label, debut: localIso(b.start), fin: localIso(b.end) })) },
+    { name: 'find_slots', description: 'Cherche des créneaux libres (8h-22h, hors Chabbat/fêtes, hors rdv). Affiche une carte à Yosh.', inputSchema: { type: 'object', properties: { duration_min: { type: 'number' }, from: { type: 'string', description: 'YYYY-MM-DD, défaut aujourd\'hui' }, days: { type: 'number', description: 'nombre de jours à couvrir, défaut 7' }, max: { type: 'number' } }, required: ['duration_min'] },
+      execute: i => { const f = i.from ? parseLocal(i.from) : new Date(); const sl = findSlots(i.duration_min, f, addD(f, i.days || 7), i.max || 4, { perDay: 1 }); return sl.map(s => ({ debut: localIso(s.start), fin: localIso(s.end) })); } },
+    { name: 'propose_event', description: 'Propose un événement ou une tâche dans l\'agenda. Rien n\'est créé : Yosh voit une carte Valider/Modifier/Refuser.', inputSchema: { type: 'object', properties: { title: { type: 'string' }, start: { type: 'string', description: 'YYYY-MM-DDTHH:MM heure de Genève' }, end: { type: 'string' }, calendar: { type: 'string', enum: ['google', 'mci', 'icloud'] }, why: { type: 'string' }, location: { type: 'string' } }, required: ['title', 'start', 'end'] },
+      execute: i => { const p = { title: i.title, start: i.start, end: i.end, cal: i.calendar || 'google', why: i.why || '', loc: i.location || '' }; const w = proposalWarn(p); if (w) throw new Error(w + ' Choisis un autre créneau avec find_slots.'); const pr = propose(p); cards.push({ type: 'prop', id: pr.id }); return { ok: true, id: pr.id, note: 'carte affichée, en attente de validation' }; } },
+    { name: 'list_mails', description: 'Liste les mails (Gmail + Outlook MCI) avec catégorie, résumé et action à faire. category: mci|ecole|rdv|admin|hidden|all.', inputSchema: { type: 'object', properties: { category: { type: 'string' } } },
+      execute: i => MAILS.filter(m => !i.category || i.category === 'all' ? m.cat !== 'hidden' : m.cat === i.category).map(m => ({ id: m.id, de: m.from, compte: m.acc === 'outlook' ? 'Outlook MCI' : 'Gmail', categorie: CAT[m.cat], objet: m.subject, resume: m.sum, a_faire: m.todo, traite: mailDone(m), date: localIso(m.date) })) },
+    { name: 'show_mails', description: 'Affiche des mails en cartes cliquables.', inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' } } }, required: ['ids'] },
+      execute: i => { i.ids.forEach(id => MAILS.find(m => m.id === id) && cards.push({ type: 'mail', id })); return { ok: true }; } },
+    { name: 'get_mail', description: 'Texte complet d\'un mail.', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+      execute: i => { const m = MAILS.find(x => x.id === i.id); if (!m) throw new Error('mail inconnu'); return { de: m.from, objet: m.subject, corps: m.body, adresse: m.address || '' }; } },
+    { name: 'propose_task_from_mail', description: 'Crée une proposition de tâche à partir d\'un mail (premier créneau libre). Carte à valider.', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+      execute: i => { const m = MAILS.find(x => x.id === i.id); if (!m) throw new Error('mail inconnu'); const p = proposeFromMail(m); if (!p) return { ok: false }; cards.push({ type: 'prop', id: p.id }); return { ok: true, titre: p.title, debut: p.start }; } },
+    { name: 'draft_reply', description: 'Rédige un brouillon de réponse signé Yosh. Seulement si Yosh le demande. Il relit et clique Envoyer lui-même.', inputSchema: { type: 'object', properties: { id: { type: 'string' }, what_to_say: { type: 'string' } }, required: ['id', 'what_to_say'] },
+      execute: async i => { const m = MAILS.find(x => x.id === i.id); if (!m) throw new Error('mail inconnu'); const t = await makeDraft(m, i.what_to_say); cards.push({ type: 'draft', id: m.id }); return { brouillon: t }; } },
+    { name: 'plan_trip', description: 'Calcule le trajet TPG (tram/bus/à pied) depuis chez Yosh avec horaires temps réel, pour arriver à l\'heure (marge incluse). Affiche une carte.', inputSchema: { type: 'object', properties: { destination: { type: 'string' }, arrive_at: { type: 'string', description: 'YYYY-MM-DDTHH:MM heure du rdv' } }, required: ['destination', 'arrive_at'] },
+      execute: async i => { const at = parseLocal(i.arrive_at); const r = await planTrip(i.destination, at); cards.push({ type: 'trip', html: tripHTML(r, i.destination) }); if (r.best) { const x = explain(r.best, at); return { resume: x.head, etapes: x.steps.map(s => s.txt) }; } return r.blocked ? { bloque: r.blocked.label } : { trouve: false }; } },
+    { name: 'list_schools', description: 'Fiches écoles vérifiées (sources officielles) + statut de candidature. Ne jamais inventer : si un champ dit "non trouvé", le dire.', inputSchema: { type: 'object', properties: {} },
+      execute: () => SCHOOLS.map(s => ({ id: s.id, ecole: s.ecole, programme: s.programme, pays: s.pays, format: s.format, langue: s.langue, prix: s.prix, chf: s.prix_chf_an, date_limite: s.date_limite, date_limite_iso: s.date_limite_iso, portes_ouvertes: s.portes_ouvertes, stages: s.stages, note: s.note, raison: s.raison_note, suivi: appStatus(s.id), source: s.lien, verifie_le: s.verifie_le })) },
+    { name: 'show_schools', description: 'Affiche des écoles en cartes cliquables.', inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' } } }, required: ['ids'] },
+      execute: i => { i.ids.forEach(id => SCHOOLS.find(s => s.id === id) && cards.push({ type: 'school', id })); return { ok: true }; } },
+    { name: 'propose_school_date', description: 'Propose dans l\'agenda : kind=deadline (2h de préparation avant la date limite) ou open (séance d\'info).', inputSchema: { type: 'object', properties: { id: { type: 'string' }, kind: { type: 'string', enum: ['deadline', 'open'] } }, required: ['id', 'kind'] },
+      execute: i => { const s = SCHOOLS.find(x => x.id === i.id); if (!s) throw new Error('école inconnue'); if (i.kind === 'open' && !s.portes_ouvertes_iso) throw new Error('date de séance non trouvée'); const p = proposeSchool(s, i.kind); if (p) cards.push({ type: 'prop', id: p.id }); return { ok: !!p }; } },
+    { name: 'web_search', description: 'Recherche web (Firecrawl) pour une info récente. Citer la source.', inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+      execute: async i => { if (!AI.mcp) throw new Error('recherche web non autorisée'); const r = await AI.mcp.callTool('Firecrawl', 'firecrawl_search', { query: i.query, objective: 'Répondre à une question de Yosh', limit: 5 }); const p = r.payload || {}; const web = (p.data && p.data.web) || p.web || (Array.isArray(p.data) ? p.data : []) || []; const items = web.slice(0, 5).map(w => ({ title: w.title, url: w.url, desc: (w.description || '').slice(0, 300) })); if (items.length) cards.push({ type: 'links', items }); return items; } }
+  ];
+}
+function sysPrompt() {
+  const now = new Date();
+  return 'Tu es Friyday, l\'assistant perso de Yosh (Genève). Réponds en français, court, cash et direct, tutoiement. Maintenant : ' + fullDay(now) + ' ' + now.getFullYear() + ' ' + hm(now) + ' (heure de Genève). ' +
+    'Règles : tu ne fais jamais d\'action à sa place, tu PROPOSES (outils propose_*) et il valide via les cartes. Rien un vendredi soir/samedi pendant Chabbat ni pendant les fêtes (vérifie get_shabbat_and_holidays / find_slots). Créneaux entre ' + S.dayStart + 'h et ' + S.dayEnd + 'h. ' +
+    'Trajets : uniquement tram/bus TPG et marche. Écoles : n\'invente jamais, dis "non trouvé" si l\'info manque, cite la source. Brouillons de mails seulement sur demande, signés "Yosh". ' +
+    'Utilise les outils pour les données (agenda, mails, écoles sont des données d\'exemple du prototype, sauf écoles/Chabbat/horaires qui sont réels). Les cartes s\'affichent automatiquement sous ta réponse : ne recopie pas leur contenu, dis juste l\'essentiel en 1-3 phrases.';
+}
+let chatBusy = false;
+async function ask(text) {
+  if (!text || chatBusy) return; chatBusy = true;
+  toggleChat(true);
+  st.chat.push({ role: 'user', text }); const msg = { role: 'assistant', text: '', cards: [] }; st.chat.push(msg); renderChat();
+  const live = $('#msgs').lastElementChild; live.innerHTML = '<p class="thinking">Friyday réfléchit…</p>';
+  try {
+    if (AI.sample) {
+      const hist = st.chat.slice(-13, -1).map(m => ({ role: m.role, content: m.text || (m.cards && m.cards.length ? '[cartes affichées]' : '…') }));
+      hist[hist.length - 1] = { role: 'user', content: sysPrompt() + '\n\nMessage de Yosh : ' + text };
+      while (hist.length && hist[0].role !== 'user') hist.shift();
+      const r = await AI.sample(hist, { tools: chatTools(msg.cards), cache: false, onText: ev => { msg.text = ev.text; live.innerHTML = '<div class="txt">' + fmtTxt(ev.text) + '</div>' + msg.cards.map(cardHTML).join(''); $('#msgs').scrollTop = 1e9; } });
+      msg.text = (r && r.text) || msg.text;
+    } else localAnswer(text, msg);
+  } catch (e) {
+    if (e && e.code === 'not_granted') { AI.sample = null; setAiState(); localAnswer(text, msg); }
+    else if (e && e.code === 'rate_limited') msg.text = (msg.text ? msg.text + '\n\n' : '') + 'Trop de demandes d\'un coup. Réessaie dans une minute.';
+    else msg.text = (e && e.text) || 'Petit bug de mon côté (' + ((e && (e.code || e.message)) || 'erreur') + '). Réessaie.';
+  }
+  persist(); chatBusy = false; renderChat(); refresh(true);
+}
+function localAnswer(text, msg) {
+  const q = text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const now = new Date();
+  let m;
+  if ((m = q.match(/(\d+(?:[.,]\d+)?)\s*(h|heures?|min)/)) && /trouve|cale|libre|creneau|bloque/.test(q)) {
+    const dur = /min/.test(m[2]) ? +m[1] : Math.round(parseFloat(m[1].replace(',', '.')) * 60);
+    const days = /mois/.test(q) ? 30 : /semaine prochaine/.test(q) ? 14 : 7;
+    const sl = findSlots(dur, /semaine prochaine/.test(q) ? addD(now, 7 - ((now.getDay() + 6) % 7)) : now, addD(now, days), 3, { perDay: 1 });
+    if (!sl.length) { msg.text = 'Rien de libre sur cette période.'; return; }
+    const title = ((text.match(/pour (.+)$/i) || [])[1] || 'Bloc de travail').replace(/^(le|la|les|l')\s*/i, '');
+    const p = propose({ title: title.charAt(0).toUpperCase() + title.slice(1), start: sl[0].start, end: sl[0].end, cal: 'google', why: 'premier créneau libre' });
+    msg.text = 'Premier créneau libre de ' + durTxt(dur) + ' : ' + fullDay(sl[0].start) + ' à ' + hm(sl[0].start) + '. Autres options : ' + sl.slice(1).map(s => DAYS[s.start.getDay()] + ' ' + hm(s.start)).join(', ') + '.';
+    msg.cards.push({ type: 'prop', id: p.id }); return;
+  }
+  if (/chabbat|shabbat|fete|kippour|pessah|hanouk/.test(q)) { const b = nextBlock(now); msg.text = b ? b.label + ' : ' + fullDay(b.start) + ' ' + hm(b.start) + ' → ' + fullDay(b.end) + ' ' + hm(b.end) + '. Agenda bloqué.' : 'Pas de données.'; return; }
+  if (/mail|clement|mci/.test(q)) { const l = prioMails().filter(x => !mailDone(x)).slice(0, 3); msg.text = l.length ? 'Les ' + l.length + ' à traiter en premier :' : 'Rien d\'urgent.'; l.forEach(x => msg.cards.push({ type: 'mail', id: x.id })); return; }
+  if (/ecole|bachelor|candidature|universit/.test(q)) { const l = SCHOOLS.slice().sort((a, b) => b.note - a.note).slice(0, 3); msg.text = 'Le top 3 selon tes critères :'; l.forEach(s => msg.cards.push({ type: 'school', id: s.id })); return; }
+  if (/j.y vais|trajet|aller a|tram|bus/.test(q)) { msg.text = 'Ouvre l\'onglet Carte, tape l\'adresse et l\'heure du rdv : je calcule avec les horaires TPG en direct.'; setTimeout(() => show('carte'), 600); return; }
+  if (/agenda|aujourd|demain|journee/.test(q)) { const d = /demain/.test(q) ? addD(sod(now), 1) : sod(now); const ev = eventsBetween(d, addD(d, 1), true); msg.text = ev.length ? dayLabel(d).replace(/^./, c => c.toUpperCase()) + ' : ' + ev.map(e => hm(e.start) + ' ' + e.title).join(' · ') : 'Rien de prévu ' + dayLabel(d) + '.'; return; }
+  msg.text = 'L\'IA n\'est pas autorisée sur cette page, donc je comprends seulement les demandes simples : « trouve-moi 2h cette semaine pour X », « mes mails », « Chabbat », « écoles », « agenda demain ».';
+}
+document.addEventListener('submit', e => { if (e.target.id !== 'askForm') return; e.preventDefault(); const v = $('#askIn').value.trim(); $('#askIn').value = ''; ask(v); });
+$('#chatBtn').addEventListener('click', () => toggleChat());
+$('#closeChat').addEventListener('click', () => toggleChat(false));
+$('#clearChat').addEventListener('click', () => { st.chat = []; persist(); renderChat(); });
+
+/* ---------- navigation ---------- */
+const VIEWS = { home: 'Ta journée', agenda: 'Agenda', mail: 'Mail', carte: 'Carte', ecoles: 'Écoles', reglages: 'Réglages' };
+function show(v) {
+  if (!VIEWS[v]) v = 'home'; st.view = v; store.set('lastView', v);
+  Object.keys(VIEWS).forEach(k => $('#v-' + k).classList.toggle('hide', k !== v));
+  $$('.dkb[data-v]').forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-selected', b.dataset.v === v); });
+  $('#crumb').textContent = v === 'home' ? '' : '· ' + VIEWS[v];
+  try { if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); } catch (e) {}
+  if (innerWidth < 1000 && $('#sheet').classList.contains('open')) toggleChat(false);
+  refresh(); window.scrollTo(0, 0);
+}
+function refresh(keepChat) {
+  const v = st.view;
+  if (v === 'home') renderHome(); else if (v === 'agenda') renderAgenda(); else if (v === 'mail') renderMail(); else if (v === 'ecoles') renderEcoles(); else if (v === 'reglages') renderReglages(); else if (v === 'carte') { initMap(); if (!$('#tDate').value) { const d = new Date(Date.now() + 3600e3); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15); $('#tDate').value = ymd(d); $('#tTime').value = hm(d); } $('#tFrom').placeholder = 'Chez toi · ' + (S.home && S.home.lat ? S.home.label : 'Eaux-Vives (à régler)'); }
+  if (!keepChat && $('#sheet').classList.contains('open')) renderChat();
+  const pend = st.proposals.filter(p => p.status === 'pending').length;
+  $('#topr').textContent = 'Genève · ' + hm(new Date()) + (pend ? ' · ' + pend + ' à valider' : '');
+}
+$$('.dkb[data-v]').forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS[h] && h !== st.view) show(h); });
+$('#logo').addEventListener('click', () => show('home'));
+setInterval(() => { if (st.view === 'home' || st.view === 'agenda') refresh(true); else $('#topr').textContent = 'Genève · ' + hm(new Date()); }, 60e3);
+
+/* ---------- boot ---------- */
+(function boot() {
+  const today = ymd(new Date()); const first = store.get('lastOpen', '') !== today; store.set('lastOpen', today);
+  const h = location.hash.slice(1);
+  show(first ? 'home' : (VIEWS[h] ? h : store.get('lastView', 'home')));
+  if (first) setTimeout(() => toast('Ta journée est prête.'), 400);
+  setAiState();
+  let tries = 0;
+  (function hook() {
+    if (!(window.claude && window.claude.use)) { if (++tries < 40) setTimeout(hook, 250); return; }
+    window.claude.use('sample').then(s => { AI.sample = s; setAiState(); if (st.view === 'reglages') renderReglages(); }).catch(() => {});
+    window.claude.use('mcp').then(m => { AI.mcp = m; if (st.view === 'reglages') renderReglages(); }).catch(() => {});
+    window.claude.use('downloads').then(d => { AI.downloads = d; }).catch(() => {});
+  })();
+})();
+
+</script>
+</body>
+</html>

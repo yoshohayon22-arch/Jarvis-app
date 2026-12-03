@@ -1,15 +1,15 @@
-# Dashboard
+# Friyday
 
-Dashboard personnel privé (un seul utilisateur), en français, pour téléphone et ordinateur.
+Agent personnel privé (un seul utilisateur), en français, pensé pour l'iPad : agenda, mails, trajets TPG à Genève, suivi des candidatures d'écoles, et un chat qui **propose** sans jamais agir sans validation.
 
-- **Stack** : Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · composants style shadcn/ui · Motion · Supabase (Postgres + RLS + Auth Google) · PWA.
+- **Stack** : Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Postgres + RLS + Auth Google) · API Claude (côté serveur uniquement) · PWA.
 - **Mise en ligne** : voir [`docs/MISE-EN-LIGNE.md`](docs/MISE-EN-LIGNE.md).
 
 ## Développement local
 
 ```bash
 npm install
-cp .env.example .env.local   # puis remplis les valeurs (facultatif : sans Supabase, l'app tourne en « mode local »)
+cp .env.example .env.local   # puis remplis les valeurs (sans Supabase : « mode local » ; sans clé Claude : chat « mode simple »)
 npm run dev                  # http://localhost:3000
 ```
 
@@ -17,20 +17,19 @@ npm run dev                  # http://localhost:3000
 
 | Dossier | Contenu |
 |---|---|
-| `src/app/(app)/[onglet]` | Une page par onglet (registre dans `src/lib/tabs.ts`) |
-| `src/app/(app)/reglages` | Réglages : thème, ordre / masquage / favoris des onglets |
-| `src/app/connexion`, `src/app/auth/*` | Connexion Google, retour OAuth, déconnexion |
-| `src/proxy.ts` | Rafraîchit la session Supabase et applique la liste blanche |
-| `src/styles/tokens.css` | Design tokens des 4 thèmes (Nuit, Glassmorphism, Brutaliste, Dessiné) |
-| `src/lib/motion/presets.ts` | Personnalité de mouvement de chaque thème + mode mouvement réduit |
-| `src/components/shell` | Barre latérale, barre du bas, en-tête, palette Cmd/Ctrl+K, sélecteur de thème |
-| `src/components/ui` | Cartes extensibles, squelettes, nombres animés, badge LIVE, états vides |
-| `supabase/migrations` | SQL à exécuter dans Supabase (liste blanche, préférences, RLS) |
-| `legacy/` | Ancien prototype « Jarvis » (archivé, non utilisé) |
+| `src/app/(app)/*` | Pages : Ta journée, Agenda, Mail, Carte, Écoles, Réglages |
+| `src/app/api/chat` | Chat Claude (la clé ne quitte jamais le serveur ; les outils s'exécutent dans le navigateur) |
+| `src/app/api/transport`, `api/geocode` | Horaires TPG (transport.opendata.ch) et adresses (swisstopo, OpenStreetMap en secours) |
+| `src/app/api/ai` | Brouillons de réponse et recherche dans les mails |
+| `src/lib/friyday` | Données, logique (créneaux libres, Chabbat, tri des mails), état et synchro Supabase |
+| `src/components/friyday` | Interface |
+| `src/proxy.ts` | Session Supabase + liste blanche (un seul compte autorisé) |
+| `supabase/migrations` | SQL à exécuter dans Supabase |
+| `legacy/` | Ancien prototype (archivé, non utilisé) |
 
 ## Règles du projet
 
-- Données réelles uniquement : si une donnée manque, état vide « Pas encore de données » + explication.
-- Chaque donnée affiche sa source et l'heure de mise à jour.
-- Clés API uniquement côté serveur (variables d'environnement), jamais dans le navigateur.
-- Animations : uniquement `transform` et `opacity`, ressorts, respect de `prefers-reduced-motion`.
+- **Aucune action d'écriture** (envoi de mail, création d'événement) sans un clic de validation.
+- Clés et jetons uniquement dans les variables d'environnement Vercel ou chiffrés en base — jamais dans le code ni sur GitHub.
+- Chabbat et Yom Tov (Hebcal, Genève) bloquent l'agenda.
+- Écoles : jamais d'information inventée ; « non trouvé » si une donnée manque, avec les sources.

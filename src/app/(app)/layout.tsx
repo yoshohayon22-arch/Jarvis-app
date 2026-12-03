@@ -1,5 +1,6 @@
-import { AppShell } from "@/components/shell/app-shell";
+import type { ReactNode } from "react";
+import { Shell } from "@/components/friyday/shell";
 
-export default function AppLayout({ children }: LayoutProps<"/">) {
-  return <AppShell>{children}</AppShell>;
+export default function AppLayout({ children }: { children: ReactNode }) {
+  return <Shell>{children}</Shell>;
 }

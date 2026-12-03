@@ -1,20 +1,11 @@
-"use client";
+import type { Metadata } from "next";
+import { HomeView } from "@/components/friyday/home-view";
 
-/** Pas de page d'accueil : on ouvre directement le premier onglet visible (ordre choisi dans les réglages). */
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { SkeletonGrid } from "@/components/ui/skeleton-card";
-import { usePrefs } from "@/lib/prefs/prefs-provider";
-import { visibleTabIds } from "@/lib/prefs/preferences";
+// Le contenu est rendu dans le navigateur (heure et données de l'appareil) : pas de validation « instant ».
+export const instant = false;
 
-export default function Home() {
-  const router = useRouter();
-  const { prefs, ready } = usePrefs();
+export const metadata: Metadata = { title: "Ta journée" };
 
-  useEffect(() => {
-    if (!ready) return;
-    router.replace(`/${visibleTabIds(prefs)[0] ?? "reglages"}`);
-  }, [ready, prefs, router]);
-
-  return <SkeletonGrid />;
+export default function Page() {
+  return <HomeView />;
 }

@@ -1,10 +1,10 @@
 /*
- * Service worker minimal du Dashboard.
+ * Service worker minimal de Friyday.
  * - Fichiers statiques (_next/static, icônes, polices) : cache d'abord (ils sont versionnés).
  * - Pages : réseau d'abord, avec repli sur la dernière version en cache si hors ligne.
  * - API et authentification : jamais mises en cache (données privées et fraîches).
  */
-const VERSION = "v1";
+const VERSION = "friyday-v1";
 const STATIC_CACHE = `static-${VERSION}`;
 const PAGE_CACHE = `pages-${VERSION}`;
 

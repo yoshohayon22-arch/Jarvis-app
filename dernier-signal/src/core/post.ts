@@ -86,7 +86,7 @@ export class Post {
       c.color = new THREE.Color(0x05070c);
       c.gammaCorrection = false;
       c.halfRes = q.ao === 'performance' || !!q.aoHalf;
-      this.ao.setQualityMode(q.ao === 'performance' ? 'Performance' : 'Medium');
+      this.ao.setQualityMode(q.ao === 'performance' ? 'Performance' : q.ao === 'high' ? 'High' : 'Medium');
       this.composer.addPass(this.ao);
     }
 
@@ -107,7 +107,7 @@ export class Post {
       }));
       this.composer.addPass(this.ca);
     }
-    this.composer.addPass(new EffectPass(camera, new SMAAEffect({ preset: (q.id === 'equilibre' || q.id === 'econome') ? SMAAPreset.MEDIUM : SMAAPreset.HIGH })));
+    this.composer.addPass(new EffectPass(camera, new SMAAEffect({ preset: (q.id === 'equilibre' || q.id === 'econome') ? SMAAPreset.MEDIUM : q.id === 'cinema' ? SMAAPreset.ULTRA : SMAAPreset.HIGH })));
   }
 
   setSize(w: number, h: number) { this.composer.setSize(w, h); }

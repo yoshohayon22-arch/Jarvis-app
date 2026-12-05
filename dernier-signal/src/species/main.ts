@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import '../ui/base.css';
 import '../atelier/atelier.css';
 import './species.css';
-import { loadQuality, saveQuality, PRESETS, bootSucceeded, type PresetId } from '../core/quality';
+import { loadQuality, saveQuality, presetList, bootSucceeded, type PresetId } from '../core/quality';
 import { createRenderer, Post, FpsMeter } from '../core/post';
 import { texturesReady, setMaxAnisotropy } from '../core/textures';
 import { setMaterialRes } from '../robots/materials';
@@ -23,7 +23,7 @@ const q = loadQuality();
 setMaterialRes(q.textureRes);
 const canvas = $<HTMLCanvasElement>('#c');
 const renderer = createRenderer(canvas, q);
-setMaxAnisotropy(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
+setMaxAnisotropy(Math.min(q.anisotropy ?? 8, renderer.capabilities.getMaxAnisotropy()));
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x030405);
 scene.fog = new THREE.FogExp2(0x05070a, 0.035);
@@ -211,7 +211,7 @@ $('#faceBtn').onclick = () => { faceMode = !faceMode; if (!faceMode) { expr = nu
 $('#replayBtn').onclick = () => { const c = cur()[focused]?.c; if (isPerson(c)) c.replay?.(); };
 $<HTMLInputElement>('#age').oninput = (e) => { const c = cur()[focused]?.c; if (isPerson(c) && c.setAge) c.setAge(+(e.target as HTMLInputElement).value / 100); };
 const qsel = $<HTMLSelectElement>('#quality');
-for (const p of Object.values(PRESETS)) { const o = document.createElement('option'); o.value = p.id; o.textContent = p.label; qsel.appendChild(o); }
+for (const p of presetList()) { const o = document.createElement('option'); o.value = p.id; o.textContent = p.label; qsel.appendChild(o); }
 qsel.value = q.id;
 qsel.onchange = () => { saveQuality(qsel.value as PresetId); bootSucceeded(); location.reload(); };
 const fps = new FpsMeter($('#fps'));

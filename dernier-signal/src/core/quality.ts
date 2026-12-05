@@ -1,6 +1,6 @@
 // Préréglages de qualité : détection automatique + surcharge par l'utilisateur (localStorage).
 
-export type PresetId = 'econome' | 'equilibre' | 'haut' | 'ultra';
+export type PresetId = 'econome' | 'equilibre' | 'haut' | 'ultra' | 'cinema';
 
 export interface Quality {
   id: PresetId;
@@ -10,13 +10,15 @@ export interface Quality {
   textureRes: '1k' | '2k';
   reflections: 'off' | 'low' | 'high'; // reflets planaires
   reflectionScale: number; // fraction de la résolution écran
-  ao: 'off' | 'performance' | 'medium';
+  ao: 'off' | 'performance' | 'medium' | 'high';
   bloom: boolean;
   volumetric: boolean;     // cônes de lumière / brouillard
   particles: number;       // multiplicateur de densité
   chromatic: boolean;
   robotLights: boolean;    // lumières ponctuelles des yeux
   aoHalf?: boolean;        // occlusion ambiante calculée à demi-résolution
+  softShadows?: boolean;   // pénombre plus large des ombres (ordinateur)
+  anisotropy?: number;     // netteté des textures vues de biais
 }
 
 export const PRESETS: Record<PresetId, Quality> = {
@@ -39,6 +41,12 @@ export const PRESETS: Record<PresetId, Quality> = {
     id: 'ultra', label: 'Ultra', pixelRatio: 2, shadowMap: 4096, textureRes: '2k',
     reflections: 'high', reflectionScale: 0.6, ao: 'medium', bloom: true, volumetric: true,
     particles: 1, chromatic: true, robotLights: true,
+  },
+  // Mac et PC avec une vraie carte graphique : tout au maximum
+  cinema: {
+    id: 'cinema', label: 'Cinéma (Mac / PC)', pixelRatio: 2, shadowMap: 4096, textureRes: '2k',
+    reflections: 'high', reflectionScale: 0.8, ao: 'high', bloom: true, volumetric: true,
+    particles: 1.6, chromatic: true, robotLights: true, softShadows: true, anisotropy: 16,
   },
 };
 
@@ -63,7 +71,8 @@ export function detectPreset(): PresetId {
   const gpu = gpuName().toLowerCase();
   // Cartes intégrées modestes → Haut ; le reste (Apple M, NVIDIA, AMD récentes) → Ultra.
   if (/intel|uhd|iris|mali|adreno|swiftshader|llvmpipe/.test(gpu)) return 'haut';
-  return 'ultra';
+  // puces Apple M, NVIDIA, AMD : le préréglage le plus riche
+  return /apple m|nvidia|geforce|rtx|radeon|amd/.test(gpu) ? 'cinema' : 'ultra';
 }
 
 const KEY = 'dernier-signal:quality';
@@ -72,7 +81,7 @@ const BOOT = 'dernier-signal:booting';
 /** Vrai si le lancement précédent n'est jamais arrivé au bout (plantage graphique probable). */
 export let recoveredFromCrash = false;
 
-const ORDER: PresetId[] = ['econome', 'equilibre', 'haut', 'ultra'];
+const ORDER: PresetId[] = ['econome', 'equilibre', 'haut', 'ultra', 'cinema'];
 /** Préréglage qui a fait planter le lancement précédent (pour le signaler au joueur). */
 export let crashedPreset: PresetId | null = null;
 
@@ -81,7 +90,7 @@ export let crashedPreset: PresetId | null = null;
  * (et la bloque jusqu'à la réouverture de l'app). On garde l'esprit de chaque préréglage, mais avec
  * un nombre de pixels calculés plafonné et des ombres au plus en 2048.
  */
-const TOUCH_PIXELS: Record<PresetId, number> = { econome: 1.3e6, equilibre: 1.9e6, haut: 2.5e6, ultra: 3.1e6 };
+const TOUCH_PIXELS: Record<PresetId, number> = { econome: 1.3e6, equilibre: 1.9e6, haut: 2.5e6, ultra: 3.1e6, cinema: 3.1e6 };
 export function fitToDevice(q: Quality): Quality {
   if (!isTouchDevice()) return q;
   const css = Math.max(1, innerWidth * innerHeight);
@@ -99,6 +108,7 @@ export function loadQuality(): Quality {
   try {
     const saved = localStorage.getItem(KEY) as PresetId | null;
     if (saved && saved in PRESETS) id = saved;
+    if (id === 'cinema' && isTouchDevice()) id = 'ultra'; // réservé aux ordinateurs
     if (localStorage.getItem(BOOT) || localStorage.getItem(CRASH)) {
       localStorage.removeItem(CRASH);
       // le lancement précédent a planté : ce lancement-ci en Économe, et le réglage choisi
@@ -140,3 +150,6 @@ export function watchContextLoss(canvas: HTMLCanvasElement, show: (msg: string) 
 export function saveQuality(id: PresetId) {
   try { localStorage.setItem(KEY, id); } catch { /* ignore */ }
 }
+
+/** Préréglages proposés dans les menus (« Cinéma » seulement sur ordinateur). */
+export function presetList(): Quality[] { return Object.values(PRESETS).filter((p) => p.id !== 'cinema' || !isTouchDevice()); }

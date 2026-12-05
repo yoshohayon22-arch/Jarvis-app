@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import '../ui/base.css';
 import './atelier.css';
-import { loadQuality, saveQuality, PRESETS, bootSucceeded, type PresetId } from '../core/quality';
+import { loadQuality, saveQuality, presetList, bootSucceeded, type PresetId } from '../core/quality';
 import { createRenderer, Post, FpsMeter } from '../core/post';
 import { loadHDRI, texturesReady, setMaxAnisotropy } from '../core/textures';
 import { setMaterialRes } from '../robots/materials';
@@ -21,7 +21,7 @@ setMaterialRes(q.textureRes);
 // ---------- rendu ----------
 const canvas = $<HTMLCanvasElement>('#c');
 const renderer = createRenderer(canvas, q);
-setMaxAnisotropy(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
+setMaxAnisotropy(Math.min(q.anisotropy ?? 8, renderer.capabilities.getMaxAnisotropy()));
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x030405);
 scene.fog = new THREE.FogExp2(0x05070a, 0.045);
@@ -213,7 +213,7 @@ function toast(msg: string) {
 
 // qualité + compteur
 const qsel = $<HTMLSelectElement>('#quality');
-for (const p of Object.values(PRESETS)) {
+for (const p of presetList()) {
   const o = document.createElement('option'); o.value = p.id; o.textContent = p.label; qsel.appendChild(o);
 }
 qsel.value = q.id;

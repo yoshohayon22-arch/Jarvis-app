@@ -2,7 +2,7 @@ import { hasAct2, startAtGovernment, startAtArrival } from '../valley/presets';
 import * as THREE from 'three';
 import '../ui/base.css';
 import '../ui/game.css';
-import { loadQuality, saveQuality, PRESETS, isTouchDevice, bootSucceeded, recoveredFromCrash, crashedPreset, gpuBlockedHelp, watchContextLoss, type PresetId } from '../core/quality';
+import { loadQuality, saveQuality, PRESETS, presetList, isTouchDevice, bootSucceeded, recoveredFromCrash, crashedPreset, gpuBlockedHelp, watchContextLoss, type PresetId } from '../core/quality';
 import { createRenderer, acquireContext, Post, FpsMeter } from '../core/post';
 import { texturesReady, setMaxAnisotropy, textureProgress } from '../core/textures';
 import { setMaterialRes, unifyScene } from '../robots/materials';
@@ -47,7 +47,7 @@ const renderer = createRenderer(canvas, q, gl);
 watchContextLoss(canvas, (msg) => { (document.querySelector('#loader') as HTMLElement).classList.remove('done'); ($('#loader .msg')).textContent = msg; });
 const basePR = Math.min(window.devicePixelRatio || 1, q.pixelRatio);
 renderer.setPixelRatio(basePR * opts.resScale);
-setMaxAnisotropy(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
+setMaxAnisotropy(Math.min(q.anisotropy ?? 8, renderer.capabilities.getMaxAnisotropy()));
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
 scene.fog = new THREE.FogExp2(0x06090d, 0.05);
@@ -556,7 +556,7 @@ function drawMap(cv: HTMLCanvasElement) {
 // options
 function bindOptions() {
   const qs = $<HTMLSelectElement>('#o-preset');
-  for (const p of Object.values(PRESETS)) { const o = document.createElement('option'); o.value = p.id; o.textContent = p.label; qs.appendChild(o); }
+  for (const p of presetList()) { const o = document.createElement('option'); o.value = p.id; o.textContent = p.label; qs.appendChild(o); }
   qs.value = q.id;
   qs.onchange = () => { saveQuality(qs.value as PresetId); localStorage.removeItem('dernier-signal:options'); $('#o-reload').hidden = false; };
   const range = (id: string, key: keyof Options, apply: (v: number) => void) => {

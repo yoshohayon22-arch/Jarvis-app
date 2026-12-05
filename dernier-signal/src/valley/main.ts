@@ -5,7 +5,7 @@ import { ToneMappingMode } from 'postprocessing';
 import '../ui/base.css';
 import '../ui/game.css';
 import './valley.css';
-import { loadQuality, saveQuality, PRESETS, isTouchDevice, bootSucceeded, gpuBlockedHelp, watchContextLoss, type PresetId } from '../core/quality';
+import { loadQuality, saveQuality, presetList, isTouchDevice, bootSucceeded, gpuBlockedHelp, watchContextLoss, type PresetId } from '../core/quality';
 import { acquireContext, createRenderer, Post, FpsMeter } from '../core/post';
 import { texturesReady, setMaxAnisotropy } from '../core/textures';
 import { setMaterialRes } from '../robots/materials';
@@ -41,6 +41,7 @@ const P = { // réglages par préréglage
   equilibre: { grass: 40000, patch: 32, shadow: 2048, shadowR: 40, flora: 0.85, motes: 400, shafts: 10 },
   haut: { grass: 80000, patch: 42, shadow: 2048, shadowR: 48, flora: 1, motes: 600, shafts: 14 },
   ultra: { grass: 130000, patch: 52, shadow: 4096, shadowR: 56, flora: 1.15, motes: 800, shafts: 18 },
+  cinema: { grass: 340000, patch: 74, shadow: 4096, shadowR: 68, flora: 1.35, motes: 1500, shafts: 26 },
 }[q.id];
 if (isTouchDevice()) P.shadow = Math.min(P.shadow, 2048); // mémoire graphique limitée sur iPad
 
@@ -54,7 +55,7 @@ watchContextLoss(canvas, (msg) => { $('#loader').classList.remove('done'); $('#l
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.pixelRatio));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
-setMaxAnisotropy(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
+setMaxAnisotropy(Math.min(q.anisotropy ?? 8, renderer.capabilities.getMaxAnisotropy()));
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x000000, 0.001); // remplacé par le brouillard de hauteur
 const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 2400);
@@ -98,7 +99,7 @@ const sun = new THREE.DirectionalLight(0xffffff, 3);
 sun.castShadow = true;
 sun.shadow.mapSize.setScalar(P.shadow);
 const sc = sun.shadow.camera; sc.left = -P.shadowR; sc.right = P.shadowR; sc.top = P.shadowR; sc.bottom = -P.shadowR; sc.near = 1; sc.far = 260;
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 3;
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = q.softShadows ? 5 : 3;
 scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0x9ab8d0, 0x1a2018, 0.5); scene.add(hemi);
 // éclairage d'environnement (reflets) recalculé depuis le ciel quand l'heure change
@@ -234,7 +235,7 @@ document.querySelectorAll<HTMLElement>('#vpause [data-s]').forEach((b) => b.addE
 document.querySelectorAll<HTMLElement>('#vpause [data-h]').forEach((b) => b.addEventListener('click', () => { hour = +b.dataset.h!; auroraNight = true; }));
 {
   const sel = $<HTMLSelectElement>('#vq');
-  for (const p of Object.values(PRESETS)) { const o = document.createElement('option'); o.value = p.id; o.textContent = p.label; sel.appendChild(o); }
+  for (const p of presetList()) { const o = document.createElement('option'); o.value = p.id; o.textContent = p.label; sel.appendChild(o); }
   sel.value = q.id; sel.onchange = () => { saveQuality(sel.value as PresetId); bootSucceeded(); location.reload(); };
   const f = $<HTMLInputElement>('#vfps'); f.onchange = () => ($('#fps').hidden = !f.checked);
 }

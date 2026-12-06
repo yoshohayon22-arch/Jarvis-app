@@ -1,0 +1,409 @@
+{
+ "$comment": "Maps the pack's simulation objects to glTF models under /assets. Paths are relative to assetsBase. Everything without a model falls back to a procedural placeholder.",
+ "assetsBase": "kaykit/",
+ "buildings": {
+  "well_square": {
+   "model": "../village/well",
+   "scale": 1.6,
+   "yaw": 1.5708
+  },
+  "market_hall": {
+   "model": "../village/sawmill",
+   "scale": 1.15
+  },
+  "stall_sw": {
+   "model": "props/tent",
+   "scale": 6
+  },
+  "stall_se": {
+   "model": "props/tent",
+   "scale": 6
+  },
+  "tavern": {
+   "model": "../village/tavern",
+   "scale": 0.8,
+   "yaw": 1.5708
+  },
+  "temple": {
+   "model": "../village/church",
+   "scale": 0.66
+  },
+  "house_priest": {
+   "model": "../village/house3",
+   "scale": 0.72,
+   "yaw": 1.5708
+  },
+  "house_n2": {
+   "model": "../village/house2",
+   "scale": 0.72,
+   "yaw": 1.5708
+  },
+  "forge": {
+   "model": "../village/blacksmith",
+   "scale": 0.95,
+   "yaw": 1.5708
+  },
+  "house_e1": {
+   "model": "../village/house1",
+   "scale": 0.72,
+   "yaw": 1.5708
+  },
+  "house_e2": {
+   "model": "../village/house4",
+   "scale": 0.72,
+   "yaw": 1.5708
+  },
+  "house_e3": {
+   "model": "../village/house3",
+   "scale": 0.72,
+   "yaw": 1.5708
+  },
+  "house_e4": {
+   "model": "../village/house2",
+   "scale": 0.72,
+   "yaw": 1.5708
+  },
+  "windmill": {
+   "model": "../village/sawmill",
+   "scale": 1.0
+  },
+  "barracks": {
+   "model": "../village/gatehouse",
+   "scale": 0.62,
+   "yaw": 1.5708
+  },
+  "watchtower": {
+   "model": "buildings/tower_B_blue",
+   "scale": 7
+  },
+  "archery": {
+   "model": "buildings/archeryrange_blue",
+   "scale": 7
+  },
+  "house_w1": {
+   "model": "../village/house4",
+   "scale": 0.72,
+   "yaw": 1.5708
+  },
+  "shack_1": {
+   "model": "../village/house2",
+   "scale": 0.6,
+   "yaw": 1.5708
+  },
+  "shack_2": {
+   "model": "../village/house4",
+   "scale": 0.56,
+   "yaw": 1.5708
+  },
+  "shack_3": {
+   "model": "../village/house2",
+   "scale": 0.6,
+   "yaw": 1.5708
+  },
+  "shack_4": {
+   "model": "../village/house4",
+   "scale": 0.56,
+   "yaw": 1.5708
+  },
+  "shack_5": {
+   "model": "../village/house2",
+   "scale": 0.6,
+   "yaw": 1.5708
+  },
+  "shack_6": {
+   "model": "../village/house4",
+   "scale": 0.56,
+   "yaw": 1.5708
+  },
+  "ruin_1": {
+   "model": "buildings/destroyed",
+   "scale": 6
+  },
+  "ruin_2": {
+   "model": "buildings/stage_C",
+   "scale": 6
+  },
+  "shack_9": {
+   "model": "../village/house2",
+   "scale": 0.6,
+   "yaw": 1.5708
+  },
+  "mage_tower": {
+   "model": "../village/church",
+   "scale": 0.55
+  }
+ },
+ "props": {
+  "barrel": {
+   "models": [
+    "props/barrel"
+   ],
+   "scale": 5
+  },
+  "crate": {
+   "models": [
+    "props/crate_A_big",
+    "props/crate_B_big"
+   ],
+   "scale": 5
+  },
+  "wheelbarrow": {
+   "models": [
+    "../nature/oldwagon"
+   ],
+   "scale": 0.55
+  },
+  "sack": {
+   "models": [
+    "props/sack"
+   ],
+   "scale": 6
+  },
+  "lumber": {
+   "models": [
+    "props/resource_lumber"
+   ],
+   "scale": 4.5
+  },
+  "stone": {
+   "models": [
+    "props/resource_stone"
+   ],
+   "scale": 4.5
+  },
+  "weaponrack": {
+   "models": [
+    "props/weaponrack"
+   ],
+   "scale": 5.5
+  },
+  "target": {
+   "models": [
+    "props/target"
+   ],
+   "scale": 6
+  },
+  "bucket": {
+   "models": [
+    "props/bucket_water"
+   ],
+   "scale": 5
+  },
+  "flag": {
+   "variants": {
+    "blue": "props/flag_blue",
+    "red": "props/flag_red",
+    "yellow": "props/flag_yellow"
+   },
+   "scale": 10
+  },
+  "fence": {
+   "models": [
+    "buildings/fence_wood_straight"
+   ],
+   "scale": 2.6,
+   "yaw": 1.5708
+  },
+  "tree": {
+   "models": [
+    "../nature/conifer04_tall",
+    "../nature/whitebirch01"
+   ],
+   "scale": [
+    0.26,
+    0.4
+   ]
+  },
+  "rock": {
+   "models": [
+    "../nature/mossrock01",
+    "../nature/bigstone01"
+   ],
+   "scale": [
+    0.35,
+    0.7
+   ]
+  },
+  "lantern": {
+   "placeholder": "lantern"
+  }
+ },
+ "wall": {
+  "segment": "buildings/wall_straight",
+  "gate": "buildings/wall_straight_gate",
+  "gateTower": "buildings/tower_A_blue",
+  "segments": 56,
+  "scale": 4.1,
+  "gateTowerScale": 4.2,
+  "gateScale": 6,
+  "gateNodeYaw": {
+   "wall_straight_gate_door_left": 1.75,
+   "wall_straight_gate_door_right": -1.75
+  }
+ },
+ "scenery": {
+  "forest": {
+   "models": [
+    "../nature/conifer04_tall",
+    "../nature/whitebirch01",
+    "../nature/conifer04_tall"
+   ],
+   "count": 48,
+   "radius": [
+    104,
+    150
+   ],
+   "scale": [
+    0.38,
+    0.6
+   ]
+  },
+  "backdrop": {
+   "models": [
+    "nature/mountain_A",
+    "nature/mountain_B"
+   ],
+   "count": 0,
+   "radius": [
+    165,
+    240
+   ],
+   "scale": [
+    24,
+    42
+   ]
+  },
+  "clouds": {
+   "models": [
+    "nature/cloud_big",
+    "nature/cloud_small"
+   ],
+   "count": 0,
+   "radius": [
+    40,
+    280
+   ],
+   "height": [
+    75,
+    115
+   ],
+   "scale": [
+    7,
+    13
+   ]
+  },
+  "bushes": {
+   "models": [
+    "../nature/smallrock01",
+    "../nature/smallrock01",
+    "../nature/mossrock01"
+   ],
+   "count": 70,
+   "radius": [
+    6,
+    96
+   ],
+   "scale": [
+    0.35,
+    0.9
+   ]
+  }
+ },
+ "characters": {
+  "kael": {
+   "model": "../people/kael",
+   "height": 1.8,
+   "hiddenNodes": [],
+   "clips": {
+    "idle": "Idle",
+    "walk": "Walking_A",
+    "run": "Running_A",
+    "dodge": "Dodge_Forward",
+    "attack": "Attack",
+    "cast": "Cast"
+   },
+   "walkSpeed": 2.0,
+   "runSpeed": 5.6
+  }
+ },
+ "looks": {
+  "villager_a": {
+   "model": "../people/villager_a",
+   "accessories": [],
+   "feminine": false
+  },
+  "villager_b": {
+   "model": "../people/villager_b",
+   "accessories": [],
+   "feminine": false
+  },
+  "villager_c": {
+   "model": "../people/villager_c",
+   "accessories": [],
+   "feminine": true
+  },
+  "villager_d": {
+   "model": "../people/villager_d",
+   "accessories": [],
+   "feminine": false
+  },
+  "villager_e": {
+   "model": "../people/villager_e",
+   "accessories": [],
+   "feminine": true
+  },
+  "villager_f": {
+   "model": "../people/villager_f",
+   "accessories": [],
+   "feminine": true
+  },
+  "barbarian_hat": {
+   "model": "../people/barbarian_hat",
+   "accessories": [],
+   "feminine": false
+  },
+  "guard": {
+   "model": "../people/guard",
+   "accessories": [],
+   "feminine": false
+  },
+  "guard_captain": {
+   "model": "../people/guard_captain",
+   "accessories": [],
+   "feminine": false
+  },
+  "mage": {
+   "model": "../people/mage",
+   "accessories": [],
+   "feminine": true
+  },
+  "mage_m": {
+   "model": "../people/mage_m",
+   "accessories": [],
+   "feminine": false
+  },
+  "thief": {
+   "model": "../people/thief",
+   "accessories": [],
+   "feminine": false
+  },
+  "thief_f": {
+   "model": "../people/thief_f",
+   "accessories": [],
+   "feminine": true
+  }
+ },
+ "crowd": {
+  "height": 1.74,
+  "clips": {
+   "idle": "Idle",
+   "walk": "Walking_A",
+   "run": "Running_A",
+   "interact": "Interact",
+   "sit": "Sit_Floor_Idle",
+   "cheer": "Cheer"
+  },
+  "sampleRate": 16,
+  "maxFrames": 24
+ }
+}

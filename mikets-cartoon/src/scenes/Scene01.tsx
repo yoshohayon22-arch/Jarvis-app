@@ -189,7 +189,7 @@ export const Scene01: React.FC<{format: Format; inFilm?: boolean}> = ({format, i
         .filter((it) => it.kind === 'rachi')
         .map((it) => (
           <Sequence key={it.id} from={it.from} durationInFrames={it.duration} name={`Rachi — ${it.audio}`}>
-            <RachiMedallion audio={it.audio!} side={it.side} wink={it.wink} label={inFilm ? undefined : it.label} />
+            <RachiMedallion audio={it.audio!} side={it.side} wink={it.wink} label={it.label} />
             <Audio src={staticFile('music/sfx_medaillon.mp3')} volume={0.5} />
           </Sequence>
         ))}

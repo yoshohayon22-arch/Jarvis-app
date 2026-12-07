@@ -4,7 +4,7 @@ import {blink, ease, track} from '../lib/anim';
 import {makeScene} from '../lib/scene';
 import {Courtier} from '../components/Courtier';
 import {ROOM} from '../components/ThroneRoom';
-import {Panel, ROOM_SHOTS, ThroneStage, WORLD, pharaohIdle, pop, shots} from './common';
+import {Panel, ROOM_SHOTS, Tag, ThroneStage, WORLD, pharaohIdle, pop, shots} from './common';
 
 // SCÈNE 8 — « Y a-t-il un homme comme lui ? » Tous les regards se tournent vers Yossef.
 const FLOOR = ROOM.floorY + 105;
@@ -74,6 +74,7 @@ export const S08 = makeScene({
       />
     );
   },
+  overlay: (c) => <Tag c={c} text="Les serviteurs" wx={630} wy={FLOOR - 520} at={12} duration={70} />,
   rachiExtra: {
     // La petite lettre du début sert de point d'interrogation : on cherche partout… un seul comme lui ?
     r1: ({frame, width, height}) => (

@@ -40,13 +40,6 @@ Les dix scènes (S00 à S09) sont animées, une composition par scène et par fo
 
 Rendu : `npm run render -- Partie1`, `npm run render -- Film` ou `npm run render -- S07`.
 
-**Voix manquantes.** Le quota ElevenLabs s'est épuisé en cours de route : les scènes 0 à 4
-ont toutes leurs voix ; il manque 18 répliques (s05_02, s05_04, s06_02, toute la scène 7,
-la 8 et la 9). Leur texte et leur voix sont dans `scripts/script.json`.
-Tant qu'un MP3 manque, `npm run audio` lui donne une durée estimée et la scène reste muette
-à cet endroit (lèvres animées « à vide »). Pour finir :
-
-1. générer chaque réplique manquante et la poser dans `public/audio/sXX/<clé>.mp3` ;
-2. ajouter ses repères de mots dans `src/data/words.json` (facultatif : sans eux, les gestes
-   se calent sur une proportion de la durée) ;
-3. `npm run audio`, puis `npm run render -- Film`.
+Toutes les voix sont enregistrées (32 répliques, plus les 4 de la scène 1). Si un MP3 venait
+à manquer, `npm run audio` lui donne une durée estimée d'après `scripts/script.json` et la
+scène reste muette à cet endroit, ce qui permet de monter avant d'avoir toutes les voix.

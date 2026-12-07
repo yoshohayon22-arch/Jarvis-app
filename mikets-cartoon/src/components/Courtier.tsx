@@ -23,6 +23,10 @@ export const Courtier: React.FC<{
   /** Bras libre : [épaule, coude] (remplace le haussement d'épaules). */
   arm?: [number, number];
   cup?: boolean;
+  /** Objet dans la main proche (trompette, épée, faucille…). */
+  held?: React.ReactNode;
+  /** Accroupi / agenouillé 0..1. */
+  kneel?: number;
   nod?: number;
   mouth?: number;
   mood?: Mood;
@@ -45,6 +49,8 @@ export const Courtier: React.FC<{
   shrug = 0,
   arm,
   cup = false,
+  held,
+  kneel = 0,
   nod = 0,
   mouth = 0,
   mood = 'neutral',
@@ -54,7 +60,7 @@ export const Courtier: React.FC<{
   seed = 0,
 }) => {
   const breathe = Math.sin(frame * 0.07 + seed) * 1.5;
-  const lift = -shrug * 10;
+  const lift = -shrug * 10 + kneel * 70;
   const shade = '#B87C4E';
   const near: [number, number] = arm ?? [10 + shrug * 55, 4 + shrug * 72];
   const far: [number, number] = [-10 - shrug * 55, -4 - shrug * 72];
@@ -104,6 +110,7 @@ export const Courtier: React.FC<{
               <rect x={-18} y={16} width={36} height={9} rx={4} fill={C.gold} stroke={C.outline} strokeWidth={STROKE * 0.7} />
             </g>
           ) : null}
+          {held}
         </Arm>
       </g>
     </g>

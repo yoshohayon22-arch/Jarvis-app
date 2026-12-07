@@ -11,7 +11,10 @@ import {audioOf} from './audio';
 export type Step =
   | {id: string; kind: 'action'; frames: number}
   | {id: string; kind: 'line'; audio: string; tail?: number}
-  | {id: string; kind: 'rachi'; audio: string; side?: 'left' | 'right'; wink?: boolean; label?: string};
+  | {id: string; kind: 'rachi'; audio: string; side?: 'left' | 'right'; wink?: boolean; label?: string; cast?: Cast};
+
+/** Qui parle dans le médaillon : Rachi, ou les deux sages du Midrach (0 = Rabbi Yehouda, 1 = Rabbi Yossé). */
+export type Cast = 'rachi' | 'sage0' | 'sage1';
 
 export const RACHI_IN = 20;
 export const RACHI_OUT = 16;
@@ -24,6 +27,7 @@ export type Placed = {
   side?: 'left' | 'right';
   wink?: boolean;
   label?: string;
+  cast?: Cast;
   from: number;
   duration: number;
   audioFrom: number;
@@ -55,6 +59,7 @@ export const buildTimeline = (steps: Step[]) => {
       side: s.kind === 'rachi' ? s.side : undefined,
       wink: s.kind === 'rachi' ? s.wink : undefined,
       label: s.kind === 'rachi' ? s.label : undefined,
+      cast: s.kind === 'rachi' ? s.cast : undefined,
       from,
       duration,
       audioFrom,

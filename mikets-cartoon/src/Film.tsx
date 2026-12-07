@@ -2,13 +2,13 @@ import React from 'react';
 import {AbsoluteFill, Loop, Series, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {Audio} from '@remotion/media';
 import {Format} from './theme';
-import {SCENES} from './scenes';
+import {SCENES, SceneEntry} from './scenes';
 
 const MUSIC_LOOP = 64 * 30;
 
 /** Le film : les scènes à la suite, avec la musique par-dessus (plus basse sous les voix). */
-export const makeFilm = (ids: string[]) => {
-  const list = SCENES.filter((sc) => ids.includes(sc.id));
+export const makeFilm = (ids: string[], from: SceneEntry[] = SCENES) => {
+  const list = from.filter((sc) => ids.includes(sc.id));
   const total = list.reduce((a, sc) => a + sc.frames, 0);
   const Film: React.FC<{format: Format}> = ({format}) => {
     const frame = useCurrentFrame();

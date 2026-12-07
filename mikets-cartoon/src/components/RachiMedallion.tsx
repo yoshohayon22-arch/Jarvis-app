@@ -3,7 +3,8 @@ import {AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConf
 import {C, STROKE} from '../theme';
 import {blink, wiggle} from '../lib/anim';
 import {audioOf, mouthAt} from '../lib/audio';
-import {RACHI_IN, RACHI_OUT} from '../lib/timeline';
+import {Cast, RACHI_IN, RACHI_OUT} from '../lib/timeline';
+import {SageBust} from './Sages';
 import {Eye, Mouth} from './Face';
 import {NameBubble} from './NameBubble';
 
@@ -116,7 +117,9 @@ export const RachiMedallion: React.FC<{
   label?: string;
   /** Illustration à côté du médaillon (ligne du temps, jeu de mots…). */
   extra?: (p: {frame: number; width: number; height: number; portrait: boolean}) => React.ReactNode;
-}> = ({audio, wink = false, side = 'left', label, extra}) => {
+  /** Rachi (défaut) ou l'un des deux sages du Midrach, qui partagent alors le médaillon. */
+  cast?: Cast;
+}> = ({audio, wink = false, side = 'left', label, extra, cast = 'rachi'}) => {
   const frame = useCurrentFrame();
   const {fps, width, height, durationInFrames} = useVideoConfig();
   const portrait = height > width;
@@ -196,7 +199,18 @@ export const RachiMedallion: React.FC<{
             <path key={i} d="M 0,0 L -26,-300 L 26,-300 Z" transform={`rotate(${i * 30 + frame * 0.1})`} fill="#FFFFFF" opacity={0.16} />
           ))}
 
-          <RachiBust frame={frame} open={open} speaking={speaking} rise={rise} wink={winkNow} lookX={portrait ? 0 : side === 'left' ? 0.4 : -0.4} />
+          {cast === 'rachi' ? (
+            <RachiBust frame={frame} open={open} speaking={speaking} rise={rise} wink={winkNow} lookX={portrait ? 0 : side === 'left' ? 0.4 : -0.4} />
+          ) : (
+            ([0, 1] as const).map((who) => {
+              const me = cast === (who === 0 ? 'sage0' : 'sage1');
+              return (
+                <g key={who} transform={`translate(${who === 0 ? -108 : 108},${70 + rise + (me ? -10 : 14)}) scale(${me ? 0.6 : 0.52})`}>
+                  <SageBust who={who} frame={frame} open={me ? open : 0} speaking={me && speaking} listening={!me} />
+                </g>
+              );
+            })
+          )}
         </g>
         <circle r={248} fill="none" stroke={C.outline} strokeWidth={STROKE} />
         {/* petit éclat à l'ouverture */}

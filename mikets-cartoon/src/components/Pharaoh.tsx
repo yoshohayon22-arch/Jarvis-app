@@ -16,7 +16,15 @@ export type PharaohPose = {
   eyeOpen?: number;
   lookX?: number;
   lookY?: number;
+  /** 0..1 : debout (jambes tendues) ; l'origine reste la taille. */
+  standing?: number;
+  /** Cycle de marche (radians) quand il est debout ; `walk` 0..1 l'amplitude. */
+  walkPhase?: number;
+  walk?: number;
 };
+
+/** Hauteur supplémentaire des jambes debout (unités du personnage). */
+export const PHARAOH_STAND = 130;
 
 /** Trône d'or immense. Même origine que Pharaon : le centre de l'assise. */
 export const Throne: React.FC<{x: number; y: number; scale?: number}> = ({x, y, scale = 1}) => (
@@ -78,7 +86,8 @@ export const Pharaoh: React.FC<{x: number; y: number; scale?: number; frame: num
   frame,
   pose,
 }) => {
-  const {lean = 0, head = 0, arm = [14, 62], point = false, mouth = 0, mood = 'worried', brows = 0, eyeOpen = 1, lookX = -0.6, lookY = 0} = pose;
+  const {lean = 0, head = 0, arm = [14, 62], point = false, mouth = 0, mood = 'worried', brows = 0, eyeOpen = 1, lookX = -0.6, lookY = 0, standing = 0, walkPhase = 0, walk = 0} = pose;
+  const d = PHARAOH_STAND * standing;
   const breathe = Math.sin(frame * 0.06) * 2;
   const browTilt = 16 * (1 - brows);
   const browLift = -9 * brows;
@@ -96,14 +105,21 @@ export const Pharaoh: React.FC<{x: number; y: number; scale?: number; frame: num
         </pattern>
       </defs>
 
-      {/* jambes et pieds posés sur le repose-pieds */}
-      {[[-96, C.skinPharaoh], [-30, C.skinPharaohShade]].map(([lx, col], i) => (
-        <g key={i}>
-          <rect x={(lx as number) - 23} y={20} width={46} height={150} rx={22} fill={col as string} stroke={C.outline} strokeWidth={STROKE} />
-          <path d={`M ${(lx as number) + 24},160 Q ${(lx as number) + 26},182 ${(lx as number) + 4},182 L ${(lx as number) - 44},182 Q ${(lx as number) - 60},180 ${(lx as number) - 52},168 Q ${(lx as number) - 40},156 ${(lx as number) - 18},156 Z`} fill={col as string} stroke={C.outline} strokeWidth={STROKE} strokeLinejoin="round" />
-          <path d={`M ${(lx as number) - 24},150 L ${(lx as number) + 24},150`} stroke={C.gold} strokeWidth={9} strokeLinecap="round" />
-        </g>
-      ))}
+      {/* jambes et pieds (assis sur le repose-pieds, ou debout) */}
+      {[[-96, C.skinPharaoh], [-30, C.skinPharaohShade]].map(([lx0, col], i) => {
+        const sw = Math.sin(walkPhase + i * Math.PI) * walk;
+        const lx = (lx0 as number) + sw * 26;
+        const up = Math.max(0, -Math.cos(walkPhase + i * Math.PI)) * walk * 22;
+        return (
+          <g key={i} transform={`translate(0,${-up})`}>
+            <rect x={lx - 23} y={20} width={46} height={150 + d + up} rx={22} fill={col as string} stroke={C.outline} strokeWidth={STROKE} />
+            <g transform={`translate(0,${d + up})`}>
+              <path d={`M ${lx + 24},160 Q ${lx + 26},182 ${lx + 4},182 L ${lx - 44},182 Q ${lx - 60},180 ${lx - 52},168 Q ${lx - 40},156 ${lx - 18},156 Z`} fill={col as string} stroke={C.outline} strokeWidth={STROKE} strokeLinejoin="round" />
+              <path d={`M ${lx - 24},150 L ${lx + 24},150`} stroke={C.gold} strokeWidth={9} strokeLinecap="round" />
+            </g>
+          </g>
+        );
+      })}
       {/* pagne blanc + tablier d'or */}
       <path d="M -92,-34 L 92,-34 L 104,36 Q 20,66 -134,52 Q -146,20 -120,6 Z" fill={C.cream} stroke={C.outline} strokeWidth={STROKE} strokeLinejoin="round" />
       <path d="M -60,-20 L -74,44 M -20,-22 L -26,54 M 30,-22 L 36,52" stroke="#DCCDA6" strokeWidth={5} strokeLinecap="round" />

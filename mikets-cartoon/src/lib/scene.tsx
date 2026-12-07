@@ -101,7 +101,7 @@ export const makeScene = (def: SceneDef) => {
           .filter((it) => it.kind === 'rachi')
           .map((it) => (
             <Sequence key={it.id} from={it.from} durationInFrames={it.duration} name={`Rachi — ${it.audio}`}>
-              <RachiMedallion audio={it.audio!} side={it.side} wink={it.wink} label={inFilm ? undefined : it.label} extra={def.rachiExtra?.[it.id]} />
+              <RachiMedallion audio={it.audio!} side={it.side} wink={it.wink} label={it.label} cast={it.cast} extra={def.rachiExtra?.[it.id]} />
               <Audio src={staticFile('music/sfx_medaillon.mp3')} volume={0.5} />
             </Sequence>
           ))}

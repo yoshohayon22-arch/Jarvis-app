@@ -32,6 +32,8 @@ npm run render -- S01     # out/S01-{16x9,9x16}-HD.mp4 + versions 720p WhatsApp
 | Pharaon | Olivier - Smooth and Commanding | gO1r4MmLnceuxMZ8USun |
 | Yossef | Léonard Doré - Story Narrator | iOmUodMbuSf0s2gWzXHB |
 | Rachi | Philippe - Calm and Refined | QuQObG8pZ7vgmU2F2RSB |
+| Rabbi Yehouda (ép. 2) | Olivier D - Old man for cartoon & animation | GFj5Qf6cNQ3Lgp8VKBwc |
+| Rabbi Yossé ben Dourmaskit (ép. 2) | Zion Aquila - Deep, Aged, Warm | t2969wgUwHbBoVCZNHRU |
 
 ## État du film
 
@@ -43,3 +45,15 @@ Rendu : `npm run render -- Partie1`, `npm run render -- Film` ou `npm run render
 Toutes les voix sont enregistrées (32 répliques, plus les 4 de la scène 1). Si un MP3 venait
 à manquer, `npm run audio` lui donne une durée estimée d'après `scripts/script.json` et la
 scène reste muette à cet endroit, ce qui permet de monter avant d'avoir toutes les voix.
+
+## Épisode 2 (Bérechit 41, 39-52)
+
+Code dans `src/ep2/` : scènes `E2S00` à `E2S08` (rappel en fresques, « personne n'est sage comme toi »,
+l'anneau, le deuxième char et « Avrekh », « sans toi personne ne bouge », Tsafenat Panéa'h et Asnath,
+les greniers, Menaché et Éphraïm, la leçon). Décors et accessoires : `sets.tsx`, `props.tsx`,
+`procession.tsx`, `common.tsx`. Les deux sages du Midrach apparaissent dans le médaillon (`cast: 'sage0' | 'sage1'`).
+
+Voix : 39 répliques dans `public/audio/e2s00` … `e2s08` (clés `e2s…` de `scripts/script.json`).
+Bruitages : `python3 scripts/make_sfx_ep2.py`.
+
+Rendu : `npm run render -- Ep2` (film entier, environ 7 min 08) ou `npm run render -- E2S05` (une scène).

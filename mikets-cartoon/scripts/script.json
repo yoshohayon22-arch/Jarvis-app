@@ -126,5 +126,161 @@
  "s09_04_narrateur": {
   "voice": "narrateur",
   "text": "Yossef, hier encore oublié en prison, se tient maintenant devant le roi d'Égypte…"
+ },
+ "e2s00_01_narrateur": {
+  "voice": "narrateur",
+  "text": "Précédemment… Yossef a expliqué les rêves de Pharaon : sept années d'abondance, puis sept années de famine. Il a conseillé de choisir un homme sage pour tout préparer. Et Pharaon a demandé : « Trouverons-nous un homme comme lui ? »"
+ },
+ "e2s01_01_pharaon": {
+  "voice": "pharaon",
+  "text": "Puisque Hachem t'a fait connaître tout cela, il n'y a personne d'aussi intelligent et sage que toi."
+ },
+ "e2s01_02_rachi": {
+  "voice": "rachi",
+  "text": "Pharaon reprend les mots de Yossef. Tu m'as dit de chercher un homme intelligent et sage ? Inutile de chercher : on n'en trouvera pas un comme toi."
+ },
+ "e2s01_03_pharaon": {
+  "voice": "pharaon",
+  "text": "C'est toi qui seras à la tête de ma maison. Tout mon peuple sera nourri selon ta parole. Seul le trône me rendra plus grand que toi."
+ },
+ "e2s01_04_rachi": {
+  "voice": "rachi",
+  "text": "Yichak, « sera nourri » : le Targoum explique que tous les besoins du peuple passeront par toi. Comme Eliézer, l'intendant de la maison d'Avraham, le ben méchek. En vieux français, je disais : « garnison », les provisions."
+ },
+ "e2s01_05_rachi": {
+  "voice": "rachi",
+  "text": "« Seul le trône » : c'est moi qu'on continuera d'appeler « le roi ». Car le mot kissé, le trône, veut dire la dignité royale, comme pour le roi Salomon, pour qui on souhaita que son trône soit plus grand que celui de son père David."
+ },
+ "e2s02_01_pharaon": {
+  "voice": "pharaon",
+  "text": "Regarde : je t'ai placé à la tête de tout le pays d'Égypte."
+ },
+ "e2s02_02_rachi": {
+  "voice": "rachi",
+  "text": "Mot à mot, Pharaon dit « je t'ai donné ». Le Targoum traduit « je t'ai nommé ». Le verbe « donner » sert aussi bien pour élever quelqu'un que pour l'abaisser. Pour élever : « pour te placer au-dessus de toutes les nations ». Pour abaisser, le prophète Malakhi dit : « je vous ai rendus méprisés »."
+ },
+ "e2s02_03_rachi": {
+  "voice": "rachi",
+  "text": "Quand un roi retire son anneau pour le donner, c'est qu'il nomme quelqu'un son second."
+ },
+ "e2s02_04_rachi": {
+  "voice": "rachi",
+  "text": "Le lin, en Égypte, c'est le vêtement des gens très importants. Et le collier s'appelle ravid parce qu'il est fait de chaînons assemblés. C'est la même racine que les tapisseries, marvadim, et que les rangées de pierres du sol de la cour du Temple."
+ },
+ "e2s03_01_narrateur": {
+  "voice": "narrateur",
+  "text": "Pharaon le fit monter dans son deuxième char."
+ },
+ "e2s03_02_rachi": {
+  "voice": "rachi",
+  "text": "Le « deuxième char », c'est celui qui roule juste après celui du roi, en deuxième position."
+ },
+ "e2s03_03_herauts": {
+  "voice": "herauts",
+  "text": "Avrekh ! Avrekh !"
+ },
+ "e2s03_04_rachi": {
+  "voice": "rachi",
+  "text": "Que veut dire Avrekh ? Le Targoum dit : « le père du roi », c'est-à-dire son conseiller. Rékh, en araméen, veut dire roi, comme rex en latin."
+ },
+ "e2s03_05_yehouda": {
+  "voice": "yehouda",
+  "text": "Pour moi, c'est Av et rakh : un père par la sagesse, et tendre, jeune, par l'âge !"
+ },
+ "e2s03_06_yosse": {
+  "voice": "yosse",
+  "text": "Jusqu'à quand vas-tu tordre le sens des versets ? Avrekh vient de birkayim, les genoux. Tout le monde s'agenouillait devant lui !"
+ },
+ "e2s03_07_narrateur": {
+  "voice": "narrateur",
+  "text": "Et Pharaon l'installa sur tout le pays d'Égypte."
+ },
+ "e2s04_01_pharaon": {
+  "voice": "pharaon",
+  "text": "Je suis Pharaon ! Et sans toi, personne ne lèvera la main ni le pied dans tout le pays d'Égypte."
+ },
+ "e2s04_02_rachi": {
+  "voice": "rachi",
+  "text": "« Je suis Pharaon » veut dire : j'ai le pouvoir absolu sur mon royaume, donc je décide que personne n'agira sans ton accord. Autre explication : je reste le roi, mais sans toi rien ne se fait. C'est la même idée que « seul le trône me rendra plus grand que toi »."
+ },
+ "e2s04_03_rachi": {
+  "voice": "rachi",
+  "text": "« La main », c'est pour prendre une arme ; « le pied », pour monter à cheval. Rien ne bouge en Égypte sans l'ordre de Yossef."
+ },
+ "e2s05_01_narrateur": {
+  "voice": "narrateur",
+  "text": "Pharaon appela Yossef « Tsafenat Panéa'h »."
+ },
+ "e2s05_02_rachi": {
+  "voice": "rachi",
+  "text": "Cela veut dire : celui qui explique les choses cachées, les tsefounot. Et le mot panéa'h, on ne le trouve nulle part ailleurs dans toute la Bible !"
+ },
+ "e2s05_03_narrateur": {
+  "voice": "narrateur",
+  "text": "Pharaon lui donna pour femme Asnath, fille de Poti Fera, prêtre d'On."
+ },
+ "e2s05_04_rachi": {
+  "voice": "rachi",
+  "text": "Poti Fera… c'est en fait Potifar, l'ancien maître de Yossef ! Le Talmud explique qu'il a changé de nom après avoir été puni dans son corps, à cause de ce qui s'était passé avec Yossef."
+ },
+ "e2s05_05_narrateur": {
+  "voice": "narrateur",
+  "text": "Yossef avait trente ans quand il se tint devant Pharaon. Il sortit du palais et parcourut tout le pays d'Égypte."
+ },
+ "e2s06_01_narrateur": {
+  "voice": "narrateur",
+  "text": "Pendant les sept années d'abondance, la terre produisit à pleines poignées."
+ },
+ "e2s06_02_rachi": {
+  "voice": "rachi",
+  "text": "Le Targoum traduit : « les habitants rassemblèrent ». Mais le verbe garde quand même son sens de « faire ». Et « à pleines poignées » : on stockait poignée après poignée, brassée après brassée."
+ },
+ "e2s06_03_narrateur": {
+  "voice": "narrateur",
+  "text": "On rassembla toute la nourriture des sept années, et dans chaque ville on mit la nourriture des champs qui l'entouraient."
+ },
+ "e2s06_04_rachi": {
+  "voice": "rachi",
+  "text": "Chaque région gardait ses propres récoltes, tout près de l'endroit où elles avaient poussé. Et on y ajoutait un peu de leur terre : comme ça, le blé ne pourrissait pas !"
+ },
+ "e2s06_05_narrateur": {
+  "voice": "narrateur",
+  "text": "Yossef amassa du blé comme le sable de la mer, tellement qu'on cessa de compter, car c'était sans nombre."
+ },
+ "e2s06_06_rachi": {
+  "voice": "rachi",
+  "text": "« On cessa de compter » : celui qui comptait a fini par arrêter. Le verset va droit au but, sans tout dire. Et le petit mot ki veut dire ici « car » : on a arrêté, car c'était impossible à compter."
+ },
+ "e2s07_01_narrateur": {
+  "voice": "narrateur",
+  "text": "Avant que n'arrive l'année de famine, deux fils naquirent à Yossef."
+ },
+ "e2s07_02_rachi": {
+  "voice": "rachi",
+  "text": "« Avant la famine » : la Torah précise ce détail pour nous apprendre que, pendant une famine, un couple ne doit pas agrandir sa famille. Quand le monde souffre, on partage sa peine, on ne vit pas comme si de rien n'était."
+ },
+ "e2s07_03_yossef": {
+  "voice": "yossef",
+  "text": "Je l'appelle Menaché, car Hachem m'a fait oublier toute ma peine et toute la maison de mon père."
+ },
+ "e2s07_04_yossef": {
+  "voice": "yossef",
+  "text": "Et lui, je l'appelle Éphraïm, car Hachem m'a fait fructifier dans le pays de ma misère."
+ },
+ "e2s08_01_rachi": {
+  "voice": "rachi",
+  "text": "Qu'est-ce qu'on retient ? Regardez les noms des deux enfants."
+ },
+ "e2s08_02_rachi": {
+  "voice": "rachi",
+  "text": "Menaché : Yossef a laissé sa peine derrière lui. Éphraïm : il a grandi là même où il avait souffert. Le même pays, la même Égypte, a été sa prison puis son royaume."
+ },
+ "e2s08_03_rachi": {
+  "voice": "rachi",
+  "text": "Et même devenu le deuxième homme du monde, avec l'anneau, le char et le collier d'or, Yossef ne s'est pas jeté dans la fête : il a rempli les greniers pour les autres, et il a dit « c'est Hachem »."
+ },
+ "e2s08_04_narrateur": {
+  "voice": "narrateur",
+  "text": "Les années d'abondance touchent à leur fin… La famine approche. Et bientôt, des voyageurs venus de Canaan vont frapper aux portes de l'Égypte."
  }
 }

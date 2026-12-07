@@ -13,7 +13,7 @@ FPS = 30
 SR = 24000
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 out = {}
-for path in sorted(glob.glob(os.path.join(ROOT, "public", "audio", "s*", "*.mp3"))):
+for path in sorted(glob.glob(os.path.join(ROOT, "public", "audio", "*", "*.mp3"))):
     pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", str(SR),
                           "-f", "s16le", "-"], check=True, capture_output=True).stdout
     x = np.frombuffer(pcm, "<i2").astype(np.float64) / 32768

@@ -19,6 +19,14 @@ export type YossefPose = {
   lookY?: number;
   /** En prison : habit usé, barbe naissante. */
   prisoner?: boolean;
+  /** Habit de lin blanc du vice-roi (épisode 2). */
+  royal?: boolean;
+  /** 0..1 : collier d'or (ravid) qui apparaît. */
+  collar?: number;
+  /** Anneau de Pharaon au doigt. */
+  ring?: boolean;
+  /** Ce qu'il tient dans la main proche (bébé, etc.). */
+  held?: React.ReactNode;
 };
 
 /**
@@ -46,8 +54,12 @@ export const Yossef: React.FC<{x: number; y: number; scale?: number; frame: numb
     lookX = 0.5,
     lookY = 0,
     prisoner = false,
+    royal = false,
+    collar = 0,
+    ring = false,
+    held,
   } = pose;
-  const cloth = prisoner ? '#B89A78' : C.cream;
+  const cloth = prisoner ? '#B89A78' : royal ? '#FFFFFF' : C.cream;
   const swing = Math.sin(walkPhase) * 24 * walk;
   const bob = -Math.abs(Math.cos(walkPhase)) * 7 * walk;
   const breathe = Math.sin(frame * 0.07) * 1.5;
@@ -77,19 +89,34 @@ export const Yossef: React.FC<{x: number; y: number; scale?: number; frame: numb
           </clipPath>
           <path d="M -58,-278 Q -62,-296 -38,-296 L 44,-296 Q 66,-296 62,-278 L 76,-116 Q 2,-96 -74,-116 Z" fill={cloth} />
           <g clipPath="url(#yo-tunic)">
-            <path d="M -80,-300 L -30,-300 L -44,-90 L -90,-90 Z" fill="#E6D8B8" opacity={0.8} />
+            <path d="M -80,-300 L -30,-300 L -44,-90 L -90,-90 Z" fill={royal ? '#DCE8F2' : '#E6D8B8'} opacity={0.8} />
+            {royal ? [-40, -10, 20, 50].map((px) => <path key={px} d={`M ${px},-290 L ${px + 6},-110`} stroke="#E4EDF4" strokeWidth={5} />) : null}
             {/* liseré rayé : clin d'œil à sa tunique d'autrefois */}
-            {prisoner ? null : ['#D2492E', '#F7BE2D', '#2DBDAE', '#2456B4', '#8E4AA8', '#D2492E', '#F7BE2D', '#2DBDAE', '#2456B4', '#8E4AA8'].map((c, i) => (
+            {prisoner || royal ? null : ['#D2492E', '#F7BE2D', '#2DBDAE', '#2456B4', '#8E4AA8', '#D2492E', '#F7BE2D', '#2DBDAE', '#2456B4', '#8E4AA8'].map((c, i) => (
               <rect key={i} x={-80 + i * 16} y={-142} width={16} height={50} fill={c} />
             ))}
-            {prisoner ? <path d="M -80,-120 l 20,-22 l 18,22 l 22,-26 l 20,26 l 22,-20 l 20,20 l 30,-24 L 90,-90 L -90,-90 Z" fill="#3A2218" opacity={0.35} /> : <rect x={-90} y={-148} width={180} height={7} fill={C.goldDark} />}
+            {prisoner ? <path d="M -80,-120 l 20,-22 l 18,22 l 22,-26 l 20,26 l 22,-20 l 20,20 l 30,-24 L 90,-90 L -90,-90 Z" fill="#3A2218" opacity={0.35} /> : <rect x={-90} y={-148} width={180} height={royal ? 12 : 7} fill={royal ? C.gold : C.goldDark} />}
           </g>
           <path d="M -58,-278 Q -62,-296 -38,-296 L 44,-296 Q 66,-296 62,-278 L 76,-116 Q 2,-96 -74,-116 Z" fill="none" stroke={C.outline} strokeWidth={STROKE} strokeLinejoin="round" />
           {/* ceinture */}
-          <path d="M -63,-214 Q 0,-200 67,-214 L 68,-192 Q 0,-178 -65,-192 Z" fill={prisoner ? '#7A5A3A' : C.lapis} stroke={C.outline} strokeWidth={STROKE} strokeLinejoin="round" />
-          <path d="M 18,-196 L 12,-150 Q 22,-142 32,-150 L 34,-196 Z" fill={prisoner ? '#7A5A3A' : C.lapis} stroke={C.outline} strokeWidth={STROKE} strokeLinejoin="round" />
+          <path d="M -63,-214 Q 0,-200 67,-214 L 68,-192 Q 0,-178 -65,-192 Z" fill={prisoner ? '#7A5A3A' : royal ? C.gold : C.lapis} stroke={C.outline} strokeWidth={STROKE} strokeLinejoin="round" />
+          <path d="M 18,-196 L 12,-150 Q 22,-142 32,-150 L 34,-196 Z" fill={prisoner ? '#7A5A3A' : royal ? C.goldDark : C.lapis} stroke={C.outline} strokeWidth={STROKE} strokeLinejoin="round" />
           {/* encolure */}
           <path d="M -22,-296 Q 4,-268 30,-296" fill={C.skinYossef} stroke={C.outline} strokeWidth={STROKE} />
+          {collar > 0 ? (
+            <g transform={`translate(4,-292) scale(${collar})`} opacity={Math.min(1, collar * 2)}>
+              {/* collier d'or fait de chaînons assemblés */}
+              <path d="M -54,-2 Q 0,58 60,-2" fill="none" stroke={C.outline} strokeWidth={26} strokeLinecap="round" />
+              <path d="M -54,-2 Q 0,58 60,-2" fill="none" stroke={C.gold} strokeWidth={17} strokeLinecap="round" />
+              {Array.from({length: 9}).map((_, i) => {
+                const t = i / 8;
+                const px = -54 + 114 * t;
+                const py = -2 + 4 * 30 * t * (1 - t);
+                return <ellipse key={i} cx={px} cy={py} rx={7} ry={5} fill={C.goldLight} stroke={C.goldDark} strokeWidth={2.5} />;
+              })}
+              <circle cx={3} cy={36} r={13} fill={C.turquoise} stroke={C.outline} strokeWidth={STROKE * 0.8} />
+            </g>
+          ) : null}
         </g>
 
         {/* tête */}
@@ -128,7 +155,10 @@ export const Yossef: React.FC<{x: number; y: number; scale?: number; frame: numb
         </g>
 
         {/* bras proche (devant le corps) */}
-        <Arm shoulder={[-36, -268 + breathe]} upper={nearArm[0] + swing * 0.6} fore={nearArm[1]} upperLen={66} foreLen={62} width={27} skin={C.skinYossef} sleeve={cloth} />
+        <Arm shoulder={[-36, -268 + breathe]} upper={nearArm[0] + swing * 0.6} fore={nearArm[1]} upperLen={66} foreLen={62} width={27} skin={C.skinYossef} sleeve={cloth} band={royal ? C.gold : undefined}>
+          {ring ? <g transform="translate(-6,10)"><circle r={9} fill="none" stroke={C.outline} strokeWidth={9} /><circle r={9} fill="none" stroke={C.gold} strokeWidth={5} /><circle cy={-9} r={6} fill={C.lapis} stroke={C.outline} strokeWidth={2.5} /></g> : null}
+          {held}
+        </Arm>
       </g>
     </g>
   );

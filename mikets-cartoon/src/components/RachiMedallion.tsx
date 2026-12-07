@@ -5,6 +5,7 @@ import {blink, wiggle} from '../lib/anim';
 import {audioOf, mouthAt} from '../lib/audio';
 import {RACHI_IN, RACHI_OUT} from '../lib/timeline';
 import {Eye, Mouth} from './Face';
+import {NameBubble} from './NameBubble';
 
 /**
  * LE composant Rachi, réutilisé à chaque commentaire (14 fois dans le film).
@@ -21,7 +22,9 @@ export const RachiMedallion: React.FC<{
   wink?: boolean;
   /** Côté du médaillon en paysage. */
   side?: 'left' | 'right';
-}> = ({audio, wink = false, side = 'left'}) => {
+  /** Bulle de présentation (ex. « Rachi ») : à donner la première fois qu'il apparaît. */
+  label?: string;
+}> = ({audio, wink = false, side = 'left', label}) => {
   const frame = useCurrentFrame();
   const {fps, width, height, durationInFrames} = useVideoConfig();
   const portrait = height > width;
@@ -189,6 +192,7 @@ export const RachiMedallion: React.FC<{
             })
           : null}
       </svg>
+      {label ? <NameBubble text={label} x={cx} y={cy + size * 0.44} frame={frame - RACHI_IN + 4} duration={80} tail="up" /> : null}
     </AbsoluteFill>
   );
 };

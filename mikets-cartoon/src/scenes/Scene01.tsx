@@ -6,6 +6,7 @@ import {blink, ease, track, wiggle} from '../lib/anim';
 import {audioOf, mouthAt} from '../lib/audio';
 import {CamKey, cameraAt} from '../lib/camera';
 import {Step, buildTimeline} from '../lib/timeline';
+import {NameBubble} from '../components/NameBubble';
 import {DivineLight} from '../components/DivineLight';
 import {Pharaoh, PharaohPose, Throne, ThroneFront} from '../components/Pharaoh';
 import {RachiMedallion} from '../components/RachiMedallion';
@@ -20,7 +21,7 @@ import {Yossef, YossefPose} from '../components/Yossef';
 const STEPS: Step[] = [
   {id: 'entree', kind: 'action', frames: 150},
   {id: 'pharaon', kind: 'line', audio: 's01_01_pharaon', tail: 14},
-  {id: 'rachi1', kind: 'rachi', audio: 's01_02_rachi'},
+  {id: 'rachi1', kind: 'rachi', audio: 's01_02_rachi', label: 'Rachi'},
   {id: 'lumiere', kind: 'action', frames: 120},
   {id: 'yossef', kind: 'line', audio: 's01_03_yossef', tail: 18},
   {id: 'rachi2', kind: 'rachi', audio: 's01_04_rachi', side: 'right'},
@@ -83,6 +84,8 @@ export const Scene01: React.FC<{format: Format; music?: boolean}> = ({format, mu
   const s = TL01.storyAt(frame); // temps du décor
   const frozen = TL01.rachiAmount(frame);
   const cam = cameraAt(s, CAMERA[format], width / height, ROOM);
+
+  const toScreen = (wx: number, wy: number) => ({x: ((wx - cam.x) / cam.w) * width, y: ((wy - cam.y) / cam.h) * height});
 
   // ----- Yossef -----
   const walkT = ease(s, 0, 112, 0, 1, (t) => 1 - Math.pow(1 - t, 2.2));
@@ -176,12 +179,16 @@ export const Scene01: React.FC<{format: Format; music?: boolean}> = ({format, mu
         </svg>
       </AbsoluteFill>
 
+      {/* Petites bulles de présentation, ancrées sur les personnages */}
+      <NameBubble text="Yossef" x={toScreen(yx + 6, YOSSEF_Y - 475).x} y={toScreen(yx + 6, YOSSEF_Y - 475).y} frame={frozen > 0 ? -1 : s - 28} duration={76} />
+      <NameBubble text="Pharaon" x={toScreen(1768, 935).x} y={toScreen(1768, 935).y} frame={frozen > 0 ? -1 : s - (P + 20)} duration={72} tail="right" />
+
       {/* Rachi : un seul composant, une <Sequence> par commentaire */}
       {TL01.items
         .filter((it) => it.kind === 'rachi')
         .map((it) => (
           <Sequence key={it.id} from={it.from} durationInFrames={it.duration} name={`Rachi — ${it.audio}`}>
-            <RachiMedallion audio={it.audio!} side={it.side} wink={it.wink} />
+            <RachiMedallion audio={it.audio!} side={it.side} wink={it.wink} label={it.label} />
             <Audio src={staticFile('music/sfx_medaillon.mp3')} volume={0.5} />
           </Sequence>
         ))}

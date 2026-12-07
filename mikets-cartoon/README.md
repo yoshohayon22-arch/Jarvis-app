@@ -20,6 +20,7 @@ npm run render -- S01     # out/S01-{16x9,9x16}-HD.mp4 + versions 720p WhatsApp
 - `src/lib/timeline.ts` : étapes `action` / `line` / `rachi`. La durée suit les voix ;
   pendant `rachi` le décor se fige.
 - `src/components/RachiMedallion.tsx` : le médaillon, un seul composant réutilisé à chaque commentaire.
+- `src/components/NameBubble.tsx` : petites bulles de présentation des personnages (police Fredoka, OFL).
 - `src/components/` : personnages SVG découpés (tête, bras, yeux, bouche), décor, lumière dorée.
 - `public/audio/sXX/sXX_NN_personnage.mp3` : une piste ElevenLabs par réplique.
 - `scripts/make_music.py` : musique et effets synthétisés par le script (originaux, libres de droits).

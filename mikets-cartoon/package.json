@@ -1,0 +1,24 @@
+{
+  "name": "mikets-cartoon",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dessin animé 2D (Remotion) — Mikets, Bérechit 41, 15-38 avec Rachi",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "audio": "python3 scripts/build_audio.py",
+    "render": "bash scripts/render.sh",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/media": "^4.0.549",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}

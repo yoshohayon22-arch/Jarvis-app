@@ -17,6 +17,8 @@ export type YossefPose = {
   eyeOpen?: number;
   lookX?: number;
   lookY?: number;
+  /** En prison : habit usé, barbe naissante. */
+  prisoner?: boolean;
 };
 
 /**
@@ -43,7 +45,9 @@ export const Yossef: React.FC<{x: number; y: number; scale?: number; frame: numb
     eyeOpen = 1,
     lookX = 0.5,
     lookY = 0,
+    prisoner = false,
   } = pose;
+  const cloth = prisoner ? '#B89A78' : C.cream;
   const swing = Math.sin(walkPhase) * 24 * walk;
   const bob = -Math.abs(Math.cos(walkPhase)) * 7 * walk;
   const breathe = Math.sin(frame * 0.07) * 1.5;
@@ -63,7 +67,7 @@ export const Yossef: React.FC<{x: number; y: number; scale?: number; frame: numb
       <g transform={`translate(0,${bob})`}>
         {leg(22, -swing, true)}
         {/* bras éloigné (derrière le corps) */}
-        <Arm shoulder={[42, -270 + breathe]} upper={farArm[0] - swing * 0.6} fore={farArm[1]} upperLen={66} foreLen={62} width={26} skin={C.skinYossefShade} sleeve="#EADFC4" />
+        <Arm shoulder={[42, -270 + breathe]} upper={farArm[0] - swing * 0.6} fore={farArm[1]} upperLen={66} foreLen={62} width={26} skin={C.skinYossefShade} sleeve={prisoner ? '#A58866' : '#EADFC4'} />
         {leg(-14, swing, false)}
 
         {/* tunique propre */}
@@ -71,19 +75,19 @@ export const Yossef: React.FC<{x: number; y: number; scale?: number; frame: numb
           <clipPath id="yo-tunic">
             <path d="M -58,-278 Q -62,-296 -38,-296 L 44,-296 Q 66,-296 62,-278 L 76,-116 Q 2,-96 -74,-116 Z" />
           </clipPath>
-          <path d="M -58,-278 Q -62,-296 -38,-296 L 44,-296 Q 66,-296 62,-278 L 76,-116 Q 2,-96 -74,-116 Z" fill={C.cream} />
+          <path d="M -58,-278 Q -62,-296 -38,-296 L 44,-296 Q 66,-296 62,-278 L 76,-116 Q 2,-96 -74,-116 Z" fill={cloth} />
           <g clipPath="url(#yo-tunic)">
             <path d="M -80,-300 L -30,-300 L -44,-90 L -90,-90 Z" fill="#E6D8B8" opacity={0.8} />
             {/* liseré rayé : clin d'œil à sa tunique d'autrefois */}
-            {['#D2492E', '#F7BE2D', '#2DBDAE', '#2456B4', '#8E4AA8', '#D2492E', '#F7BE2D', '#2DBDAE', '#2456B4', '#8E4AA8'].map((c, i) => (
+            {prisoner ? null : ['#D2492E', '#F7BE2D', '#2DBDAE', '#2456B4', '#8E4AA8', '#D2492E', '#F7BE2D', '#2DBDAE', '#2456B4', '#8E4AA8'].map((c, i) => (
               <rect key={i} x={-80 + i * 16} y={-142} width={16} height={50} fill={c} />
             ))}
-            <rect x={-90} y={-148} width={180} height={7} fill={C.goldDark} />
+            {prisoner ? <path d="M -80,-120 l 20,-22 l 18,22 l 22,-26 l 20,26 l 22,-20 l 20,20 l 30,-24 L 90,-90 L -90,-90 Z" fill="#3A2218" opacity={0.35} /> : <rect x={-90} y={-148} width={180} height={7} fill={C.goldDark} />}
           </g>
           <path d="M -58,-278 Q -62,-296 -38,-296 L 44,-296 Q 66,-296 62,-278 L 76,-116 Q 2,-96 -74,-116 Z" fill="none" stroke={C.outline} strokeWidth={STROKE} strokeLinejoin="round" />
           {/* ceinture */}
-          <path d="M -63,-214 Q 0,-200 67,-214 L 68,-192 Q 0,-178 -65,-192 Z" fill={C.lapis} stroke={C.outline} strokeWidth={STROKE} strokeLinejoin="round" />
-          <path d="M 18,-196 L 12,-150 Q 22,-142 32,-150 L 34,-196 Z" fill={C.lapis} stroke={C.outline} strokeWidth={STROKE} strokeLinejoin="round" />
+          <path d="M -63,-214 Q 0,-200 67,-214 L 68,-192 Q 0,-178 -65,-192 Z" fill={prisoner ? '#7A5A3A' : C.lapis} stroke={C.outline} strokeWidth={STROKE} strokeLinejoin="round" />
+          <path d="M 18,-196 L 12,-150 Q 22,-142 32,-150 L 34,-196 Z" fill={prisoner ? '#7A5A3A' : C.lapis} stroke={C.outline} strokeWidth={STROKE} strokeLinejoin="round" />
           {/* encolure */}
           <path d="M -22,-296 Q 4,-268 30,-296" fill={C.skinYossef} stroke={C.outline} strokeWidth={STROKE} />
         </g>
@@ -114,6 +118,7 @@ export const Yossef: React.FC<{x: number; y: number; scale?: number; frame: numb
             <path d="M 38,-25 Q 48,-30 56,-23" fill="none" stroke={C.hair} strokeWidth={6} strokeLinecap="round" />
             <Eye cx={12} cy={-4} rx={13} ry={16} open={eyeOpen} lookX={lookX} lookY={lookY} uid="yo-l" />
             <Eye cx={46} cy={-4} rx={10} ry={15} open={eyeOpen} lookX={lookX} lookY={lookY} uid="yo-r" />
+            {prisoner ? <path d="M -6,34 Q 22,66 56,30 Q 50,52 26,58 Q 4,56 -6,34 Z" fill={C.hair} opacity={0.35} /> : null}
             {/* nez */}
             <path d="M 34,6 Q 46,16 34,22" fill="none" stroke={C.skinYossefShade} strokeWidth={5} strokeLinecap="round" />
             <g transform="translate(28,38)">
@@ -123,7 +128,7 @@ export const Yossef: React.FC<{x: number; y: number; scale?: number; frame: numb
         </g>
 
         {/* bras proche (devant le corps) */}
-        <Arm shoulder={[-36, -268 + breathe]} upper={nearArm[0] + swing * 0.6} fore={nearArm[1]} upperLen={66} foreLen={62} width={27} skin={C.skinYossef} sleeve={C.cream} />
+        <Arm shoulder={[-36, -268 + breathe]} upper={nearArm[0] + swing * 0.6} fore={nearArm[1]} upperLen={66} foreLen={62} width={27} skin={C.skinYossef} sleeve={cloth} />
       </g>
     </g>
   );

@@ -78,7 +78,8 @@ const CAMERA: Record<Format, CamKey[]> = {
   ],
 };
 
-export const Scene01: React.FC<{format: Format; music?: boolean}> = ({format, music = true}) => {
+export const Scene01: React.FC<{format: Format; inFilm?: boolean}> = ({format, inFilm = false}) => {
+  const music = !inFilm;
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const s = TL01.storyAt(frame); // temps du décor
@@ -180,15 +181,15 @@ export const Scene01: React.FC<{format: Format; music?: boolean}> = ({format, mu
       </AbsoluteFill>
 
       {/* Petites bulles de présentation, ancrées sur les personnages */}
-      <NameBubble text="Yossef" x={toScreen(yx + 6, YOSSEF_Y - 475).x} y={toScreen(yx + 6, YOSSEF_Y - 475).y} frame={frozen > 0 ? -1 : s - 28} duration={76} />
-      <NameBubble text="Pharaon" x={toScreen(1768, 935).x} y={toScreen(1768, 935).y} frame={frozen > 0 ? -1 : s - (P + 20)} duration={72} tail="right" />
+      {inFilm ? null : <NameBubble text="Yossef" x={toScreen(yx + 6, YOSSEF_Y - 475).x} y={toScreen(yx + 6, YOSSEF_Y - 475).y} frame={frozen > 0 ? -1 : s - 28} duration={76} />}
+      {inFilm ? null : <NameBubble text="Pharaon" x={toScreen(1768, 935).x} y={toScreen(1768, 935).y} frame={frozen > 0 ? -1 : s - (P + 20)} duration={72} tail="right" />}
 
       {/* Rachi : un seul composant, une <Sequence> par commentaire */}
       {TL01.items
         .filter((it) => it.kind === 'rachi')
         .map((it) => (
           <Sequence key={it.id} from={it.from} durationInFrames={it.duration} name={`Rachi — ${it.audio}`}>
-            <RachiMedallion audio={it.audio!} side={it.side} wink={it.wink} label={it.label} />
+            <RachiMedallion audio={it.audio!} side={it.side} wink={it.wink} label={inFilm ? undefined : it.label} />
             <Audio src={staticFile('music/sfx_medaillon.mp3')} volume={0.5} />
           </Sequence>
         ))}

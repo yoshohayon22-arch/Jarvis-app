@@ -37,6 +37,16 @@ for path in sorted(glob.glob(os.path.join(ROOT, "public", "audio", "s*", "*.mp3"
         "mouth": [round(float(v), 2) for v in sm],
     }
     print(key, n, "images")
+# Répliques pas encore enregistrées (scripts/script.json) : durée estimée d'après le texte,
+# pas de son, pour pouvoir quand même monter et vérifier les scènes.
+script = json.load(open(os.path.join(os.path.dirname(__file__), "script.json"), encoding="utf-8"))
+for key, line in script.items():
+    if key in out:
+        continue
+    scene, idx, who = key.split("_", 2)
+    n = int(round((len(line["text"]) / 14.0 + 0.4) * FPS))
+    out[key] = {"file": "", "scene": scene, "speaker": who, "durationInFrames": n, "mouth": [], "pending": True}
+    print(key, n, "images (EN ATTENTE : pas de voix)")
 os.makedirs(os.path.join(ROOT, "src", "data"), exist_ok=True)
 with open(os.path.join(ROOT, "src", "data", "audio.json"), "w") as f:
     json.dump(out, f, separators=(",", ":"))

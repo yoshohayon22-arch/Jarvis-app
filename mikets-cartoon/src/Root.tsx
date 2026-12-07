@@ -1,31 +1,33 @@
 import React from 'react';
 import {Composition, Folder} from 'remotion';
 import {FPS, Format, SIZES} from './theme';
-import {SCENE01_FRAMES, Scene01} from './scenes/Scene01';
+import {makeFilm} from './Film';
+import {SCENES} from './scenes';
 
-// Une composition par scène et par format. Les scènes 0 et 2 à 9 s'ajouteront ici,
-// puis une composition « Film » les enchaînera.
-const SCENES = [{id: 'S01', title: 'Ce-n-est-pas-moi', component: Scene01, frames: SCENE01_FRAMES}];
+// Une composition par scène et par format, puis le film qui les enchaîne.
 const FORMATS: Array<{format: Format; suffix: string}> = [
   {format: 'landscape', suffix: '16x9'},
   {format: 'portrait', suffix: '9x16'},
 ];
+const FILMS = [
+  {id: 'Film', ...makeFilm(SCENES.map((sc) => sc.id))},
+  // Partie dont toutes les voix sont enregistrées (scènes 0 à 4).
+  {id: 'Partie1', ...makeFilm(['S00', 'S01', 'S02', 'S03', 'S04'])},
+];
 
 export const RemotionRoot: React.FC = () => (
   <>
+    {FILMS.map((f) => (
+      <Folder key={f.id} name={f.id}>
+        {FORMATS.map(({format, suffix}) => (
+          <Composition key={suffix} id={`${f.id}-${suffix}`} component={f.Film} durationInFrames={f.total} fps={FPS} width={SIZES[format].width} height={SIZES[format].height} defaultProps={{format}} />
+        ))}
+      </Folder>
+    ))}
     {SCENES.map((sc) => (
       <Folder key={sc.id} name={`${sc.id}-${sc.title}`}>
         {FORMATS.map(({format, suffix}) => (
-          <Composition
-            key={suffix}
-            id={`${sc.id}-${suffix}`}
-            component={sc.component}
-            durationInFrames={sc.frames}
-            fps={FPS}
-            width={SIZES[format].width}
-            height={SIZES[format].height}
-            defaultProps={{format, music: true}}
-          />
+          <Composition key={suffix} id={`${sc.id}-${suffix}`} component={sc.Component} durationInFrames={sc.frames} fps={FPS} width={SIZES[format].width} height={SIZES[format].height} defaultProps={{format}} />
         ))}
       </Folder>
     ))}

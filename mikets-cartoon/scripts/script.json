@@ -1,0 +1,130 @@
+{
+ "s00_01_narrateur": {
+  "voice": "narrateur",
+  "text": "Égypte, il y a très longtemps. Yossef, fils de Yaakov, est oublié au fond d'une prison depuis des années. Une seule personne pourrait l'aider : l'échanson du roi… mais il l'a oublié."
+ },
+ "s00_02_narrateur": {
+  "voice": "narrateur",
+  "text": "Une nuit, Pharaon fait deux rêves étranges. Aucun de ses sages ne sait les expliquer."
+ },
+ "s00_03_echanson": {
+  "voice": "echanson",
+  "text": "Euh… Majesté… je me souviens d'un jeune Hébreu en prison. Il savait expliquer les rêves."
+ },
+ "s02_01_pharaon": {
+  "voice": "pharaon",
+  "text": "Je me tenais au bord du fleuve. Sept vaches grasses et belles sont sorties et ont brouté dans l'herbe. Puis sept autres sont arrivées : maigres, décharnées. Jamais je n'en ai vu d'aussi laides dans toute l'Égypte !"
+ },
+ "s02_02_rachi": {
+  "voice": "rachi",
+  "text": "Le mot dalote veut dire « maigres ». On le retrouve quand on demande à Amnon, fils du roi David : « Pourquoi es-tu si dal ? », si amaigri ?"
+ },
+ "s02_03_rachi": {
+  "voice": "rachi",
+  "text": "Et rakote bassar signifie toujours « sans chair ». Chez moi, en France, on disait : « bloses » !"
+ },
+ "s02_04_pharaon": {
+  "voice": "pharaon",
+  "text": "Elles les ont mangées… et on ne voyait même pas qu'elles avaient mangé ! Elles étaient toujours aussi maigres. Et je me suis réveillé."
+ },
+ "s03_01_pharaon": {
+  "voice": "pharaon",
+  "text": "Puis j'ai vu sept beaux épis sur une même tige. Après eux, sept épis desséchés, brûlés par le vent d'est."
+ },
+ "s03_02_rachi": {
+  "voice": "rachi",
+  "text": "Tsénoumote, desséchés : en araméen, tsounma veut dire « rocher ». Ces épis étaient comme du bois sans sève, durs comme de la pierre. Et selon le Targoum, ce n'était que l'enveloppe : aucun grain dedans."
+ },
+ "s03_03_pharaon": {
+  "voice": "pharaon",
+  "text": "Et les épis maigres ont avalé les beaux épis. Je l'ai raconté aux magiciens… personne ne me l'a expliqué !"
+ },
+ "s04_01_yossef": {
+  "voice": "yossef",
+  "text": "Le rêve de Pharaon est un seul rêve. Ce que Hachem va faire, Il l'a annoncé à Pharaon. Les sept belles vaches, ce sont sept années ; les sept beaux épis, sept années. Les sept vaches maigres et les sept épis vides : sept années de famine."
+ },
+ "s04_02_rachi": {
+  "voice": "rachi",
+  "text": "Ce sont les mêmes sept années, montrées deux fois. Et regardez bien les mots de Yossef. Pour les bonnes années, il dit qu'Hachem l'a annoncé : une annonce, c'est pour ce qui arrive tout de suite. Pour la famine, il dira qu'Hachem l'a montré : on « montre » ce qui est plus lointain."
+ },
+ "s05_01_yossef": {
+  "voice": "yossef",
+  "text": "Voici : sept années arrivent, une grande abondance dans toute l'Égypte. Puis sept années de famine se lèveront après elles. Toute l'abondance sera oubliée, et la famine épuisera le pays."
+ },
+ "s05_02_rachi": {
+  "voice": "rachi",
+  "text": "« L'abondance sera oubliée » : voilà ce que voulait dire le rêve quand les vaches maigres avalaient les grasses, et les épis vides les pleins."
+ },
+ "s05_03_yossef": {
+  "voice": "yossef",
+  "text": "On ne saura même plus qu'il y a eu de l'abondance, tant la famine sera lourde."
+ },
+ "s05_04_rachi": {
+  "voice": "rachi",
+  "text": "Et c'est l'explication du détail étrange : « on ne savait pas qu'elles avaient mangé ». Après la famine, plus personne ne se souviendra des bonnes années."
+ },
+ "s06_01_yossef": {
+  "voice": "yossef",
+  "text": "Et si le rêve s'est répété deux fois, c'est que la chose est décidée par Hachem, et qu'Hachem va bientôt l'accomplir."
+ },
+ "s06_02_rachi": {
+  "voice": "rachi",
+  "text": "Nakhone, « décidée », veut dire ici : prête, imminente. Le rêve double, c'est comme une alarme : ça arrive maintenant !"
+ },
+ "s07_01_yossef": {
+  "voice": "yossef",
+  "text": "Que Pharaon choisisse un homme intelligent et sage, et qu'il le place à la tête de l'Égypte. Qu'il nomme des commissaires dans le pays, et qu'on prépare le pays pendant les sept années d'abondance."
+ },
+ "s07_02_rachi": {
+  "voice": "rachi",
+  "text": "Le mot vé'himèche : le Targoum le traduit par « qu'ils préparent ». Comme quand les Hébreux sortiront d'Égypte 'hamouchim, équipés, prêts."
+ },
+ "s07_03_yossef": {
+  "voice": "yossef",
+  "text": "Qu'on rassemble toute la nourriture de ces bonnes années, qu'on entasse le blé sous la main de Pharaon, dans les villes, et qu'on le garde."
+ },
+ "s07_04_rachi": {
+  "voice": "rachi",
+  "text": "Petit jeu ! Le mot okhel : quand c'est un nom, « la nourriture », on appuie au début : Ô-khel. Quand c'est un verbe, « celui qui mange », on appuie à la fin : o-KHÈL. Mêmes lettres, sens différent !"
+ },
+ "s07_05_rachi": {
+  "voice": "rachi",
+  "text": "Et « sous la main de Pharaon », cela veut dire : sous son autorité, et dans ses entrepôts."
+ },
+ "s07_06_yossef": {
+  "voice": "yossef",
+  "text": "Cette nourriture sera une réserve pour le pays, pour les sept années de famine, afin que l'Égypte ne disparaisse pas."
+ },
+ "s07_07_rachi": {
+  "voice": "rachi",
+  "text": "Une réserve, comme toutes celles qu'on met de côté pour que le pays puisse vivre."
+ },
+ "s08_01_narrateur": {
+  "voice": "narrateur",
+  "text": "Le discours plut à Pharaon et à tous ses serviteurs."
+ },
+ "s08_02_pharaon": {
+  "voice": "pharaon",
+  "text": "Pourrions-nous trouver un homme comme lui, en qui se trouve l'esprit de Hachem ?"
+ },
+ "s08_03_rachi": {
+  "voice": "rachi",
+  "text": "C'est une vraie question : « Si nous cherchions partout, en trouverions-nous un seul comme lui ? » En hébreu, la petite lettre hé au début de hanimtsa sert de point d'interrogation. On le reconnaît à sa voyelle, le 'hataf pata'h, le « petit pata'h »."
+ },
+ "s09_01_rachi": {
+  "voice": "rachi",
+  "text": "Qu'est-ce qu'on retient ? Deux choses."
+ },
+ "s09_02_rachi": {
+  "voice": "rachi",
+  "text": "La première : Yossef aurait pu dire « regardez comme je suis fort ». Il a dit : « Ce n'est pas moi, c'est Hachem. » Et c'est justement cette humilité qui fait dire à Pharaon : l'esprit de Hachem est en lui."
+ },
+ "s09_03_rachi": {
+  "voice": "rachi",
+  "text": "La deuxième : quand tout va bien, c'est le moment de préparer la suite. Les bonnes années servent à remplir les greniers pour les années difficiles."
+ },
+ "s09_04_narrateur": {
+  "voice": "narrateur",
+  "text": "Yossef, hier encore oublié en prison, se tient maintenant devant le roi d'Égypte…"
+ }
+}

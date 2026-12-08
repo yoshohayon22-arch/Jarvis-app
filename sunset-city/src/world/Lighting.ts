@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 
 /**
- * Éclairage de fin de journée : un soleil rasant et chaud (avec ombres longues)
+ * Éclairage : une lumière directionnelle (le soleil le jour, la lune la nuit) avec ombres,
  * + une lumière d'ambiance ciel/sol pour que les ombres restent colorées, jamais noires.
+ * Couleurs, intensités et direction sont pilotées par `TimeOfDay`.
  */
 export class Lighting {
   readonly sun: THREE.DirectionalLight;
   readonly hemi: THREE.HemisphereLight;
-  /** Direction VERS le soleil (sud-ouest, bas sur l'horizon). */
+  /** Direction VERS la source de lumière (soleil ou lune). */
   readonly sunDirection = new THREE.Vector3(-0.72, 0.36, 0.6).normalize();
   private readonly shadowExtent = 55;
 

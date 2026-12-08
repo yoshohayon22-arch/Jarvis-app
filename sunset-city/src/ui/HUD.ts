@@ -20,6 +20,7 @@ const HELP_ROWS: [string, string, string][] = [
   ["S'accroupir", key('C'), pad('circle')],
   ['Vue 1re / 3e pers.', key('V'), pad('triangle')],
   ['Ajuster le chapeau', key('T'), pad('R3')],
+  ['Plan de la ville', key('M'), pad('touchpad')],
   ['Pause / réglages', key('Échap') + ' ' + key('P'), pad('options')],
   ["Masquer l'aide", key('H'), pad('create')],
 ];
@@ -56,7 +57,7 @@ export class HUD {
           <div class="poster-tag">Le braquage, c'est un art.</div>
           <button class="play" id="play">Jouer</button>
           <div class="poster-press">${hint('Cliquer ou ' + key('Entrée'), 'Appuyer sur ' + pad('cross'))}</div>
-          <div class="poster-note">Jalon 1 · Balade au centre-ville · Clavier-souris ou manette PS5</div>
+          <div class="poster-note">Jalon 2 · Ville vivante · Clavier-souris ou manette PS5 · Avec le son 🎷</div>
         </div>
       </div>
       <div class="hud hidden" id="hud">
@@ -132,6 +133,10 @@ export class HUD {
 
   setHelpVisible(visible: boolean): void {
     this.help.classList.toggle('hidden', !visible);
+  }
+
+  setMinimapVisible(visible: boolean): void {
+    this.root.classList.toggle('no-minimap', !visible);
   }
 
   toggleFps(): void {

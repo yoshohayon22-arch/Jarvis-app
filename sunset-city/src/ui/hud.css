@@ -55,7 +55,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
 }
 .logo span { color: var(--turquoise); margin-left: 8px; }
 .help {
-  position: absolute; left: 22px; bottom: 22px; padding: 10px 14px; font-size: 14px;
+  position: absolute; right: 22px; bottom: 22px; padding: 10px 14px; font-size: 14px;
   background: rgba(28, 22, 48, 0.72); border: 3px solid var(--mustard); border-radius: 10px;
   display: grid; gap: 4px;
 }
@@ -124,13 +124,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
   background: rgba(28, 22, 48, 0.55); backdrop-filter: blur(3px); pointer-events: auto;
 }
 .pause-card {
-  width: min(560px, 92vw); padding: 26px 28px 20px; color: var(--ink); background: var(--cream);
+  width: min(580px, 92vw); max-height: 94vh; overflow-y: auto; padding: 22px 28px 18px; color: var(--ink); background: var(--cream);
   border: 6px solid var(--ink); border-radius: 10px; box-shadow: 0 0 0 6px var(--turquoise), 14px 14px 0 6px var(--ink);
 }
-.pause-title { font-family: 'Bungee', sans-serif; font-size: 44px; text-align: center; color: var(--pink); text-shadow: 3px 3px 0 var(--ink); margin-bottom: 14px; }
+.pause-title { font-family: 'Bungee', sans-serif; font-size: 40px; text-align: center; color: var(--pink); text-shadow: 3px 3px 0 var(--ink); margin-bottom: 14px; }
 .pause-list { display: grid; gap: 6px; }
 .pause-item {
-  display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; font-size: 18px;
+  display: flex; justify-content: space-between; align-items: center; padding: 5px 14px; font-size: 17px;
   border: 3px solid transparent; border-radius: 999px; cursor: pointer;
 }
 .pause-item.sel { background: var(--mustard); border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
@@ -142,3 +142,39 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
 .pause-pad .ok { color: #13897d; }
 .pause-hints { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 14px; font-size: 13px; }
 .pause-hints .k { font-size: 11px; }
+
+/* ------------------------------------------------------------------ */
+/* Mini-carte et horloge (en bas à gauche)                             */
+.minimap-wrap { position: absolute; left: 22px; bottom: 22px; width: 190px; }
+.no-minimap .minimap-wrap { display: none; }
+.minimap {
+  width: 190px; height: 190px; border-radius: 50%; overflow: hidden; background: #2a2440;
+  border: 5px solid var(--ink); box-shadow: 0 0 0 4px var(--cream), 7px 7px 0 4px var(--ink);
+}
+.minimap canvas { width: 100%; height: 100%; display: block; }
+.clock {
+  position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 6px; padding: 3px 14px;
+  font-family: 'Bungee', sans-serif; font-size: 16px; color: var(--ink);
+  background: var(--mustard); border: 3px solid var(--ink); border-radius: 999px; box-shadow: 3px 3px 0 var(--ink);
+}
+.clock.night { background: #6f78c8; color: var(--cream); }
+.clock-icon { font-family: system-ui, sans-serif; font-size: 15px; }
+
+/* Plan de la ville en plein écran */
+.bigmap {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(28, 22, 48, 0.6); backdrop-filter: blur(3px);
+}
+.bigmap-card {
+  padding: 16px 18px 12px; background: var(--cream); color: var(--ink); text-align: center;
+  border: 6px solid var(--ink); border-radius: 10px; box-shadow: 0 0 0 6px var(--mustard), 14px 14px 0 6px var(--ink);
+}
+.bigmap-title { font-family: 'Bungee', sans-serif; font-size: 26px; color: var(--pink); text-shadow: 2px 2px 0 var(--ink); margin-bottom: 10px; }
+.bigmap canvas { display: block; margin: 0 auto; border: 3px solid var(--ink); border-radius: 6px; }
+.bigmap-legend { display: flex; flex-wrap: wrap; max-width: 860px; margin-left: auto; margin-right: auto; justify-content: center; gap: 6px 16px; margin-top: 10px; font-size: 14px; }
+.bigmap-legend i {
+  display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: 5px;
+  border: 2px solid var(--ink); border-radius: 50%; font-style: normal; font-size: 11px; font-family: system-ui, sans-serif; font-weight: 700;
+}
+.bigmap-hint { margin-top: 8px; font-size: 13px; }

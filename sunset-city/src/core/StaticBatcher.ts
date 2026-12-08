@@ -5,8 +5,15 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
  * Fusionne tous les décors immobiles qui partagent le même matériau en un seul maillage.
  * Des centaines d'objets deviennent quelques dizaines d'appels de dessin : indispensable
  * pour tenir 60 images/s avec le rendu en plusieurs passes.
+ *
+ * La ville est découpée en carrés de CHUNK mètres : chaque carré a ses propres maillages fusionnés,
+ * ce qui permet à Three.js d'ignorer ceux qui sont hors champ (ou hors de la zone d'ombre).
  */
+const CHUNK = 160;
+
 export class StaticBatcher {
+  private center = new THREE.Vector3();
+
   private buckets = new Map<string, { material: THREE.Material; cast: boolean; receive: boolean; geos: THREE.BufferGeometry[] }>();
 
   /** Ajoute un objet (et ses enfants). Il ne doit plus bouger ensuite. */
@@ -14,11 +21,14 @@ export class StaticBatcher {
     object.updateMatrixWorld(true);
     object.traverse((child) => {
       const mesh = child as THREE.Mesh;
-      if (!mesh.isMesh || (mesh as THREE.InstancedMesh).isInstancedMesh) return;
+      if (!mesh.isMesh || (mesh as THREE.InstancedMesh).isInstancedMesh || mesh.userData.skipBatch) return;
       const material = mesh.material as THREE.Material;
       const cast = mesh.userData.noShadow ? false : true;
       const receive = true;
-      const key = `${material.uuid}|${cast}`;
+      if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+      this.center.copy(mesh.geometry.boundingSphere!.center).applyMatrix4(mesh.matrixWorld);
+      const chunk = `${Math.floor(this.center.x / CHUNK)},${Math.floor(this.center.z / CHUNK)}`;
+      const key = `${material.uuid}|${cast}|${chunk}`;
       let bucket = this.buckets.get(key);
       if (!bucket) {
         bucket = { material, cast, receive, geos: [] };

@@ -1,0 +1,277 @@
+import * as THREE from 'three';
+import { BUILDINGS, LANDMARKS, LAYOUT } from '../data/downtown';
+import type { City } from '../world/City';
+import { hint, key, pad } from './Glyphs';
+
+/**
+ * Mini-carte (en bas à gauche) et plan complet de la ville (M / pavé tactile).
+ *
+ * Le plan est dessiné une seule fois dans un canvas (vue de dessus : rues, trottoirs, bâtiments
+ * à leur couleur). À chaque image, la mini-carte en recopie un morceau, tourné pour que le haut
+ * corresponde à la direction de la caméra (comme dans les GTA), avec Johnny au centre.
+ */
+
+/** Pixels par mètre du plan de base. */
+const PPM = 3;
+/** Étendue dessinée (mètres) : toute la ville et un peu de marge. */
+const EXT_X = LAYOUT.ringX + 30;
+const EXT_Z = LAYOUT.ringZ + 30;
+/** Rayon de la zone visible sur la mini-carte, en mètres. */
+const MINI_RANGE = 75;
+
+interface Landmark {
+  x: number;
+  z: number;
+  label: string;
+  icon: string;
+  color: string;
+}
+
+export class MiniMap {
+  private base: HTMLCanvasElement;
+  private wrap: HTMLElement;
+  private mini: HTMLCanvasElement;
+  private miniCtx: CanvasRenderingContext2D;
+  private clock: HTMLElement;
+  private full: HTMLElement;
+  private fullCanvas: HTMLCanvasElement;
+  private fullCtx: CanvasRenderingContext2D;
+  private landmarks: Landmark[];
+  private frame = 0;
+  isOpen = false;
+
+  constructor(root: HTMLElement, city: City) {
+    this.landmarks = LANDMARKS.flatMap((l) => {
+      const b = BUILDINGS.find((d) => d.id === l.id);
+      return b ? [{ x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2, label: l.label, icon: l.icon, color: l.color }] : [];
+    });
+    this.base = this.drawBase(city);
+
+    this.wrap = document.createElement('div');
+    this.wrap.className = 'minimap-wrap';
+    this.wrap.innerHTML = '<div class="minimap"><canvas></canvas></div><div class="clock"><span class="clock-icon"></span><span class="clock-time"></span></div>';
+    root.querySelector('#hud')!.appendChild(this.wrap);
+    this.mini = this.wrap.querySelector('canvas')!;
+    const size = 190 * Math.min(2, window.devicePixelRatio || 1);
+    this.mini.width = this.mini.height = size;
+    this.miniCtx = this.mini.getContext('2d')!;
+    this.clock = this.wrap.querySelector('.clock')!;
+
+    this.full = document.createElement('div');
+    this.full.className = 'bigmap hidden';
+    this.full.innerHTML = `
+      <div class="bigmap-card">
+        <div class="bigmap-title">PLAN DE SUNSET CITY</div>
+        <canvas></canvas>
+        <div class="bigmap-legend">${this.landmarks.map((l) => `<span><i style="background:${l.color}">${l.icon}</i>${l.label}</span>`).join('')}</div>
+        <div class="bigmap-hint">${hint(key('M') + ' ou ' + key('Échap') + ' fermer', pad('touchpad') + ' ou ' + pad('circle') + ' fermer')}</div>
+      </div>`;
+    root.appendChild(this.full);
+    this.fullCanvas = this.full.querySelector('canvas')!;
+    this.fullCtx = this.fullCanvas.getContext('2d')!;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Plan de base (dessiné une fois)                                     */
+  /* ------------------------------------------------------------------ */
+
+  private drawBase(city: City): HTMLCanvasElement {
+    const c = document.createElement('canvas');
+    c.width = EXT_X * 2 * PPM;
+    c.height = EXT_Z * 2 * PPM;
+    const g = c.getContext('2d')!;
+    const X = (x: number) => (x + EXT_X) * PPM;
+    const Z = (z: number) => (z + EXT_Z) * PPM;
+    const rect = (x0: number, z0: number, x1: number, z1: number) => g.fillRect(X(x0), Z(z0), (x1 - x0) * PPM, (z1 - z0) * PPM);
+
+    g.fillStyle = '#2a2440';
+    g.fillRect(0, 0, c.width, c.height);
+    // Chaussée.
+    g.fillStyle = '#5b5172';
+    rect(-LAYOUT.ringX, -LAYOUT.ringZ, LAYOUT.ringX, LAYOUT.ringZ);
+    // Lignes jaunes au milieu des rues.
+    g.strokeStyle = 'rgba(255, 210, 63, 0.55)';
+    g.lineWidth = 1;
+    g.setLineDash([6, 6]);
+    for (const x of city.plan.roadXs) {
+      g.beginPath();
+      g.moveTo(X(x), Z(-LAYOUT.ringZ));
+      g.lineTo(X(x), Z(LAYOUT.ringZ));
+      g.stroke();
+    }
+    for (const z of city.plan.roadZs) {
+      g.beginPath();
+      g.moveTo(X(-LAYOUT.ringX), Z(z));
+      g.lineTo(X(LAYOUT.ringX), Z(z));
+      g.stroke();
+    }
+    g.setLineDash([]);
+    // Trottoirs.
+    g.fillStyle = '#d9c7a6';
+    for (const b of city.plan.blocks) rect(b.x0, b.z0, b.x1, b.z1);
+    // Bâtiments : leur couleur, un peu assombrie, cernée d'encre.
+    for (const b of city.buildings) {
+      g.fillStyle = '#' + new THREE.Color(b.color).multiplyScalar(0.82).getHexString();
+      rect(b.x0, b.z0, b.x1, b.z1);
+      g.strokeStyle = '#1c1630';
+      g.lineWidth = 1.5;
+      g.strokeRect(X(b.x0), Z(b.z0), (b.x1 - b.x0) * PPM, (b.z1 - b.z0) * PPM);
+    }
+    // Hors de la ville : voile sombre.
+    g.fillStyle = 'rgba(28, 22, 48, 0.55)';
+    g.fillRect(0, 0, c.width, Z(-LAYOUT.boundZ));
+    g.fillRect(0, Z(LAYOUT.boundZ), c.width, c.height);
+    g.fillRect(0, Z(-LAYOUT.boundZ), X(-LAYOUT.boundX), Z(LAYOUT.boundZ) - Z(-LAYOUT.boundZ));
+    g.fillRect(X(LAYOUT.boundX), Z(-LAYOUT.boundZ), c.width, Z(LAYOUT.boundZ) - Z(-LAYOUT.boundZ));
+    return c;
+  }
+
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * @param player position de Johnny
+   * @param facing orientation de Johnny (rotation Y du modèle)
+   * @param forward direction de la caméra au sol (le haut de la mini-carte)
+   */
+  update(player: THREE.Vector3, facing: number, forward: THREE.Vector3, clock: string, night: number): void {
+    // La mini-carte n'a pas besoin de 60 images/s : une sur deux suffit.
+    if (this.frame++ % 2 === 0) this.drawMini(player, facing, forward);
+    this.clock.querySelector('.clock-time')!.textContent = clock;
+    this.clock.querySelector('.clock-icon')!.textContent = night > 0.5 ? '☾' : '☀';
+    this.clock.classList.toggle('night', night > 0.5);
+    if (this.isOpen) this.drawFull(player, facing);
+  }
+
+  private drawMini(player: THREE.Vector3, facing: number, forward: THREE.Vector3): void {
+    const g = this.miniCtx;
+    const S = this.mini.width;
+    const R = S / 2;
+    const k = R / MINI_RANGE; // pixels de mini-carte par mètre
+    const rot = -Math.PI / 2 - Math.atan2(forward.z, forward.x);
+
+    g.save();
+    g.clearRect(0, 0, S, S);
+    g.translate(R, R);
+    g.save();
+    g.rotate(rot);
+    g.scale(k / PPM, k / PPM);
+    g.drawImage(this.base, -(player.x + EXT_X) * PPM, -(player.z + EXT_Z) * PPM);
+    g.restore();
+
+    // Lieux importants : icônes toujours droites, bloquées au bord si elles sont hors champ.
+    const cos = Math.cos(rot);
+    const sin = Math.sin(rot);
+    const place = (x: number, z: number, margin: number) => {
+      const dx = (x - player.x) * k;
+      const dz = (z - player.z) * k;
+      let sx = dx * cos - dz * sin;
+      let sy = dx * sin + dz * cos;
+      const d = Math.hypot(sx, sy);
+      const max = R - margin;
+      if (d > max) {
+        sx *= max / d;
+        sy *= max / d;
+      }
+      return [sx, sy] as const;
+    };
+    for (const l of this.landmarks) {
+      const [sx, sy] = place(l.x, l.z, S * 0.07);
+      this.icon(g, sx, sy, S * 0.055, l.color, l.icon);
+    }
+    // Le nord.
+    const [nx, ny] = place(player.x, player.z - 10000, S * 0.06);
+    g.fillStyle = '#1c1630';
+    g.beginPath();
+    g.arc(nx, ny, S * 0.05, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#f6e7c8';
+    g.font = `${Math.round(S * 0.06)}px Bungee`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('N', nx, ny + 1);
+
+    // Johnny : flèche au centre, dans la direction où il regarde.
+    this.arrow(g, 0, 0, Math.atan2(Math.cos(facing), Math.sin(facing)) + rot, S * 0.075);
+    g.restore();
+  }
+
+  private icon(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, glyph: string): void {
+    g.fillStyle = '#1c1630';
+    g.beginPath();
+    g.arc(x, y, r + 2.5, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#1c1630';
+    g.font = `bold ${Math.round(r * 1.25)}px system-ui, sans-serif`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(glyph, x, y + 1);
+  }
+
+  /** Flèche pointant vers `angle` (radians, repère du canvas). */
+  private arrow(g: CanvasRenderingContext2D, x: number, y: number, angle: number, size: number): void {
+    g.save();
+    g.translate(x, y);
+    g.rotate(angle + Math.PI / 2);
+    g.beginPath();
+    g.moveTo(0, -size);
+    g.lineTo(size * 0.7, size * 0.75);
+    g.lineTo(0, size * 0.4);
+    g.lineTo(-size * 0.7, size * 0.75);
+    g.closePath();
+    g.fillStyle = '#ff4f9a';
+    g.strokeStyle = '#1c1630';
+    g.lineWidth = Math.max(2, size * 0.18);
+    g.lineJoin = 'round';
+    g.stroke();
+    g.fill();
+    g.restore();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Plan complet                                                        */
+  /* ------------------------------------------------------------------ */
+
+  open(): void {
+    this.isOpen = true;
+    this.full.classList.remove('hidden');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.min(window.innerWidth * 0.86, (window.innerHeight * 0.68 * EXT_X) / EXT_Z);
+    this.fullCanvas.style.width = `${w}px`;
+    this.fullCanvas.style.height = `${(w * EXT_Z) / EXT_X}px`;
+    this.fullCanvas.width = Math.round(w * dpr);
+    this.fullCanvas.height = Math.round(((w * EXT_Z) / EXT_X) * dpr);
+  }
+
+  close(): void {
+    this.isOpen = false;
+    this.full.classList.add('hidden');
+  }
+
+  private drawFull(player: THREE.Vector3, facing: number): void {
+    const g = this.fullCtx;
+    const W = this.fullCanvas.width;
+    const H = this.fullCanvas.height;
+    const k = W / (EXT_X * 2);
+    g.clearRect(0, 0, W, H);
+    g.drawImage(this.base, 0, 0, W, H);
+    const P = (x: number, z: number) => [(x + EXT_X) * k, (z + EXT_Z) * k] as const;
+    const r = Math.max(9, W * 0.014);
+    for (const l of this.landmarks) {
+      const [x, y] = P(l.x, l.z);
+      this.icon(g, x, y, r, l.color, l.icon);
+    }
+    const [px, py] = P(player.x, player.z);
+    // Petit halo qui pulse autour de Johnny pour le repérer d'un coup d'œil.
+    const pulse = (performance.now() / 600) % 1;
+    g.strokeStyle = `rgba(255, 79, 154, ${1 - pulse})`;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(px, py, r * (1 + pulse * 2.2), 0, Math.PI * 2);
+    g.stroke();
+    this.arrow(g, px, py, Math.atan2(Math.cos(facing), Math.sin(facing)), r * 1.3);
+  }
+}

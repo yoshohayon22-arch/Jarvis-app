@@ -11,13 +11,19 @@ import { Sky } from '../world/Sky';
 import { Lighting } from '../world/Lighting';
 import { PlayerController } from '../player/PlayerController';
 import { PauseMenu } from '../ui/PauseMenu';
+import { MiniMap } from '../ui/MiniMap';
 import type { HUD } from '../ui/HUD';
+import { TimeOfDay } from '../world/TimeOfDay';
+import { Pedestrians } from '../world/Pedestrians';
+import { GLOW_LAYER } from '../world/NightLights';
+import { AudioSystem } from './Audio';
 
 /**
  * Chef d'orchestre : crée les systèmes et fait tourner la boucle de jeu.
  *  - physique et déplacements à pas fixe (1/60 s) → comportement identique à 30 ou 144 i/s ;
  *  - rendu à chaque image, avec interpolation entre deux pas physiques ;
- *  - menu pause (Options / Échap) qui fige la simulation.
+ *  - menu pause (Options / Échap) et plan de la ville (M / pavé tactile) qui figent la simulation ;
+ *  - cycle jour/nuit, piétons, mini-carte, musique et ambiance sonore (jalon 2).
  */
 export class Game {
   readonly scene = new THREE.Scene();
@@ -28,13 +34,20 @@ export class Game {
   readonly player: PlayerController;
   readonly city: City;
   readonly pause: PauseMenu;
+  readonly time: TimeOfDay;
+  readonly pedestrians: Pedestrians;
+  readonly minimap: MiniMap;
+  readonly audio = new AudioSystem();
   private sky: Sky;
   private lighting: Lighting;
   private timer = new THREE.Timer();
   private accumulator = 0;
-  private time = 0;
+  private elapsed = 0;
   private running = false;
   private paused = false;
+  /** Distance parcourue depuis le dernier bruit de pas. */
+  private stride = 0;
+  private soundHintShown = false;
 
   constructor(container: HTMLElement, readonly physics: Physics, private readonly hud: HUD) {
     this.renderer = new ToonRenderer(container);
@@ -42,10 +55,13 @@ export class Game {
     this.scene.fog = new THREE.Fog(PALETTE.fog, 90, 300);
 
     this.lighting = new Lighting(this.scene);
-    this.sky = new Sky(this.lighting.sunDirection);
+    this.sky = new Sky();
     this.scene.add(this.sky.group);
 
     this.city = new City(this.scene, physics);
+    this.time = new TimeOfDay(this.sky, this.lighting, this.scene, this.city);
+    this.pedestrians = new Pedestrians(this.scene, physics, this.city.plan);
+    this.minimap = new MiniMap(hud.root, this.city);
 
     this.player = new PlayerController(physics, new THREE.Vector3(SPAWN.x, 0.15, SPAWN.z));
     this.scene.add(this.player.model.root);
@@ -54,6 +70,8 @@ export class Game {
     this.camera.setIgnoredCollider(this.player.collider);
     this.camera.yaw = 0;
     this.camera.setMode(this.settings.data.viewMode);
+    // La caméra voit aussi le calque des halos lumineux (néons, lampadaires).
+    this.camera.camera.layers.enable(GLOW_LAYER);
     // Un premier pas physique initialise les requêtes (caméra anti-mur dès l'affiche-titre).
     physics.step(CONFIG.fixedStep);
 
@@ -61,6 +79,9 @@ export class Game {
       resume: () => this.setPaused(false),
       changed: () => this.applySettings(),
       testRumble: () => this.input.rumble(0.6, 0.8, 180),
+      clock: () => this.time.label,
+      shiftHours: (n) => this.time.addHours(n),
+      tick: (confirm) => this.audio.uiTick(confirm),
     });
     this.applySettings();
 
@@ -80,6 +101,11 @@ export class Game {
     };
     this.pause.setPadStatus(this.input.pad.name);
 
+    // Le son ne peut démarrer qu'après un clic ou une touche (règle des navigateurs).
+    const unlock = () => this.unlockAudio();
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
+
     window.addEventListener('resize', () => {
       this.renderer.setSize(window.innerWidth, window.innerHeight);
       this.camera.resize(window.innerWidth / window.innerHeight);
@@ -87,7 +113,9 @@ export class Game {
     document.addEventListener('pointerlockchange', () => {
       hud.setPointerLocked(this.input.pointerLocked);
       // Le joueur a libéré la souris (Échap) : on ouvre le menu pause.
-      if (!this.input.pointerLocked && this.running && !this.paused && this.input.lastDevice === 'keyboard') {
+      // (Sauf si c'est nous qui l'avons libérée pour afficher le plan de la ville.)
+      if (!this.input.pointerLocked && this.running && !this.paused && !this.minimap.isOpen
+        && this.input.lastDevice === 'keyboard') {
         this.setPaused(true);
       }
     });
@@ -96,13 +124,25 @@ export class Game {
   start(): void {
     if (this.running) return;
     this.running = true;
+    if (!this.unlockAudio() && !this.soundHintShown) {
+      // Lancé à la manette : le navigateur attend encore un clic ou une touche pour le son.
+      this.soundHintShown = true;
+      this.hud.toast('Son : cliquez dans la page ou appuyez sur une touche du clavier pour lancer la musique', 6000);
+    }
     this.timer.connect(document);
     this.timer.reset();
     this.renderer.renderer.setAnimationLoop(() => this.frame());
   }
 
+  private unlockAudio(): boolean {
+    const ok = this.audio.unlock();
+    if (ok) this.audio.setVolumes(this.settings.data.musicVolume, this.settings.data.sfxVolume);
+    return ok;
+  }
+
   /** Rend une image sans démarrer la boucle (derrière l'affiche-titre). */
   renderOnce(): void {
+    this.pedestrians.update(0, this.player.position, this.time.night);
     this.camera.update(1 / 60, this.player.position, this.player.model.cameraHeights(), { yaw: 0, pitch: 0, zoom: 0 });
     this.sky.follow(this.camera.camera);
     this.lighting.follow(this.player.position);
@@ -114,6 +154,22 @@ export class Game {
     const d = this.settings.data;
     if (this.camera.mode !== d.viewMode) this.camera.setMode(d.viewMode);
     this.hud.setHelpVisible(d.showHelp);
+    this.hud.setMinimapVisible(d.showMinimap);
+    this.audio.setVolumes(d.musicVolume, d.sfxVolume);
+  }
+
+  /** Plan de la ville en plein écran : la simulation est figée tant qu'il est ouvert. */
+  private setMapOpen(open: boolean): void {
+    if (open === this.minimap.isOpen) return;
+    if (open) {
+      this.minimap.open();
+      this.input.releasePointerLock();
+    } else {
+      this.minimap.close();
+      if (this.input.lastDevice === 'keyboard') this.input.requestPointerLock();
+      this.timer.reset();
+    }
+    this.audio.uiTick(open);
   }
 
   private setPaused(paused: boolean): void {
@@ -142,10 +198,25 @@ export class Game {
   private comingSoon(): void {
     const i = this.input;
     if (i.pressed('interact')) this.hud.toast('Interagir / monter en voiture : arrive au <b>jalon 3</b> (voitures)');
-    if (i.pressed('map')) this.hud.toast('Plan de la ville : la mini-carte arrive au <b>jalon 2</b>');
     if (i.pressed('crewWheel')) this.hud.toast('Roue de commandes de Tony : arrive avec <b>la bijouterie</b> (jalon 5)');
     if (i.pressed('aim') || i.pressed('shoot') || i.pressed('weaponPrev') || i.pressed('weaponNext')) {
       this.hud.toast('Armes : Johnny les prendra au mur d\'armes de la planque (<b>jalon 7</b>)');
+    }
+  }
+
+  /** Un bruit de talon à chaque foulée (plus longue en courant). */
+  private footsteps(dt: number): void {
+    const speed = this.player.groundSpeed;
+    if (speed < 0.4) {
+      this.stride = 0.55; // le prochain pas sonne dès qu'on repart
+      return;
+    }
+    this.stride += speed * dt;
+    const length = this.player.isRunning ? 1.45 : this.player.crouching ? 0.7 : 0.95;
+    if (this.stride >= length) {
+      this.stride -= length;
+      const p = this.player.position;
+      this.audio.footstep(this.city.plan.isRoad(p.x, p.z), this.player.isRunning);
     }
   }
 
@@ -154,10 +225,19 @@ export class Game {
     const dt = Math.min(this.timer.getDelta(), 0.1);
     const input = this.input;
     input.beginFrame(dt);
+    this.audio.update(this.time.night);
+    this.audio.setMuffled(this.paused || this.minimap.isOpen);
 
     // --- Menu pause : la simulation est figée -------------------------------------
     if (this.paused) {
       this.pause.update(input);
+      input.endFrame();
+      return;
+    }
+    // --- Plan de la ville ----------------------------------------------------------
+    if (this.minimap.isOpen) {
+      if (input.pressed('map') || input.pressed('menuBack')) this.setMapOpen(false);
+      else this.minimap.update(this.player.position, this.player.facing, this.camera.forward(), this.time.label, this.time.night);
       input.endFrame();
       return;
     }
@@ -166,8 +246,14 @@ export class Game {
       input.endFrame();
       return;
     }
+    if (input.pressed('map')) {
+      this.setMapOpen(true);
+      input.endFrame();
+      return;
+    }
 
-    this.time += dt;
+    this.elapsed += dt;
+    this.time.update(dt, this.settings.data.timeSpeed);
     if (input.pressed('help')) {
       this.settings.data.showHelp = !this.settings.data.showHelp;
       this.settings.save();
@@ -195,6 +281,7 @@ export class Game {
     // Vibration à l'atterrissage, proportionnelle à la chute.
     const impact = this.player.consumeLanding();
     if (impact > 7) this.input.rumble(Math.min(1, (impact - 6) / 8), 0.2, 90);
+    if (impact > 3) this.audio.land(impact);
 
     this.player.update(dt, this.accumulator / step);
     this.camera.update(dt, this.player.position, this.player.model.cameraHeights(), input.consumeLook(dt));
@@ -202,7 +289,10 @@ export class Game {
     this.player.model.root.visible = this.camera.firstPersonBlend < 0.6;
     this.sky.follow(this.camera.camera);
     this.lighting.follow(this.player.position);
-    this.city.update(dt, this.time);
+    this.city.update(dt, this.elapsed);
+    this.pedestrians.update(dt, this.player.position, this.time.night);
+    this.footsteps(dt);
+    this.minimap.update(this.player.position, this.player.facing, this.camera.forward(), this.time.label, this.time.night);
 
     this.renderer.render(this.scene, this.camera.camera);
     const info = this.renderer.renderer.info.render;

@@ -2,19 +2,23 @@ import { PALETTE as P } from './palette';
 import type { BuildingDef } from '../world/Buildings';
 
 /**
- * Centre-ville de Sunset City — jalon 1 : un pâté de maisons central (coupé par une ruelle)
- * entouré de 4 rues, avec les façades d'en face.
+ * Centre-ville de Sunset City — jalon 2 : une grille de 3 × 3 îlots entourée d'un boulevard
+ * circulaire, lui-même bordé d'une rangée de façades qui ferme la ville.
  *
  * Repère : X = est, Z = sud, Y = haut. Unité = mètre.
  *
- *            rue Nord (z -36 → -22)
- *   ┌──────────────────────────────────┐
- *   │  hôtel · disques · laverie · ciné │  rangée nord (façades vers le nord)
- *   │══════════ ruelle (z ±2.5) ═══════│
- *   │ diner · tailleur · DIAMOND ROW ·  │  rangée sud (façades vers le sud)
- *   │        barbier · banque           │
- *   └──────────────────────────────────┘
- *            rue Sud (z 22 → 36)          ← Johnny apparaît sur le trottoir d'en face
+ *   ┌──────────────── façades extérieures ─────────────────┐
+ *   │  ┌───────── boulevard circulaire (z -94 → -80) ─────┐ │
+ *   │  │  [NO]  │  commissariat · gazette  │  [NE]       │ │
+ *   │  │────────┼──────────────────────────┼─────────────│ │   rues à x ±41 et z ±29
+ *   │  │ jazz…  │  hôtel · ciné · DIAMOND  │  radio…     │ │
+ *   │  │────────┼──────────────────────────┼─────────────│ │
+ *   │  │  [SO]  │  motel · café · drugstore│  [SE]       │ │   ← Johnny apparaît ici
+ *   │  └──────────────────────────────────────────────────┘ │
+ *   └────────────────────────────────────────────────────────┘
+ *
+ * Les bâtiments décrits à la main (BUILDINGS) sont les lieux importants du jeu ; le reste des
+ * îlots est rempli automatiquement par `CityPlan` (graine fixe : la ville est toujours la même).
  */
 export const LAYOUT = {
   /** Demi-dimensions du pâté central, trottoir compris. */
@@ -23,11 +27,19 @@ export const LAYOUT = {
   sidewalk: 4,
   roadWidth: 14,
   alleyHalf: 2.5,
-  /** Limites jouables (murs invisibles). */
-  boundX: 70,
-  boundZ: 58,
   curbHeight: 0.15,
-} as const;
+  /** Colonnes et rangées d'îlots : bords extérieurs des trottoirs. */
+  columns: [[-116, -48], [-34, 34], [48, 116]] as [number, number][],
+  rows: [[-80, -36], [-22, 22], [36, 80]] as [number, number][],
+  /** Bord extérieur du boulevard circulaire. */
+  ringX: 130,
+  ringZ: 94,
+  /** Profondeur de la bande de façades qui entoure le boulevard. */
+  frameDepth: 24,
+  /** Limites jouables (murs invisibles) : le trottoir extérieur du boulevard. */
+  boundX: 134,
+  boundZ: 98,
+};
 
 /** Point d'apparition de Johnny : trottoir sud, face à Diamond Row. */
 // Côté bordure du trottoir sud : la caméra a la place de reculer sans buter sur la façade du café.
@@ -113,4 +125,83 @@ export const PARKED_CAR_COLORS: [string, string][] = [
   [P.coral, '#ffffff'],
   [P.mint, P.cream],
   [P.lavender, '#ffffff'],
+];
+
+/* ------------------------------------------------------------------------------------- */
+/* Remplissage automatique des îlots                                                      */
+/* ------------------------------------------------------------------------------------- */
+
+/** Enseignes des boutiques ordinaires (années 60), tirées au hasard pour les façades générées. */
+export const SHOP_SIGNS: { text: string; fg: string; bg: string; border?: string }[] = [
+  { text: 'GROCERY', fg: '#ffffff', bg: '#3fae6a', border: '#ffe08a' },
+  { text: 'DELI', fg: '#c7604a', bg: '#fff7e0', border: '#c7604a' },
+  { text: 'PAWN SHOP', fg: '#ffe08a', bg: '#2d2366', border: '#ffe08a' },
+  { text: 'FLOWERS', fg: '#ff4f9a', bg: '#fff3d1', border: '#3fae6a' },
+  { text: 'BOOKS', fg: '#2d2366', bg: '#f6e7c8', border: '#2d2366' },
+  { text: 'TOYS', fg: '#ffffff', bg: '#ff8c42', border: '#ffffff' },
+  { text: 'PIZZA', fg: '#e8364f', bg: '#fff7e0', border: '#3fae6a' },
+  { text: 'DONUTS', fg: '#ff4f9a', bg: '#ffffff', border: '#ff4f9a' },
+  { text: 'HATS', fg: '#ffe08a', bg: '#5d7394', border: '#ffe08a' },
+  { text: 'CAMERAS', fg: '#ffffff', bg: '#1c1630', border: '#2ec4b6' },
+  { text: 'LIQUOR', fg: '#ff4f9a', bg: '#1c1630', border: '#ff4f9a' },
+  { text: 'COCKTAILS', fg: '#2ec4b6', bg: '#1c1630', border: '#ff4f9a' },
+  { text: 'TIKI BAR', fg: '#ffe08a', bg: '#8a5a3c', border: '#3fae6a' },
+  { text: 'BOWLING', fg: '#ffffff', bg: '#e8364f', border: '#ffffff' },
+  { text: 'ATOMIC CAFE', fg: '#2ec4b6', bg: '#fff3d1', border: '#ff8c42' },
+  { text: 'STARDUST', fg: '#ffe08a', bg: '#2d2366', border: '#ff4f9a' },
+  { text: 'VELVET CLUB', fg: '#ff4f9a', bg: '#2a1440', border: '#ffe08a' },
+  { text: 'ICE CREAM', fg: '#ff8fb8', bg: '#ffffff', border: '#6fc3e8' },
+  { text: 'CANDY', fg: '#ffffff', bg: '#ff8fb8', border: '#ffffff' },
+  { text: 'TV REPAIR', fg: '#1c1630', bg: '#ffe08a', border: '#1c1630' },
+  { text: 'DRY CLEAN', fg: '#2f5fb3', bg: '#ffffff', border: '#2f5fb3' },
+  { text: 'BEAUTY SALON', fg: '#ff4f9a', bg: '#fff3d1', border: '#9d86e0' },
+  { text: 'SHOE SHINE', fg: '#e8b931', bg: '#2c3a46', border: '#e8b931' },
+  { text: 'PHOTO STUDIO', fg: '#ffffff', bg: '#9d86e0', border: '#ffffff' },
+  { text: 'TOBACCO', fg: '#e8b931', bg: '#5b3a29', border: '#e8b931' },
+  { text: 'MUSIC', fg: '#ffffff', bg: '#2ec4b6', border: '#ffffff' },
+  { text: 'ARCADE', fg: '#ffe08a', bg: '#e8364f', border: '#2ec4b6' },
+  { text: 'SPORTS', fg: '#ffffff', bg: '#2f5fb3', border: '#e8364f' },
+  { text: 'HARDWARE', fg: '#ffe08a', bg: '#2c3a46', border: '#ff8c42' },
+  { text: 'BURGERS', fg: '#e8364f', bg: '#ffe08a', border: '#e8364f' },
+  { text: 'NOODLES', fg: '#ffffff', bg: '#c7604a', border: '#ffe08a' },
+  { text: 'TACOS', fg: '#3fae6a', bg: '#fff3d1', border: '#ff8c42' },
+  { text: 'LUCKY SEVEN', fg: '#ffe08a', bg: '#1c1630', border: '#3fae6a' },
+  { text: 'TRAVEL', fg: '#2ec4b6', bg: '#ffffff', border: '#ff8c42' },
+  { text: 'OPTICIAN', fg: '#2d2366', bg: '#8ee0bd', border: '#2d2366' },
+  { text: 'BOUTIQUE', fg: '#ffffff', bg: '#ff4f9a', border: '#ffffff' },
+  { text: 'ROCKET DINER', fg: '#ff4f9a', bg: '#fff3d1', border: '#2ec4b6' },
+  { text: 'PALM BAR', fg: '#3fae6a', bg: '#1c1630', border: '#3fae6a' },
+  { text: 'GAS & OIL', fg: '#ffffff', bg: '#e8364f', border: '#ffe08a' },
+  { text: 'BANK LOANS', fg: '#b8860b', bg: '#fff7e0', border: '#b8860b' },
+];
+
+/** Grandes enseignes de toit (quelques immeubles seulement). */
+export const ROOF_SIGNS: { text: string; fg: string; bg: string; border?: string }[] = [
+  { text: 'STARDUST LANES', fg: '#fff6d6', bg: '#2d2366', border: '#ff4f9a' },
+  { text: 'TIKI LOUNGE', fg: '#ffe08a', bg: '#8a5a3c', border: '#3fae6a' },
+  { text: 'HOTEL FLAMINGO', fg: '#ffffff', bg: '#ff8fb8', border: '#ffffff' },
+  { text: 'RADIO KSUN', fg: '#2ec4b6', bg: '#1c1630', border: '#2ec4b6' },
+  { text: 'DANCING', fg: '#ff4f9a', bg: '#1c1630', border: '#ffe08a' },
+  { text: 'COLA', fg: '#ffffff', bg: '#e8364f', border: '#ffffff' },
+  { text: 'PALM MOTOR INN', fg: '#ffe08a', bg: '#2ec4b6', border: '#ffffff' },
+  { text: 'LUCKY CASINO', fg: '#ffe08a', bg: '#e8364f', border: '#ffe08a' },
+];
+
+export const GEN_COLORS = [P.turquoise, P.coral, P.flamingo, P.mint, P.lavender, P.peach, P.sky, P.sand, P.mustard, P.cream, P.brick, P.slate, P.sunsetOrange];
+export const GEN_TRIMS = [P.cream, '#ffffff', P.turquoise, P.mustard, P.coral, P.slate];
+export const GEN_AWNINGS: [string, string][] = [
+  [P.neonPink, P.cream], [P.turquoise, '#ffffff'], [P.mustard, P.cream], ['#3fae6a', P.cream],
+  ['#e8364f', '#ffffff'], [P.sky, '#ffffff'], [P.sunsetOrange, P.cream], [P.lavender, '#ffffff'],
+];
+
+/** Lieux remarquables affichés sur la carte (identifiants de BUILDINGS). */
+export const LANDMARKS: { id: string; label: string; icon: string; color: string }[] = [
+  { id: 'diamond-row', label: 'Diamond Row', icon: '◆', color: '#7ff0ff' },
+  { id: 'bank', label: 'Banque de Sunset City', icon: '$', color: '#e8b931' },
+  { id: 'police', label: 'Commissariat', icon: '★', color: '#6f9cff' },
+  { id: 'jazz', label: 'Moonlight Jazz', icon: '♪', color: '#9d86e0' },
+  { id: 'hotel', label: 'Hôtel Coral', icon: 'H', color: '#ff8fb8' },
+  { id: 'cinema', label: 'Cinéma Royale', icon: '▶', color: '#ff8c42' },
+  { id: 'diner', label: "Molly's Diner", icon: '☕', color: '#2ec4b6' },
+  { id: 'motel', label: 'Sunrise Motel', icon: 'M', color: '#ff4f9a' },
 ];

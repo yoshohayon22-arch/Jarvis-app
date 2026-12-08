@@ -5,46 +5,36 @@ import { StaticBatcher } from '../core/StaticBatcher';
 import type { Physics } from '../core/Physics';
 import { PALETTE } from '../data/palette';
 import { BUILDINGS, CLEAR_ZONES, LAYOUT, PARKED_CAR_COLORS } from '../data/downtown';
-import { buildBuilding, type BuildContext } from './Buildings';
+import { buildBuilding, type BuildContext, type BuildingDef } from './Buildings';
 import { WindowCollector } from './Windows';
+import { SignAtlas } from './SignAtlas';
+import { CityPlan, type Rect } from './CityPlan';
 import {
-  addPalms, addStreetLamps, createBarricade, createBench, createCrate, createDumpster,
+  createBulbGlows, createLightPools, HaloCollector, NeonCollector, NIGHT, registerNightBrightness,
+} from './NightLights';
+import {
+  addPalms, addStreetLamps, createBench, createCrate, createDumpster,
   createHydrant, createMailbox, createTrafficLight, createTrashCan, type Placement,
 } from './Props';
 import { createVintageCar, CAR_HALF_EXTENTS } from '../vehicles/VintageCarModel';
-
-/** Rectangle au sol (coordonnées monde). */
-interface Rect { x0: number; x1: number; z0: number; z1: number }
 
 let seed = 2024;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
 /**
- * Assemble le centre-ville : sol, rues, trottoirs, marquages, bâtiments, mobilier urbain,
- * voitures garées et horizon de gratte-ciel.
+ * Assemble le centre-ville : sol, rues, trottoirs, marquages, bâtiments (faits main + générés),
+ * mobilier urbain, voitures garées, éclairage de nuit et horizon de gratte-ciel.
  */
 export class City {
   readonly animated: ((dt: number, time: number) => void)[] = [];
+  readonly plan = new CityPlan();
+  /** Tous les bâtiments de la ville (pour la carte). */
+  readonly buildings: BuildingDef[];
   private readonly batcher = new StaticBatcher();
-  /** Îlots surélevés (trottoirs) : tout le reste est de la chaussée. */
-  private readonly blocks: Rect[];
+  private skylineMaterial!: THREE.MeshBasicMaterial;
 
   constructor(private readonly scene: THREE.Scene, private readonly physics: Physics) {
-    const { blockHalfX: bx, blockHalfZ: bz, roadWidth: rw, boundX: X, boundZ: Z } = LAYOUT;
-    const ox = bx + rw; // bord extérieur des rues est/ouest (48)
-    const oz = bz + rw; // bord extérieur des rues nord/sud (36)
-    this.blocks = [
-      { x0: -bx, x1: bx, z0: -bz, z1: bz }, // pâté central
-      { x0: -bx, x1: bx, z0: -Z, z1: -oz }, // nord
-      { x0: -bx, x1: bx, z0: oz, z1: Z }, // sud
-      { x0: -X, x1: -ox, z0: -bz, z1: bz }, // ouest
-      { x0: ox, x1: X, z0: -bz, z1: bz }, // est
-      { x0: ox, x1: X, z0: -Z, z1: -oz }, // coins
-      { x0: -X, x1: -ox, z0: -Z, z1: -oz },
-      { x0: ox, x1: X, z0: oz, z1: Z },
-      { x0: -X, x1: -ox, z0: oz, z1: Z },
-    ];
-
+    this.buildings = [...BUILDINGS, ...this.plan.generated];
     this.buildGround();
     this.buildSidewalks();
     this.buildRoadMarkings();
@@ -52,13 +42,18 @@ export class City {
     this.buildStreetFurniture();
     this.buildAlley();
     this.buildParkedCars();
-    this.buildBarricadesAndBounds();
+    this.buildBounds();
     this.buildSkyline();
     this.batcher.build(scene);
   }
 
   update(dt: number, time: number): void {
     for (const fn of this.animated) fn(dt, time);
+  }
+
+  /** Teinte des gratte-ciel de l'horizon (suit l'heure de la journée). */
+  setSkylineTint(color: THREE.Color): void {
+    this.skylineMaterial.color.copy(color);
   }
 
   /* ------------------------------------------------------------------ */
@@ -78,7 +73,7 @@ export class City {
   private buildSidewalks(): void {
     const mat = toonTextured(tileTexture(PALETTE.sidewalk, PALETTE.sidewalkLine, 2));
     const h = LAYOUT.curbHeight;
-    for (const b of this.blocks) {
+    for (const b of this.plan.blocks) {
       const w = b.x1 - b.x0;
       const d = b.z1 - b.z0;
       const geo = new THREE.BoxGeometry(w, h, d);
@@ -90,7 +85,6 @@ export class City {
       // Bordure de trottoir légèrement plus claire.
       const curb = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, h + 0.02, d + 0.1), toon('#d8c8a8'));
       curb.position.copy(m.position).setY(h / 2 - 0.01);
-      curb.scale.set(1, 1, 1);
       this.batcher.add(curb);
       this.physics.addStaticBox({ x: m.position.x, y: h / 2, z: m.position.z }, { x: w / 2, y: h / 2, z: d / 2 });
     }
@@ -98,35 +92,33 @@ export class City {
 
   /** Lignes jaunes centrales et passages piétons, en instanciation. */
   private buildRoadMarkings(): void {
-    const { blockHalfX: bx, blockHalfZ: bz, roadWidth: rw, boundX: X, boundZ: Z } = LAYOUT;
-    const roadZ = [-(bz + rw / 2), bz + rw / 2]; // centre des rues E-O
-    const roadX = [-(bx + rw / 2), bx + rw / 2]; // centre des rues N-S
+    const { roadWidth: rw, ringX, ringZ } = LAYOUT;
+    const { roadXs, roadZs } = this.plan;
     const dashes: THREE.Matrix4[] = [];
     const stripes: THREE.Matrix4[] = [];
     const mk = (x: number, z: number, sx: number, sz: number) =>
       new THREE.Matrix4().compose(new THREE.Vector3(x, 0.012, z), new THREE.Quaternion(), new THREE.Vector3(sx, 1, sz));
 
-    for (const z of roadZ) {
-      for (let x = -X + 2; x < X - 2; x += 6) {
-        if (roadX.some((rx) => Math.abs(x - rx) < rw / 2 + 4)) continue;
+    for (const z of roadZs) {
+      for (let x = -ringX + 3; x < ringX - 3; x += 6) {
+        if (roadXs.some((rx) => Math.abs(x - rx) < rw / 2 + 4)) continue;
         dashes.push(mk(x, z, 3, 0.22));
       }
     }
-    for (const x of roadX) {
-      for (let z = -Z + 2; z < Z - 2; z += 6) {
-        if (roadZ.some((rz) => Math.abs(z - rz) < rw / 2 + 4)) continue;
+    for (const x of roadXs) {
+      for (let z = -ringZ + 3; z < ringZ - 3; z += 6) {
+        if (roadZs.some((rz) => Math.abs(z - rz) < rw / 2 + 4)) continue;
         dashes.push(mk(x, z, 0.22, 3));
       }
     }
-    // Passages piétons sur les 4 côtés de chaque carrefour.
-    for (const cx of roadX) {
-      for (const cz of roadZ) {
-        for (const side of [-1, 1]) {
-          for (let k = -rw / 2 + 1; k <= rw / 2 - 1; k += 1.2) {
-            stripes.push(mk(cx + side * (rw / 2 + 1.8), cz + k, 2.4, 0.55)); // traverse la rue E-O
-            stripes.push(mk(cx + k, cz + side * (rw / 2 + 1.8), 0.55, 2.4)); // traverse la rue N-S
-          }
-        }
+    // Passages piétons sur chaque branche de chaque carrefour.
+    const o = rw / 2 + 1.8;
+    for (const { x: cx, z: cz, arms } of this.plan.intersections) {
+      for (let k = -rw / 2 + 1; k <= rw / 2 - 1; k += 1.2) {
+        if (arms.n) stripes.push(mk(cx + k, cz - o, 0.55, 2.4));
+        if (arms.s) stripes.push(mk(cx + k, cz + o, 0.55, 2.4));
+        if (arms.e) stripes.push(mk(cx + o, cz + k, 2.4, 0.55));
+        if (arms.w) stripes.push(mk(cx - o, cz + k, 2.4, 0.55));
       }
     }
     const plane = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
@@ -141,20 +133,30 @@ export class City {
 
   private buildBuildings(): void {
     const windows = new WindowCollector();
-    const footprints = BUILDINGS.map((b) => b);
+    const signs = new SignAtlas();
+    const neon = new NeonCollector();
+    const halos = new HaloCollector();
+    const footprints: Rect[] = this.buildings;
     const ctx: BuildContext = {
       scene: this.scene,
       batcher: this.batcher,
       physics: this.physics,
       windows,
+      signs,
+      neon,
+      halos,
       animated: this.animated,
       isOpen: (p) => {
-        if (Math.abs(p.x) > LAYOUT.boundX - 0.5 || Math.abs(p.z) > LAYOUT.boundZ - 0.5) return false;
+        // L'arrière des façades extérieures donne sur le vide : pas de fenêtres.
+        if (Math.abs(p.x) > LAYOUT.boundX + 0.5 || Math.abs(p.z) > LAYOUT.boundZ + 0.5) return false;
         return !footprints.some((b) => p.x > b.x0 - 0.2 && p.x < b.x1 + 0.2 && p.z > b.z0 - 0.2 && p.z < b.z1 + 0.2);
       },
     };
-    for (const def of BUILDINGS) buildBuilding(def, ctx);
+    for (const def of this.buildings) buildBuilding(def, ctx);
     windows.build(this.scene);
+    signs.finish();
+    neon.build(this.scene);
+    halos.build(this.scene);
   }
 
   /** Lampadaires, palmiers et petits objets le long de chaque bordure de trottoir. */
@@ -163,13 +165,10 @@ export class City {
     const palms: Placement[] = [];
     const smalls: (() => THREE.Group)[] = [createHydrant, createBench, createTrashCan, createMailbox];
     const y = LAYOUT.curbHeight;
+    const { boundX, boundZ } = LAYOUT;
     const isBlocked = (x: number, z: number) => CLEAR_ZONES.some((c) => Math.hypot(x - c.x, z - c.z) < c.r);
-    const isRoad = (x: number, z: number) =>
-      Math.abs(x) < LAYOUT.boundX && Math.abs(z) < LAYOUT.boundZ &&
-      !this.blocks.some((b) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1);
 
-    for (const b of this.blocks) {
-      // [début, fin, normale vers la rue]
+    for (const b of this.plan.blocks) {
       const edges: { a: THREE.Vector3; b: THREE.Vector3; n: THREE.Vector3 }[] = [
         { a: new THREE.Vector3(b.x0, 0, b.z1), b: new THREE.Vector3(b.x1, 0, b.z1), n: new THREE.Vector3(0, 0, 1) },
         { a: new THREE.Vector3(b.x0, 0, b.z0), b: new THREE.Vector3(b.x1, 0, b.z0), n: new THREE.Vector3(0, 0, -1) },
@@ -177,20 +176,20 @@ export class City {
         { a: new THREE.Vector3(b.x0, 0, b.z0), b: new THREE.Vector3(b.x0, 0, b.z1), n: new THREE.Vector3(-1, 0, 0) },
       ];
       for (const e of edges) {
-        const mid = e.a.clone().add(e.b).multiplyScalar(0.5).addScaledVector(e.n, 2);
-        if (!isRoad(mid.x, mid.z)) continue;
         const len = e.a.distanceTo(e.b);
         const dir = e.b.clone().sub(e.a).normalize();
         const rotY = Math.atan2(e.n.x, e.n.z);
         let k = 0;
         for (let t = 4; t < len - 3; t += 7, k++) {
           const p = e.a.clone().addScaledVector(dir, t).addScaledVector(e.n, -0.75);
+          // Seulement les bordures qui donnent sur une rue, à l'intérieur de la zone jouable.
+          if (!this.plan.isRoad(p.x + e.n.x * 2.5, p.z + e.n.z * 2.5)) continue;
           if (isBlocked(p.x, p.z)) continue;
-          if (Math.abs(p.x) > LAYOUT.boundX - 1 || Math.abs(p.z) > LAYOUT.boundZ - 1) continue;
+          if (Math.abs(p.x) > boundX - 1 || Math.abs(p.z) > boundZ - 1) continue;
           if (k % 2 === 0) lamps.push({ x: p.x, z: p.z, rotY, y });
           else palms.push({ x: p.x - e.n.x * 0.3, z: p.z - e.n.z * 0.3, y });
           // De temps en temps, un petit objet entre deux lampadaires.
-          if (rnd() < 0.35 && t + 3.5 < len - 3) {
+          if (rnd() < 0.3 && t + 3.5 < len - 3) {
             const q = e.a.clone().addScaledVector(dir, t + 3.5).addScaledVector(e.n, -1.0);
             if (isBlocked(q.x, q.z)) continue;
             const make = smalls[Math.floor(rnd() * smalls.length)];
@@ -203,17 +202,38 @@ export class City {
         }
       }
     }
-    addStreetLamps(this.scene, this.physics, lamps);
+    const bulbs = addStreetLamps(this.scene, this.physics, lamps);
+    registerNightBrightness(bulbs.material as THREE.MeshBasicMaterial, 0.85, 1.7);
     addPalms(this.scene, this.physics, palms);
 
-    // Feux tricolores aux angles du pâté central.
-    const { blockHalfX: bx, blockHalfZ: bz } = LAYOUT;
-    for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-      const light = createTrafficLight();
-      light.position.set(sx * (bx - 0.8), y, sz * (bz - 0.8));
-      light.rotation.y = Math.atan2(sx, sz);
-      this.batcher.add(light);
-      this.physics.addStaticCylinder({ x: light.position.x, y: 2, z: light.position.z }, 2, 0.15);
+    // Éclairage de nuit des lampadaires : halo autour de l'ampoule + flaque de lumière au sol.
+    const bulbPos: THREE.Vector3[] = [];
+    const poolPos: THREE.Vector3[] = [];
+    for (const l of lamps) {
+      const r = l.rotY ?? 0;
+      const local = new THREE.Vector3(0, 5.3, 1.1).applyAxisAngle(new THREE.Vector3(0, 1, 0), r);
+      bulbPos.push(new THREE.Vector3(l.x + local.x, y + local.y, l.z + local.z));
+      poolPos.push(new THREE.Vector3(l.x + local.x * 1.6, 0.17, l.z + local.z * 1.6));
+    }
+    createBulbGlows(this.scene, bulbPos, '#ffd98a', 2.4);
+    createLightPools(this.scene, poolPos, '#ffc46b', 4.6);
+
+    // Feux tricolores : deux par carrefour, aux angles opposés.
+    const o = LAYOUT.roadWidth / 2 + 0.8;
+    for (const c of this.plan.intersections) {
+      const armCount = Object.values(c.arms).filter(Boolean).length;
+      if (armCount < 3) continue;
+      for (const [sx, sz] of [[1, 1], [-1, -1]]) {
+        const x = c.x + sx * o;
+        const z = c.z + sz * o;
+        if (this.plan.isRoad(x, z) || isBlocked(x, z)) continue;
+        if (Math.abs(x) > boundX - 1 || Math.abs(z) > boundZ - 1) continue;
+        const light = createTrafficLight();
+        light.position.set(x, y, z);
+        light.rotation.y = Math.atan2(-sx, -sz);
+        this.batcher.add(light);
+        this.physics.addStaticCylinder({ x, y: 2, z }, 2, 0.15);
+      }
     }
   }
 
@@ -236,20 +256,42 @@ export class City {
     }
   }
 
+  /**
+   * Voitures garées le long des trottoirs : quelques places choisies à la main autour de la
+   * bijouterie, puis des places tirées au hasard dans le reste de la ville.
+   */
   private buildParkedCars(): void {
     const { blockHalfX: bx, blockHalfZ: bz, roadWidth: rw } = LAYOUT;
     const lane = 1.35; // distance entre la bordure et le centre de la voiture
     const spots: { x: number; z: number; rot: number }[] = [
-      // Rue sud
       { x: -20, z: bz + lane, rot: 0 }, { x: 12, z: bz + lane, rot: 0 }, { x: 25, z: bz + lane, rot: 0 },
       { x: -25, z: bz + rw - lane, rot: Math.PI }, { x: 17, z: bz + rw - lane, rot: Math.PI },
-      // Rue nord
       { x: -16, z: -bz - lane, rot: Math.PI }, { x: 6, z: -bz - lane, rot: Math.PI },
       { x: 22, z: -bz - rw + lane, rot: 0 },
-      // Rues est et ouest
       { x: bx + lane, z: -9, rot: -Math.PI / 2 }, { x: bx + lane, z: 11, rot: -Math.PI / 2 },
       { x: -bx - lane, z: -13, rot: Math.PI / 2 }, { x: -bx - rw + lane, z: 7, rot: -Math.PI / 2 },
     ];
+    // Places générées : le long d'une rue, loin des carrefours et des autres voitures.
+    const { roadXs, roadZs } = this.plan;
+    const farFromCrossings = (x: number, z: number) =>
+      this.plan.intersections.every((c) => Math.abs(x - c.x) > rw / 2 + 6 || Math.abs(z - c.z) > rw / 2 + 6);
+    const free = (x: number, z: number) => spots.every((s) => Math.hypot(s.x - x, s.z - z) > 7);
+    let tries = 0;
+    while (spots.length < 40 && tries++ < 600) {
+      const alongX = rnd() < 0.55;
+      const side = rnd() < 0.5 ? -1 : 1;
+      if (alongX) {
+        const z = roadZs[Math.floor(rnd() * roadZs.length)] + side * (rw / 2 - lane);
+        const x = (rnd() * 2 - 1) * (LAYOUT.ringX - 8);
+        if (!this.plan.isRoad(x, z) || !farFromCrossings(x, z) || !free(x, z)) continue;
+        spots.push({ x, z, rot: side > 0 ? 0 : Math.PI });
+      } else {
+        const x = roadXs[Math.floor(rnd() * roadXs.length)] + side * (rw / 2 - lane);
+        const z = (rnd() * 2 - 1) * (LAYOUT.ringZ - 8);
+        if (!this.plan.isRoad(x, z) || !farFromCrossings(x, z) || !free(x, z)) continue;
+        spots.push({ x, z, rot: side > 0 ? -Math.PI / 2 : Math.PI / 2 });
+      }
+    }
     spots.forEach((s, i) => {
       const [body, roof] = PARKED_CAR_COLORS[i % PARKED_CAR_COLORS.length];
       const car = createVintageCar(body, roof);
@@ -260,53 +302,65 @@ export class City {
     });
   }
 
-  /** Barrières de travaux au bout des rues + murs invisibles autour de la zone jouable. */
-  private buildBarricadesAndBounds(): void {
-    const { blockHalfX: bx, blockHalfZ: bz, roadWidth: rw, boundX: X, boundZ: Z } = LAYOUT;
-    for (const sx of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        const ns = createBarricade(rw);
-        ns.position.set(sx * (bx + rw / 2), 0, sz * (Z - 0.8));
-        this.batcher.add(ns);
-        const ew = createBarricade(rw);
-        ew.position.set(sx * (X - 0.8), 0, sz * (bz + rw / 2));
-        ew.rotation.y = Math.PI / 2;
-        this.batcher.add(ew);
-      }
-    }
+  /** Murs invisibles le long des façades extérieures (la ville est close par le boulevard). */
+  private buildBounds(): void {
+    const { boundX: X, boundZ: Z } = LAYOUT;
     for (const s of [-1, 1]) {
       this.physics.addStaticBox({ x: s * (X + 0.5), y: 10, z: 0 }, { x: 0.5, y: 20, z: Z + 1 });
       this.physics.addStaticBox({ x: 0, y: 10, z: s * (Z + 0.5) }, { x: X + 1, y: 20, z: 0.5 });
     }
   }
 
-  /** Silhouettes de gratte-ciel à l'horizon : la ville continue au-delà (jalon 2). */
+  /**
+   * Silhouettes de gratte-ciel à l'horizon : la ville continue au-delà. La nuit, leurs fenêtres
+   * s'allument (grille de fenêtres calculée dans le shader, sans texture).
+   */
   private buildSkyline(): void {
-    const count = 70;
+    const count = 90;
     const geo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
     const mat = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false });
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uNight = NIGHT;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWorld;\nvarying float vSide;')
+        .replace('#include <project_vertex>', `#include <project_vertex>
+          vWorld = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;
+          vSide = 1.0 - step(0.5, abs(normal.y));`);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uNight;\nvarying vec3 vWorld;\nvarying float vSide;')
+        .replace('#include <opaque_fragment>', `
+          {
+            vec2 cell = vec2((vWorld.x + vWorld.z) / 3.2, vWorld.y / 3.6);
+            vec2 f = fract(cell);
+            float win = step(0.25, f.x) * step(f.x, 0.75) * step(0.3, f.y) * step(f.y, 0.8);
+            float h = fract(sin(dot(floor(cell), vec2(12.9898, 78.233))) * 43758.5453);
+            float lit = win * step(0.62, h) * vSide * step(4.0, vWorld.y);
+            outgoingLight = mix(outgoingLight, vec3(1.0, 0.8, 0.45), lit * uNight * 0.9);
+          }
+          #include <opaque_fragment>`);
+    };
     const inst = new THREE.InstancedMesh(geo, mat, count);
-    const colors = ['#c76a9a', '#b25c8e', '#d9829f', '#a4568a', '#e39aa8'];
     let placed = 0;
     while (placed < count) {
       const a = rnd() * Math.PI * 2;
-      const r = 140 + rnd() * 150;
+      const r = 200 + rnd() * 150;
       const x = Math.cos(a) * r;
       const z = Math.sin(a) * r;
-      if (Math.abs(x) < LAYOUT.boundX + 20 && Math.abs(z) < LAYOUT.boundZ + 20) continue;
-      const w = 12 + rnd() * 18;
-      const h = 18 + rnd() * 60 * (r < 200 ? 1 : 0.7);
+      if (Math.abs(x) < LAYOUT.ringX + 50 && Math.abs(z) < LAYOUT.ringZ + 50) continue;
+      const w = 14 + rnd() * 20;
+      const h = 25 + rnd() * 70 * (r < 270 ? 1 : 0.75);
       inst.setMatrixAt(placed, new THREE.Matrix4().compose(
         new THREE.Vector3(x, 0, z),
         new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd()),
         new THREE.Vector3(w, h, w * (0.6 + rnd() * 0.6)),
       ));
-      // Plus c'est loin, plus c'est pâle (perspective atmosphérique).
-      const c = new THREE.Color(colors[placed % colors.length]).lerp(new THREE.Color(PALETTE.skyHorizon), (r - 140) / 300);
-      inst.setColorAt(placed, c);
+      // Plus c'est loin, plus c'est pâle (perspective atmosphérique) ; la teinte vient de l'heure.
+      const k = 0.78 + rnd() * 0.12 + ((r - 200) / 150) * 0.25;
+      inst.setColorAt(placed, new THREE.Color(k, k, k));
       placed++;
     }
     inst.computeBoundingSphere();
+    this.skylineMaterial = mat;
     this.scene.add(inst);
   }
 }

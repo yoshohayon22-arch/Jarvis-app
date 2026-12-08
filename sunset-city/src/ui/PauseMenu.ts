@@ -1,6 +1,7 @@
 import type { Input } from '../core/Input';
 import type { Settings } from '../core/Settings';
 import { hint, key, pad } from './Glyphs';
+import { SPEED_LABELS } from '../world/TimeOfDay';
 
 /**
  * Menu pause façon affiche vintage, entièrement navigable :
@@ -27,6 +28,11 @@ export interface PauseCallbacks {
   changed: () => void;
   /** Petite vibration de test quand on réactive les vibrations. */
   testRumble: () => void;
+  /** Heure du jeu : lecture (« 18:30 ») et avance / recul d'une heure. */
+  clock: () => string;
+  shiftHours: (n: number) => void;
+  /** Petit son de navigation. */
+  tick: (confirm: boolean) => void;
 }
 
 const pct = (v: number) => `${Math.round(v * 100)} %`;
@@ -69,8 +75,38 @@ export class PauseMenu {
       this.settings.save();
       this.cb.changed();
     };
+    const vol = (v: number, dir: -1 | 1) => Math.min(1, Math.max(0, Math.round((v + dir * 0.1) * 10) / 10));
     return [
       { label: 'Reprendre', activate: () => this.cb.resume() },
+      {
+        label: 'Heure',
+        value: () => this.cb.clock(),
+        adjust: (dir) => this.cb.shiftHours(dir),
+      },
+      {
+        label: 'Vitesse du temps',
+        value: () => SPEED_LABELS[d.timeSpeed] ?? SPEED_LABELS[2],
+        adjust: (dir) => {
+          d.timeSpeed = (d.timeSpeed + dir + SPEED_LABELS.length) % SPEED_LABELS.length;
+          changed();
+        },
+      },
+      {
+        label: 'Musique',
+        value: () => pct(d.musicVolume),
+        adjust: (dir) => {
+          d.musicVolume = vol(d.musicVolume, dir);
+          changed();
+        },
+      },
+      {
+        label: 'Bruitages et ambiance',
+        value: () => pct(d.sfxVolume),
+        adjust: (dir) => {
+          d.sfxVolume = vol(d.sfxVolume, dir);
+          changed();
+        },
+      },
       {
         label: 'Vue',
         value: () => (d.viewMode === 'third' ? '3e personne' : '1re personne'),
@@ -113,6 +149,14 @@ export class PauseMenu {
         },
       },
       {
+        label: 'Mini-carte',
+        value: () => (d.showMinimap ? 'Oui' : 'Non'),
+        adjust: () => {
+          d.showMinimap = !d.showMinimap;
+          changed();
+        },
+      },
+      {
         label: 'Aide à l\'écran',
         value: () => (d.showHelp ? 'Oui' : 'Non'),
         adjust: () => {
@@ -147,13 +191,18 @@ export class PauseMenu {
   private select(i: number): void {
     if (i === this.selected) return;
     this.selected = i;
-    this.list.querySelectorAll('.pause-item').forEach((row, j) => row.classList.toggle('sel', j === i));
+    this.cb.tick(false);
+    this.list.querySelectorAll('.pause-item').forEach((row, j) => {
+      row.classList.toggle('sel', j === i);
+      if (j === i) row.scrollIntoView({ block: 'nearest' });
+    });
   }
 
   private adjust(i: number, dir: -1 | 1): void {
     const it = this.items[i];
     if (!it.adjust) return;
     it.adjust(dir);
+    this.cb.tick(true);
     this.render();
   }
 

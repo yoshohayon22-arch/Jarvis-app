@@ -38,6 +38,20 @@ export function signTexture(text: string, style: SignStyle): THREE.CanvasTexture
   const w = style.width ?? 1024;
   const h = style.height ?? 256;
   const [canvas, ctx] = makeCanvas(w, h);
+  drawSign(ctx, 0, 0, w, h, text, style);
+  return finish(canvas);
+}
+
+/**
+ * Dessine une enseigne dans une zone d'un canvas (utilisé aussi par l'atlas d'enseignes,
+ * qui range toutes les enseignes de la ville dans une seule grande texture).
+ */
+export function drawSign(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, text: string, style: SignStyle): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  ctx.rect(0, 0, w, h);
+  ctx.clip();
   ctx.fillStyle = style.bg;
   ctx.fillRect(0, 0, w, h);
   if (style.border) {
@@ -62,7 +76,7 @@ export function signTexture(text: string, style: SignStyle): THREE.CanvasTexture
   }
   ctx.fillStyle = style.fg;
   ctx.fillText(text, w / 2, h / 2 + size * 0.06);
-  return finish(canvas);
+  ctx.restore();
 }
 
 /** Rayures verticales (stores bannes, toiles). */

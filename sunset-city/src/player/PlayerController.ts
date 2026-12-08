@@ -172,4 +172,13 @@ export class PlayerController {
   get position(): THREE.Vector3 {
     return this.renderPosition;
   }
+
+  /** Vitesse au sol (m/s), pour les bruits de pas. */
+  get groundSpeed(): number {
+    return this.grounded ? Math.hypot(this.velocity.x, this.velocity.z) : 0;
+  }
+
+  get isRunning(): boolean {
+    return this.running;
+  }
 }

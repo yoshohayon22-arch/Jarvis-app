@@ -252,7 +252,7 @@ Commence par le jalon 1 :
 | Jalon | État | Notes |
 |---|---|---|
 | 1 — Johnny dans la ville | ✅ livré (v2 : manette PS5, « Formes fortes », vue 1re/3e personne) | Voir `README.md` (« Ce qui existe ») |
-| 2 — Ville vivante | à faire | |
+| 2 — Ville vivante | ✅ livré | 9 pâtés + ceinture, cycle jour/nuit, néons, 48 piétons, mini-carte et plan, jazz procédural |
 | 3 — Voitures | à faire | |
 | 4 — Discrétion | à faire | |
 | 5 — La bijouterie | à faire | |
@@ -263,4 +263,7 @@ Commence par le jalon 1 :
 ### Notes de conception (choix faits pendant le développement)
 
 - Les maquettes `references/` ne sont pas encore dans le dépôt : le design des personnages suit le texte de la section 5.
-- Les actions manette qui n'ont pas encore de système derrière (viser, tirer, changer d'arme, roue de Tony, interagir, plan) sont déjà branchées et affichent un petit message « arrive au jalon N » : le schéma de contrôle est complet dès le jalon 1.
+- Les actions manette qui n'ont pas encore de système derrière (viser, tirer, changer d'arme, roue de Tony, interagir) sont déjà branchées et affichent un petit message « arrive au jalon N » : le schéma de contrôle est complet dès le jalon 1.
+- Jalon 2 : le centre-ville est un quadrillage de 3 × 3 pâtés (les 26 bâtiments du jalon 1 sont gardés au centre), complété par un remplissage procédural à graine fixe : la ville est la même à chaque partie.
+- Jalon 2 : musique et ambiance synthétisées par la Web Audio API (compositions originales), pour éviter toute question de licence et garder le jeu sans téléchargement.
+- Jalon 2 : ouvrir le plan de la ville met la simulation en pause.

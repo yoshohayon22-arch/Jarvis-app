@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { RAPIER, Physics } from './Physics';
 import type { ViewMode } from './Settings';
 
+/** La caméra ignore les piétons (groupe 0x0002) : elle ne « saute » pas quand l'un d'eux passe derrière Johnny. */
+const CAMERA_QUERY_GROUPS = 0xfffffffd;
+
 const damp = (current: number, target: number, rate: number, dt: number) =>
   THREE.MathUtils.lerp(current, target, 1 - Math.exp(-rate * dt));
 
@@ -89,7 +92,7 @@ export class PlayerCamera {
     let allowed = this.distance;
     const hit = this.physics.world.castShape(
       this.pivot, { x: 0, y: 0, z: 0, w: 1 }, dir, this.probe, 0, this.distance, true,
-      undefined, undefined, this.exclude,
+      undefined, CAMERA_QUERY_GROUPS, this.exclude,
     );
     if (hit) allowed = Math.max(0.6, hit.time_of_impact - 0.05);
     // Se rapprocher vite (pas de mur traversé), s'éloigner doucement. Première image : direct.

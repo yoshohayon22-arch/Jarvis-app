@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { toon } from '../core/Toon';
-import { signTexture, stripeTexture, barberTexture, glassTexture } from '../core/CanvasTextures';
+import { stripeTexture, barberTexture, glassTexture } from '../core/CanvasTextures';
 import { PALETTE } from '../data/palette';
 import type { Physics } from '../core/Physics';
 import type { StaticBatcher } from '../core/StaticBatcher';
 import type { WindowCollector } from './Windows';
+import type { SignAtlas } from './SignAtlas';
+import { registerNightBrightness, registerNightEmissive, type HaloCollector, type NeonCollector } from './NightLights';
 
 /**
  * Générateur de bâtiments cartoon à partir d'une simple description (BuildingDef).
@@ -49,6 +51,10 @@ export interface BuildContext {
   batcher: StaticBatcher;
   physics: Physics;
   windows: WindowCollector;
+  /** Atlas partagé des enseignes, tubes de néon et halos lumineux (allumés la nuit). */
+  signs: SignAtlas;
+  neon: NeonCollector;
+  halos: HaloCollector;
   /** Objets animés (enseigne qui tourne, diamant…) : appelés à chaque image. */
   animated: ((dt: number, time: number) => void)[];
   /** Vrai si l'espace devant une façade est dégagé (pas collé à un autre bâtiment). */
@@ -75,6 +81,8 @@ function shopGlass(kind: 'sky' | 'warm' | 'gold'): THREE.MeshToonMaterial {
     const [top, bottom] = kind === 'gold' ? ['#fff0b8', '#e0a63a'] : kind === 'warm' ? ['#ffe7a8', '#f0a050'] : ['#b9a6ee', '#3b3f7a'];
     mat = toon('#ffffff').clone();
     mat.map = glassTexture(top, bottom);
+    // La nuit, la boutique est éclairée de l'intérieur.
+    registerNightEmissive(mat, kind === 'sky' ? '#ffd7a0' : '#ffc870', kind === 'sky' ? 0.55 : 0.7);
     glassCache.set(kind, mat);
   }
   return mat;
@@ -94,17 +102,20 @@ function awningMaterial(c1: string, c2: string): THREE.MeshToonMaterial {
   return mat;
 }
 
-/** Panneau d'enseigne : plaque de fond + face imprimée (non éclairée, couleurs vives). */
-function makeSign(def: SignDef, width: number, height: number, backing: string): THREE.Group {
+/**
+ * Panneau d'enseigne : plaque de fond + face imprimée (non éclairée, couleurs vives),
+ * encadrée d'un tube de néon et d'un halo qui s'allument à la tombée de la nuit.
+ */
+function makeSign(def: SignDef, width: number, height: number, backing: string, ctx: BuildContext): THREE.Group {
   const g = new THREE.Group();
   const plate = new THREE.Mesh(new THREE.BoxGeometry(width + 0.2, height + 0.2, 0.18), toon(backing));
   g.add(plate);
-  const texH = Math.max(96, Math.round((1024 * height) / width));
-  const tex = signTexture(def.text, { bg: def.bg, fg: def.fg, border: def.border, width: 1024, height: Math.min(texH, 512), glow: true });
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: tex }));
+  const face = ctx.signs.createFace(def, width, height);
   face.position.z = 0.1;
-  face.userData.noShadow = true;
   g.add(face);
+  const glow = def.border ?? def.fg;
+  ctx.neon.frame(g, width + 0.2, height + 0.2, 0.13, glow);
+  ctx.halos.add(g, width, height, 0.02, glow);
   return g;
 }
 
@@ -139,7 +150,7 @@ export function buildBuilding(def: BuildingDef, ctx: BuildContext): void {
 
   // --- Rez-de-chaussée -------------------------------------------------------------
   const hasStorefront = !def.noStorefront && style !== 'bank';
-  if (hasStorefront) addStorefront(g, def, W, front, style);
+  if (hasStorefront) addStorefront(g, def, W, front, style, ctx);
   if (style === 'bank') addBankFront(g, def, W, H, front, ctx);
   if (style === 'deco') addDecoDetails(g, def, W, H, D, front);
   if (style === 'diner') {
@@ -159,7 +170,7 @@ export function buildBuilding(def: BuildingDef, ctx: BuildContext): void {
   if (def.roofSign) {
     const sw = Math.min(W * 0.85, 16);
     const sh = sw * 0.22;
-    const sign = makeSign(def.roofSign, sw, sh, PALETTE.darkMetal);
+    const sign = makeSign(def.roofSign, sw, sh, PALETTE.darkMetal, ctx);
     sign.position.set(0, H + 0.6 + sh / 2 + 0.6, front - 1.2);
     g.add(sign);
     for (const x of [-sw * 0.35, sw * 0.35]) g.add(box(0.15, 1.4, 0.15, PALETTE.darkMetal, x, H + 0.9, front - 1.35));
@@ -183,7 +194,7 @@ function darken(color: string, k: number): string {
   return '#' + new THREE.Color(color).multiplyScalar(k).getHexString();
 }
 
-function addStorefront(g: THREE.Group, def: BuildingDef, W: number, front: number, style: BuildingStyle): void {
+function addStorefront(g: THREE.Group, def: BuildingDef, W: number, front: number, style: BuildingStyle, ctx: BuildContext): void {
   const z = front;
   // Bandeau au-dessus de la vitrine.
   g.add(box(W, 0.5, 0.35, def.trim, 0, 4.35, z + 0.12));
@@ -228,7 +239,7 @@ function addStorefront(g: THREE.Group, def: BuildingDef, W: number, front: numbe
   // Enseigne sur le bandeau.
   if (def.sign) {
     const sw = Math.min(W * 0.78, 11);
-    const sign = makeSign(def.sign, sw, 1.0, def.trim);
+    const sign = makeSign(def.sign, sw, 1.0, def.trim, ctx);
     sign.position.set(0, 5.05, z + 0.2);
     g.add(sign);
   }
@@ -263,7 +274,7 @@ function addBankFront(g: THREE.Group, def: BuildingDef, W: number, H: number, fr
   pediment.position.set(0, 0.6 + colH + 1.3 + 0.85, z + 0.6);
   g.add(pediment);
   if (def.sign) {
-    const sign = makeSign(def.sign, Math.min(W * 0.7, 12), 0.75, PALETTE.cream);
+    const sign = makeSign(def.sign, Math.min(W * 0.7, 12), 0.75, PALETTE.cream, ctx);
     sign.position.set(0, 0.6 + colH + 0.8, z + 1.5);
     g.add(sign);
   }
@@ -289,15 +300,16 @@ function addCinemaFront(g: THREE.Group, def: BuildingDef, W: number, H: number, 
   g.add(box(mw, 1.5, 2.6, def.trim, 0, 5.0, front + 1.3));
   g.add(box(mw + 0.2, 0.2, 2.8, PALETTE.mustard, 0, 4.2, front + 1.3));
   g.add(box(mw + 0.2, 0.2, 2.8, PALETTE.mustard, 0, 5.8, front + 1.3));
-  const marquee = makeSign({ text: 'CE SOIR : LE GRAND CASSE', fg: '#2d2366', bg: '#fff3d1', border: '#ff4f9a' }, mw - 0.4, 1.1, def.trim);
+  const marquee = makeSign({ text: 'CE SOIR : LE GRAND CASSE', fg: '#2d2366', bg: '#fff3d1', border: '#ff4f9a' }, mw - 0.4, 1.1, def.trim, ctx);
   marquee.position.set(0, 5.0, front + 2.62);
   g.add(marquee);
   // Enseigne verticale « ROYALE ».
   const blade = new THREE.Group();
   blade.add(box(0.5, 7.5, 2.4, PALETTE.darkMetal, 0, 0, 0));
-  const letters = signTextureVertical('ROYALE');
+  const letters = new THREE.MeshBasicMaterial({ map: signTextureVertical('ROYALE') });
+  registerNightBrightness(letters, 1.0, 1.4);
   for (const side of [-1, 1]) {
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 7.2), new THREE.MeshBasicMaterial({ map: letters }));
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 7.2), letters);
     face.position.x = side * 0.27;
     face.rotation.y = side * Math.PI / 2;
     face.userData.noShadow = true;
@@ -305,6 +317,13 @@ function addCinemaFront(g: THREE.Group, def: BuildingDef, W: number, H: number, 
   }
   blade.position.set(W * 0.3, Math.min(H - 3, 10.5), front + 1.3);
   g.add(blade);
+  for (const side of [-1, 1]) {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.27, 0, 0);
+    pivot.rotation.y = side * Math.PI / 2;
+    blade.add(pivot);
+    ctx.halos.add(pivot, 2.1, 7.2, -0.2, '#ff4f9a');
+  }
   // Petites ampoules de la marquise qui clignotent en chenillard.
   const bulbGeo = new THREE.SphereGeometry(0.09, 6, 4);
   const on = new THREE.MeshBasicMaterial({ color: '#fff4c4' });
@@ -432,7 +451,11 @@ function addWindows(g: THREE.Group, def: BuildingDef, W: number, D: number, H: n
         const world = local.applyMatrix4(g.matrixWorld);
         const r = rnd();
         const glass = r < 0.14 ? PALETTE.glassLit : r < 0.42 ? PALETTE.glassSky : PALETTE.glass;
-        ctx.windows.add(world, g.rotation.y + face.angle, winW, winH, glass, def.trim);
+        // Seuil d'allumage la nuit : les fenêtres déjà jaunes s'allument les premières,
+        // environ une sur deux reste noire ; quelques-unes ont la lueur bleue d'une télé.
+        const l = rnd();
+        const lit = r < 0.14 ? rnd() * 0.3 : l < 0.45 ? 0.2 + rnd() * 0.75 : l < 0.53 ? 1.3 + rnd() * 0.6 : 5;
+        ctx.windows.add(world, g.rotation.y + face.angle, winW, winH, glass, def.trim, lit);
       }
     }
   });

@@ -12,11 +12,13 @@ Chaque asset ajouté au projet doit être listé ici avec sa source et sa licenc
 
 Les polices sont empaquetées par Vite : aucun appel réseau à Google pendant le jeu.
 
-## Modèles 3D, textures, sons
+## Modèles 3D, textures, sons, musique
 
-**Jalon 1 : aucun fichier externe.** Tout est généré par le code :
+**Jalons 1 et 2 : aucun fichier externe.** Tout est généré par le code :
 
 - Johnny, les bâtiments, les voitures vintage, les palmiers et le mobilier urbain sont construits à partir de formes géométriques Three.js (`src/player/JohnnyModel.ts`, `src/world/`, `src/vehicles/`).
-- Les textures (enseignes, stores rayés, tissu à rayures, dalles, asphalte, vitres) sont dessinées dans un `<canvas>` (`src/core/CanvasTextures.ts`).
+- Les textures (enseignes, stores rayés, tissu à rayures, dalles, asphalte, vitres) sont dessinées dans un `<canvas>` (`src/core/CanvasTextures.ts`, `src/world/SignAtlas.ts`).
+- Les piétons sont faits de formes simples instanciées (`src/world/Pedestrians.ts`).
+- **Musique et sons (jalon 2)** : synthétisés en direct par la Web Audio API (`src/core/Audio.ts`). Les deux morceaux (« Sunset Strut », swing de jour, et « Neon Blues », ballade de nuit) sont des compositions originales écrites pour le jeu sous forme de grilles d'accords et de motifs ; piano électrique, contrebasse, batterie aux balais et vibraphone sont des instruments synthétiques. Bruits de pas, oiseaux, grillons, klaxons lointains et bruit de ville sont aussi générés. Aucun enregistrement, aucun sample : pas de question de licence.
 
 Sources libres envisagées pour la suite (musique, sons, modèles plus détaillés) : Kenney (CC0), Quaternius (CC0), Poly Pizza (filtrer CC0), freesound.org (filtrer CC0).

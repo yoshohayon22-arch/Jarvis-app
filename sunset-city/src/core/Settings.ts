@@ -18,6 +18,14 @@ export interface SettingsData {
   viewMode: ViewMode;
   /** Afficher le panneau d'aide des commandes. */
   showHelp: boolean;
+  /** Volume de la musique, de 0 à 1. */
+  musicVolume: number;
+  /** Volume des bruitages et de l'ambiance, de 0 à 1. */
+  sfxVolume: number;
+  /** Vitesse du temps : 0 arrêtée, 1 lente, 2 normale, 3 rapide (voir TimeOfDay). */
+  timeSpeed: number;
+  /** Afficher la mini-carte. */
+  showMinimap: boolean;
 }
 
 const KEY = 'sunset-city.settings.v1';
@@ -29,6 +37,10 @@ const DEFAULTS: SettingsData = {
   vibration: true,
   viewMode: 'third',
   showHelp: true,
+  musicVolume: 0.7,
+  sfxVolume: 0.8,
+  timeSpeed: 2,
+  showMinimap: true,
 };
 
 export class Settings {

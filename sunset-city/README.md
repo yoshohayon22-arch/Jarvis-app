@@ -37,7 +37,7 @@ Le jeu se joue entièrement au clavier-souris **ou** à la manette PS5 (DualSens
 | Afficher / masquer l'aide | H | Create |
 | Images par seconde | F3 | — |
 | Interagir / monter en voiture | E | □ — *jalon 3* |
-| Plan de la ville | M | Pavé tactile — *jalon 2* |
+| Plan de la ville (ouvrir / fermer) | M (ou Échap pour fermer) | Pavé tactile (ou ○ pour fermer) |
 | Viser · tirer · changer d'arme | clic droit · clic gauche · 1 / 2 | L2 · R2 · L1 / R1 — *jalon 7* |
 | Roue de commandes de Tony | Tab | Croix directionnelle — *jalon 5* |
 
@@ -45,11 +45,24 @@ ZQSD et WASD marchent sans réglage : le jeu lit la *position* des touches, pas 
 
 **Brancher la manette** : reliez la DualSense en USB (ou appairez-la en Bluetooth dans les réglages du Mac), puis appuyez sur un de ses boutons une fois la page ouverte : le navigateur ne la signale qu'à ce moment-là. Un badge « Manette PS5 » apparaît en haut à droite. Débrancher la manette en jeu met la partie en pause.
 
-**Menu pause** (navigable à la manette, au clavier ou à la souris) : vue 1re/3e personne, sensibilité de la caméra, inversion de l'axe vertical, zone morte des sticks, vibrations, aide à l'écran. Les réglages sont gardés dans le navigateur.
+**Menu pause** (navigable à la manette, au clavier ou à la souris) : heure du jour (± 1 h), vitesse du temps (arrêtée, lente 48 min, normale 16 min, rapide 4 min par journée), volume de la musique, volume des bruitages et de l'ambiance, vue 1re/3e personne, sensibilité de la caméra, inversion de l'axe vertical, zone morte des sticks, vibrations, mini-carte, aide à l'écran. Les réglages sont gardés dans le navigateur.
+
+**Le son** démarre au premier clic ou à la première touche du clavier (règle des navigateurs). Si vous lancez la partie à la manette, un message vous le rappelle.
 
 Les vibrations fonctionnent dans Chrome et Edge (pas encore dans Safari ni Firefox) : à l'atterrissage d'un grand saut pour l'instant, puis pendant les tirs, les chocs en voiture et les alarmes aux jalons suivants.
 
-## Ce qui existe (jalon 1)
+## Ce qui existe
+
+### Jalon 2 — Ville vivante
+
+- **Centre-ville agrandi** : 9 pâtés de maisons sur un quadrillage de rues, entourés d'une ceinture de façades (environ 175 bâtiments). Les lieux du jalon 1 sont au centre ; les autres boutiques, bureaux et immeubles Art déco sont placés par un générateur à graine fixe (même ville à chaque partie), avec ruelles, passages piétons, feux tricolores, lampadaires, palmiers et voitures garées.
+- **Cycle jour/nuit** : aube rose, midi lumineux, coucher de soleil doré, nuit bleue avec étoiles et lune. Le soleil, la lune et les ombres tournent ; les couleurs du ciel, de la brume et des gratte-ciel lointains suivent l'heure.
+- **Néons la nuit** : chaque enseigne a un tube de néon et un halo qui s'allume au crépuscule (avec un petit clignotement à l'allumage), les vitrines et les fenêtres s'éclairent (lampes chaudes, quelques télés bleues), les lampadaires projettent des flaques de lumière sur le trottoir.
+- **Piétons** : 48 passants (costumes, robes, chapeaux) marchent sur les trottoirs, attendent avant de traverser, s'arrêtent devant les vitrines, se retournent sur Johnny et s'écartent s'il fonce sur eux. Moins nombreux la nuit.
+- **Mini-carte** en bas à gauche (tourne avec la caméra, icônes des lieux importants, heure du jour) et **plan de la ville** en plein écran avec légende.
+- **Musique d'ambiance jazz** : un swing au piano électrique, contrebasse et balais le jour, un blues lent au vibraphone la nuit, plus l'ambiance (oiseaux, grillons, klaxons lointains, bruits de pas selon le sol). La musique s'étouffe quand le jeu est en pause.
+
+### Jalon 1 — Johnny dans la ville
 
 - Un pâté de maisons du centre-ville coupé par une ruelle, entouré de 4 rues et des façades d'en face : Diamond Row (avec son diamant géant qui tourne), la banque à colonnes, Molly's Diner, le cinéma Royale (marquise à ampoules), l'Hôtel Coral, le commissariat du 1er district, la Sunset Gazette…
 - Rendu cartoon : matériaux toon à 3 paliers, contours dessinés par un post-traitement (profondeur + normales), coucher de soleil avec ombres longues, brouillard chaud et silhouettes de gratte-ciel à l'horizon.
@@ -57,7 +70,6 @@ Les vibrations fonctionnent dans Chrome et Edge (pas encore dans Safari ni Firef
 - Animations : démarche chaloupée (il se déhanche, une main dans la poche), course, saut, atterrissage, accroupi, geste du chapeau, et sa **pose de référence** quand il attend : jambes croisées, main dans la poche, l'autre au bord du fedora.
 - Caméra au choix : 3e personne lissée (se rapproche quand un mur s'interpose) ou 1re personne, avec bascule à tout moment.
 - Manette PS5 complète, branchement et débranchement à chaud, zone morte réglable, vibrations, menus navigables à la manette.
-- Rues barrées par des barrières de travaux en bordure de carte : la suite de la ville arrive au jalon 2.
 
 ## Architecture
 
@@ -65,22 +77,28 @@ Les vibrations fonctionnent dans Chrome et Edge (pas encore dans Safari ni Firef
 src/
   main.ts                 démarrage (polices, physique, ville, affiche-titre)
   core/                   moteur : boucle de jeu, rendu toon, physique, caméra, textures,
-                          entrées (Input = actions de jeu, Gamepad = DualSense), réglages
-  world/                  ville : bâtiments, fenêtres, mobilier, ciel, éclairage
+                          entrées (Input = actions de jeu, Gamepad = DualSense), réglages,
+                          son (Audio = musique et ambiance synthétisées)
+  world/                  ville : plan (CityPlan), bâtiments, fenêtres, enseignes (SignAtlas),
+                          néons et lumières de nuit (NightLights), mobilier, ciel, éclairage,
+                          heure du jour (TimeOfDay), piétons
   player/                 Johnny : modèle + animations, contrôleur de déplacement
   vehicles/               modèle de voiture vintage (conduisible au jalon 3)
-  ui/                     interface HTML/CSS (chargement, affiche, HUD, menu pause, icônes PS)
+  ui/                     interface HTML/CSS (chargement, affiche, HUD, menu pause, mini-carte, icônes PS)
   data/                   palette, réglages, plan du centre-ville
 ```
 
 Les dossiers `police/`, `heists/`, `missions/` et `crew/` prévus par le game design seront créés aux jalons concernés.
 
-**Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Chaque bâtiment est une simple ligne de données (emprise, hauteur, couleurs, style, enseigne, store). Changez un texte ou une couleur, et le jeu se recharge tout seul.
+**Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
 
 ### Choix techniques
 
 - **Contours cartoon en post-traitement** plutôt qu'en « coque inversée » : ils marchent aussi sur les objets instanciés et les palmes, pour un coût fixe.
-- **Décors fusionnés** (`StaticBatcher`) et **instanciation** (fenêtres, palmiers, lampadaires, marquages) : environ 150 appels de dessin par passe pour toute la ville.
+- **Décors fusionnés** (`StaticBatcher`, par matériau et par carré de 160 m pour que la caméra ignore les quartiers hors champ) et **instanciation** (fenêtres, palmiers, lampadaires, marquages, piétons).
+- **Enseignes regroupées dans un atlas** (une grande texture pour toutes) et **lumières de nuit truquées** (halos, flaques de lumière au sol, fenêtres qui s'allument dans le shader) : aucune vraie lumière dynamique, donc la nuit ne coûte presque rien de plus que le jour.
+- **Piétons sans IA lourde** : ils suivent un graphe de trottoirs et de passages piétons calculé à partir du plan ; chacun a un corps physique simple pour que Johnny les bouscule sans les traverser.
+- **Musique synthétisée** (Web Audio) plutôt que des fichiers : rien à télécharger, pas de licence, et le morceau change avec l'heure.
 - **Physique à pas fixe** (60 Hz) avec interpolation à l'affichage : même comportement quel que soit l'écran (60 ou 120 Hz).
 - **Entrées par « actions »** : le jeu demande `pressed('jump')`, jamais une touche. Ajouter ou changer une commande se fait dans `src/core/Input.ts` uniquement.
 - **Manette lue par la Gamepad API** (correspondance « standard » de Chrome, Edge et Safari), zone morte radiale, course activée par L3.

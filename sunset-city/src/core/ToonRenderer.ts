@@ -145,8 +145,11 @@ export class ToonRenderer {
     r.setRenderTarget(this.colorRT);
     r.render(scene, camera);
 
-    // Passe 2 : normales (sans brouillard, matériau unique).
+    // Passe 2 : normales (sans brouillard, matériau unique). Les halos lumineux (calque 1)
+    // n'y figurent pas : ils ne doivent pas recevoir de contour.
     const fog = scene.fog;
+    const layers = camera.layers.mask;
+    camera.layers.set(0);
     scene.fog = null;
     scene.overrideMaterial = this.normalMaterial;
     r.setRenderTarget(this.normalRT);
@@ -155,6 +158,7 @@ export class ToonRenderer {
     r.render(scene, camera);
     scene.overrideMaterial = null;
     scene.fog = fog;
+    camera.layers.mask = layers;
     r.setClearColor(0x000000, 1);
 
     // Passe 3 : composition à l'écran.

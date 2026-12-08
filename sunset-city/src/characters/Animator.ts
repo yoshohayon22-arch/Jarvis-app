@@ -57,6 +57,22 @@ const REFERENCE_POSE: Partial<Pose> = {
 /** Main dans la poche (pendant la marche tranquille). */
 const POCKET_ARM: Partial<Pose> = { armLx: 0.25, armLz: 0.42, elbowL: -0.55, handL: 0 };
 
+/**
+ * Pose en miroir (gauche ↔ droite) : pour un style dont la main dans la poche est à droite.
+ * Les rotations autour de Y et Z changent de signe, X reste.
+ */
+function mirror(p: Partial<Pose>): Partial<Pose> {
+  const out: Partial<Pose> = {};
+  for (const key of Object.keys(p) as Joint[]) {
+    let target = key as string;
+    if (/L(?=[xz]?$)/.test(key)) target = key.replace(/L(?=[xz]?$)/, 'R');
+    else if (/R(?=[xz]?$)/.test(key)) target = key.replace(/R(?=[xz]?$)/, 'L');
+    const flip = /(z|Z|RotY|RotZ|^hipsX|^torsoY|^headY)$/.test(target) ? -1 : 1;
+    out[target as Joint] = p[key]! * flip;
+  }
+  return out;
+}
+
 export class Animator {
   private cur: Pose = { ...REST };
   private phase = 0;
@@ -72,10 +88,15 @@ export class Animator {
   private blinkT = -1;
   private readonly legLength: number;
   private readonly hatBase: THREE.Euler;
+  private readonly pocketPose: Partial<Pose>;
+  private readonly refPose: Partial<Pose>;
 
   constructor(private readonly rig: CharacterRig) {
     this.legLength = rig.dims.thigh + rig.dims.shin;
     this.hatBase = rig.hat.rotation.clone();
+    const right = rig.traits.pocketSide === 'R';
+    this.pocketPose = right ? mirror(POCKET_ARM) : POCKET_ARM;
+    this.refPose = right ? mirror(REFERENCE_POSE) : REFERENCE_POSE;
   }
 
   /** Lance le geste « ajuster le chapeau ». */
@@ -115,7 +136,7 @@ export class Animator {
     else this.idleTime += dt;
     const refTarget = this.idleTime > 2.5 && this.hatGesture < 0 ? 1 : 0;
     this.refWeight = THREE.MathUtils.lerp(this.refWeight, refTarget, k(refTarget ? 3 : 9));
-    const pocketTarget = traits.pocketHand && moving && !s.crouching && s.grounded ? 1 - runAmount : 0;
+    const pocketTarget = traits.pocketHand && (moving || traits.alwaysPocket) && !s.crouching && s.grounded ? 1 - runAmount : 0;
     this.pocketWeight = THREE.MathUtils.lerp(this.pocketWeight, pocketTarget, k(6));
     this.crouch = THREE.MathUtils.lerp(this.crouch, s.crouching && s.grounded ? 1 : 0, k(10));
 
@@ -154,7 +175,7 @@ export class Animator {
     }
 
     // ---------- 2) Main dans la poche en marchant ----------
-    this.blend(t, POCKET_ARM, this.pocketWeight);
+    this.blend(t, this.pocketPose, this.pocketWeight);
 
     // ---------- 3) Accroupi (discrétion) : genoux pliés, buste penché ----------
     if (this.crouch > 0.001) {
@@ -173,7 +194,7 @@ export class Animator {
     }
 
     // ---------- 4) Pose de référence ----------
-    this.blend(t, REFERENCE_POSE, traits.pocketHand ? this.refWeight : this.refWeight * 0.6);
+    this.blend(t, this.refPose, traits.pocketHand ? this.refWeight : this.refWeight * 0.6);
 
     // Chaque articulation glisse vers sa cible.
     const rate = k(14);
@@ -244,9 +265,14 @@ export class Animator {
     const k = t < 0.35 ? t / 0.35 : t < 0.9 ? 1 : Math.max(0, 1 - (t - 0.9) / 0.4);
     const ease = k * k * (3 - 2 * k);
     const r = this.rig;
-    r.armR.rotation.x = THREE.MathUtils.lerp(r.armR.rotation.x, REFERENCE_POSE.armRx!, ease);
-    r.armR.rotation.z = THREE.MathUtils.lerp(r.armR.rotation.z, REFERENCE_POSE.armRz!, ease);
-    r.elbowR.rotation.x = THREE.MathUtils.lerp(r.elbowR.rotation.x, REFERENCE_POSE.elbowR!, ease);
+    // Main du chapeau = celle qui n'est pas dans la poche.
+    const right = r.traits.pocketSide !== 'R';
+    const arm = right ? r.armR : r.armL;
+    const elbow = right ? r.elbowR : r.elbowL;
+    const p = this.refPose;
+    arm.rotation.x = THREE.MathUtils.lerp(arm.rotation.x, (right ? p.armRx : p.armLx)!, ease);
+    arm.rotation.z = THREE.MathUtils.lerp(arm.rotation.z, (right ? p.armRz : p.armLz)!, ease);
+    elbow.rotation.x = THREE.MathUtils.lerp(elbow.rotation.x, (right ? p.elbowR : p.elbowL)!, ease);
     // Le chapeau descend légèrement sur les yeux puis revient.
     const tilt = t > 0.35 && t < 0.9 ? Math.sin(((t - 0.35) / 0.55) * Math.PI) : 0;
     r.hat.rotation.x = this.hatBase.x + tilt * 0.18;

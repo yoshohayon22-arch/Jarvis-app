@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /**
  * Squelette commun à TOUS les styles de personnages.
@@ -48,8 +49,14 @@ export interface RigDims {
   eyeY: number;
 }
 
-/** Contours : `none` = aucun (style en aplats), `post` = contour cartoon du moteur de rendu. */
-export type OutlineMode = 'none' | 'post';
+/**
+ * Contours :
+ *  - `none` = aucun (style en aplats) ;
+ *  - `post` = contour cartoon du moteur de rendu (passe d'image) ;
+ *  - `ink`  = trait d'encre dessiné par le personnage lui-même (coque inversée, voir `inkOutline`),
+ *             d'épaisseur fixe comme sur la maquette. Le contour du moteur est alors coupé pour lui.
+ */
+export type OutlineMode = 'none' | 'post' | 'ink';
 
 /** Petits traits de caractère qui nuancent l'animation commune selon le style. */
 export interface AnimTraits {
@@ -57,6 +64,10 @@ export interface AnimTraits {
   pocketHand: boolean;
   /** Amplitude du déhanché (0 = raide, 1 = chaloupé). */
   swagger: number;
+  /** Côté de la main dans la poche (L = gauche du personnage, R = droite). */
+  pocketSide: 'L' | 'R';
+  /** La main reste dans la poche même à l'arrêt (silhouette de la maquette). */
+  alwaysPocket: boolean;
 }
 
 export interface CharacterRig {
@@ -121,7 +132,7 @@ export function createRig(
     root, body, hips, torso, head, hat, armL, armR, elbowL, elbowR, handL, handR,
     legL, legR, kneeL, kneeR, footL, footR,
     dims, eyes: [], outline,
-    traits: { pocketHand: true, swagger: 1, ...traits },
+    traits: { pocketHand: true, swagger: 1, pocketSide: 'L', alwaysPocket: false, ...traits },
   };
 }
 
@@ -343,6 +354,7 @@ export function decal(opts: {
     return m;
   });
   const mesh = new THREE.Mesh(geo, mat);
+  mesh.userData.decal = true;
   parent.add(mesh);
   return mesh;
 }
@@ -377,4 +389,88 @@ export function surfaceAt(target: THREE.Mesh, x: number, y: number): { point: TH
 export function toLocal(parent: THREE.Object3D, p: THREE.Vector3): THREE.Vector3 {
   updateWorld(parent);
   return parent.worldToLocal(p.clone());
+}
+
+// ---------------------------------------------------------------------------------------
+// Rayure tennis (costume de Johnny) et trait d'encre (styles avec contour).
+// ---------------------------------------------------------------------------------------
+
+/**
+ * Toon 2 tons rayé : fines rayures verticales claires sur le fond, comme le motif
+ * `pattern` des maquettes. Les rayures sont calculées dans le repère du volume (axe X),
+ * donc elles suivent les bras et les jambes quand ils bougent. `period` et `width` en mètres.
+ */
+export function pinstripe(base: string, stripe: string, period: number, width: number, flat = false): THREE.MeshToonMaterial {
+  const b = faithful(base);
+  const st = faithful(stripe);
+  return cachedMaterial(`pin|${b.getHexString()}|${st.getHexString()}|${period}|${width}|${flat}`, () => {
+    const m = toonWith({ color: b }, flat);
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.stripeColor = { value: st };
+      shader.uniforms.stripePeriod = { value: period };
+      shader.uniforms.stripeWidth = { value: width };
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying float vStripeX;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStripeX = position.x;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vStripeX;\nuniform vec3 stripeColor;\nuniform float stripePeriod;\nuniform float stripeWidth;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          {
+            // Distance au centre de la rayure la plus proche, adoucie au pixel près (pas de scintillement).
+            float d = abs(fract(vStripeX / stripePeriod) - 0.5) * stripePeriod;
+            float aa = fwidth(vStripeX) * 0.75;
+            float k = 1.0 - smoothstep(stripeWidth * 0.5 - aa, stripeWidth * 0.5 + aa, d);
+            // Au loin les rayures se fondent dans le fond (moyenne des deux couleurs).
+            float fade = clamp(aa / stripePeriod * 2.0, 0.0, 1.0);
+            k = mix(k, stripeWidth / stripePeriod, fade);
+            diffuseColor.rgb = mix(diffuseColor.rgb, stripeColor, k);
+          }`);
+    };
+    m.customProgramCacheKey = () => 'pinstripe';
+    return m;
+  });
+}
+
+/** Matériau du trait d'encre : faces arrière, gonflées le long des normales lissées. */
+function inkMaterial(color: string, thickness: number): THREE.MeshBasicMaterial {
+  return cachedMaterial(`ink|${color}|${thickness}`, () => {
+    const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color), side: THREE.BackSide });
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.inkThickness = { value: thickness };
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float inkThickness;')
+        .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position) + normalize(normal) * inkThickness;');
+    };
+    m.customProgramCacheKey = () => `ink${thickness}`;
+    return m;
+  });
+}
+
+/**
+ * Trait d'encre autour de chaque volume du personnage (technique de la « coque inversée ») :
+ * une copie de chaque maillage, en noir, un peu plus grosse et vue de l'intérieur. Elle
+ * dépasse tout autour du volume, ce qui dessine un contour d'épaisseur constante, comme le
+ * trait de la maquette — y compris là où deux pièces se chevauchent (bras devant le torse).
+ *
+ * Les normales sont lissées (sommets fusionnés) pour que les angles des boîtes restent fermés.
+ * Les décalcomanies et les pièces marquées `userData.noInk` n'en ont pas.
+ */
+export function inkOutline(root: THREE.Object3D, thickness: number, color = '#1B1B1B'): void {
+  const mat = inkMaterial(color, thickness);
+  const meshes: THREE.Mesh[] = [];
+  root.traverse((o) => {
+    if (o instanceof THREE.Mesh && !o.userData.decal && !o.userData.noInk && !o.userData.ink) meshes.push(o);
+  });
+  for (const m of meshes) {
+    const g = m.geometry.clone();
+    for (const name of Object.keys(g.attributes)) if (name !== 'position') g.deleteAttribute(name);
+    const merged = mergeVertices(g, 1e-4);
+    g.dispose();
+    merged.computeVertexNormals();
+    const hull = new THREE.Mesh(merged, mat);
+    hull.userData.ink = true;
+    hull.castShadow = false;
+    hull.renderOrder = -1;
+    m.add(hull);
+  }
 }

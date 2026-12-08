@@ -57,7 +57,7 @@ Les vibrations fonctionnent dans Chrome et Edge (pas encore dans Safari ni Firef
 
 ### Personnages au choix (en cours)
 
-- Johnny est reconstruit en 3D d'après les maquettes de `references/personnages/`. Trois styles sont prêts : **low-poly** (facettes plates à 2 tons), **cubique** (tout en blocs, visage en pixels) et **minimaliste flottant** (une capsule, des mains et des pieds qui flottent). Les autres styles et les trios Johnny / Tony / Harlow arrivent ensuite (voir `GAME_DESIGN.md`, section 5 bis).
+- Johnny est reconstruit en 3D d'après les maquettes de `references/personnages/`. Ses **10 styles** sont prêts : animation douce, low-poly, cubique, grosse tête, caricature, élancé (main dans la poche), renard (oreilles à travers le chapeau, queue touffue), ligne claire, minimaliste flottant et héroïque. Les styles avec contour ont un vrai trait d'encre autour de chaque volume. Les trios Johnny / Tony / Harlow arrivent ensuite (voir `GAME_DESIGN.md`, section 5 bis).
 - Tous les styles partagent le même squelette et les mêmes animations (marche, course, saut, accroupi, pose de référence, geste du chapeau, clignements) et la même capsule de collision.
 
 ### Jalon 2 — Ville vivante

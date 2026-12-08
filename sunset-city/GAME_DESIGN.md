@@ -139,6 +139,9 @@ Les maquettes de tous les personnages sont dans `references/personnages/` (SVG, 
 - `CharacterModel.ts` : changer de style remplace seulement le modèle visuel, sans recharger la scène. La capsule de collision est la même pour tous : le style ne change rien au gameplay.
 - Matériaux et textures mis en cache et partagés ; les détails plats (visage, plastron, cravate) sont recopiés des tracés SVG et projetés sur les volumes (décalcomanies).
 - Les styles « sans contour » sont exclus du contour cartoon par un masque dans le rendu.
+- Les styles « avec contour » dessinent leur propre trait d'encre (coque inversée : une copie noire, gonflée, vue de l'intérieur, autour de chaque volume). Son épaisseur est fixe et suit celle du trait de la maquette (épais pour grosse tête ou héroïque, fin pour ligne claire). Il se voit aussi dans l'écran de choix, et le contour du moteur ne s'y ajoute pas.
+- La rayure tennis du costume est calculée dans le shader (pas de texture) : elle suit les bras et les jambes et se fond proprement au loin.
+- Les membres sont des capsules dont les bouts ronds sont centrés sur les articulations : genoux et coudes restent lisses quand ils plient.
 - Les couleurs des personnages sont compensées pour le tone mapping Neutral du jeu : la face éclairée a la couleur exacte du SVG.
 
 **Choix du style par le joueur**
@@ -153,8 +156,8 @@ Les maquettes de tous les personnages sont dans `references/personnages/` (SVG, 
 
 | Étape | État |
 |---|---|
-| 1 — Architecture, écran de choix, styles johnny-02 low-poly, johnny-03 cubique, johnny-09 minimaliste flottant | ✅ livrée, en attente de validation |
-| 2 — Les 7 autres styles de Johnny | à faire |
+| 1 — Architecture, écran de choix, styles johnny-02 low-poly, johnny-03 cubique, johnny-09 minimaliste flottant | ✅ validée |
+| 2 — Les 7 autres styles de Johnny (01, 04, 05, 06, 07, 08, 10) | ✅ livrée, en attente de validation |
 | 3 — Les 9 trios (Johnny, Tony, Harlow) | à faire |
 
 ## 6. Sunset City (la ville)

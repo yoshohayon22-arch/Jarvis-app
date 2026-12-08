@@ -42,9 +42,9 @@ export class CharacterModel {
     return style.id === id;
   }
 
-  /** Vrai si ce style se dessine sans contour cartoon. */
+  /** Vrai si le contour du moteur de rendu ne doit pas toucher ce style (aplats, ou trait d'encre propre). */
   get noOutline(): boolean {
-    return this.rig.outline === 'none';
+    return this.rig.outline !== 'post';
   }
 
   /** Le squelette actuel (pièces nommées). */

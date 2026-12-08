@@ -55,7 +55,8 @@ Johnny Ace, un jeune braqueur débutant accro à l'adrénaline et aux plans parf
 src/
   core/        (boucle de jeu, scène, caméra, input, audio, sauvegarde)
   world/       (ville, quartiers, bâtiments, jour/nuit, piétons, trafic)
-  player/      (Johnny : déplacements, animations, interactions)
+  characters/  (personnages : squelette commun, animations, un fichier par style)
+  player/      (Johnny : déplacements, interactions)
   vehicles/    (voitures conduisibles)
   police/      (niveau de recherche, IA des policiers, Harlow)
   heists/      (système générique de braquage)
@@ -109,6 +110,52 @@ Il apparaît entre les missions (coups de fil, journaux, apparitions sur les lie
 - Pas de vraie fin : le jeu est une suite de casses de plus en plus ambitieux. De nouvelles missions seront ajoutées au fur et à mesure.
 - Une réputation monte avec chaque casse réussi et débloque des cibles plus grosses et de nouveaux équipiers.
 - Le journal de Sunset City (une une de journal à l'écran après chaque casse) raconte les exploits de Johnny et les déclarations de Harlow.
+
+## 5 bis. Personnages en 3D et choix du style
+
+Les maquettes de tous les personnages sont dans `references/personnages/` (SVG, plus `Apercu de tous les personnages.png`). Le joueur **choisit le style** qu'il préfère.
+
+**Les 19 styles**
+
+- **9 trios** (`Trios (Johnny, Tony, Harlow)/`, chacun avec `johnny.svg`, `tony.svg`, `harlow.svg`) :
+  - A-retro-geometrique : formes plates et anguleuses, sans contours (`flatShading`) ;
+  - B-cartoon-arrondi : grosses têtes, grandes mains, contours épais (coque inversée) ;
+  - B1-arrondi-elegant : comme B, en plus grand, contours fins ;
+  - B2-arrondi-bd-ombre : comme B, avec une ombre bleutée tranchée (toon 2 tons, contour épais) ;
+  - B3-arrondi-neon : comme B, avec des reflets rose et turquoise sur les bords (rim light Fresnel) ;
+  - C-noir-stylise : silhouettes très allongées, moitié du corps dans l'ombre (toon 2 tons très contrasté) ;
+  - N1-formes-fortes : Johnny = triangle, Tony = boule, Harlow = rectangle, contour épais ;
+  - N2-figurine-vinyle : têtes énormes, rendu lisse et brillant (`MeshPhysicalMaterial` + clearcoat) ;
+  - N3-rubber-hose : membres en tuyaux souples (`TubeGeometry`), gants blancs, yeux en part de tarte.
+- **10 styles de Johnny seul** (`Johnny - 10 styles/`) : 01 animation douce, 02 low-poly, 03 cubique, 04 grosse tête, 05 caricature, 06 élancée, 07 renard, 08 ligne claire, 09 minimaliste flottant, 10 héroïque.
+
+**Règles de design** : chaque SVG est regardé puis reproduit en 3D au plus près (proportions, couleurs, silhouette, accessoires). Johnny : costume bleu nuit à fines rayures, chemise blanche, cravate fine bordeaux, cheveux bruns en arrière, fedora bleu nuit à ruban doré. Tony : blouson de cuir marron, tee-shirt crème, jean, ceinture à outils (clé, tournevis, pince), cheveux noirs, barbe de trois jours. Harlow : imperméable beige au col relevé, ceinture, chapeau beige, favoris gris, gobelet de café. **Aucun personnage ne sourit** : bouche neutre et sérieuse.
+
+**Architecture** (`src/characters/`)
+
+- `styles/` : un fichier par style ; chacun exporte une fonction qui construit le personnage demandé (`johnny`, `tony`, `harlow`). Le catalogue est `styles/index.ts`.
+- `Rig.ts` : squelette commun à tous les styles, avec les mêmes pièces nommées : `root`, `torso`, `head`, `hat`, `armL`, `armR`, `handL`, `handR`, `legL`, `legR`, `footL`, `footR` (plus les articulations internes hanches, coudes et genoux). Une pièce dont le style n'a pas besoin reste vide.
+- `Animator.ts` : les animations (marche, course, saut, accroupi, pose, geste du chapeau, clignements ; visée et conduite plus tard) n'agissent que sur ces pièces : elles marchent avec tous les styles.
+- `CharacterModel.ts` : changer de style remplace seulement le modèle visuel, sans recharger la scène. La capsule de collision est la même pour tous : le style ne change rien au gameplay.
+- Matériaux et textures mis en cache et partagés ; les détails plats (visage, plastron, cravate) sont recopiés des tracés SVG et projetés sur les volumes (décalcomanies).
+- Les styles « sans contour » sont exclus du contour cartoon par un masque dans le rendu.
+- Les couleurs des personnages sont compensées pour le tone mapping Neutral du jeu : la face éclairée a la couleur exacte du SVG.
+
+**Choix du style par le joueur**
+
+- Écran « Choisis ton style » au premier lancement : carrousel des 19 styles (les 9 trios, puis les 10 styles de Johnny), modèle 3D qui tourne lentement, nom du style. Pour un trio, Johnny, Tony et Harlow sont côte à côte.
+- Trio choisi → toute l'équipe prend ce style. Style de Johnny seul → Tony et Harlow gardent le style N1-formes-fortes.
+- Accessible ensuite à tout moment dans le menu pause (« Apparence ») et, au jalon 7, dans la garde-robe de la planque.
+- Souris, clavier (← → / Q D, Entrée, Échap) et manette PS5 (L1 / R1 ou stick gauche pour changer, ✕ valider, ○ annuler).
+- Choix sauvegardé dans le navigateur (`localStorage`, avec gestion d'erreur) et relu au lancement suivant.
+
+**Avancement**
+
+| Étape | État |
+|---|---|
+| 1 — Architecture, écran de choix, styles johnny-02 low-poly, johnny-03 cubique, johnny-09 minimaliste flottant | ✅ livrée, en attente de validation |
+| 2 — Les 7 autres styles de Johnny | à faire |
+| 3 — Les 9 trios (Johnny, Tony, Harlow) | à faire |
 
 ## 6. Sunset City (la ville)
 
@@ -267,3 +314,4 @@ Commence par le jalon 1 :
 - Jalon 2 : le centre-ville est un quadrillage de 3 × 3 pâtés (les 26 bâtiments du jalon 1 sont gardés au centre), complété par un remplissage procédural à graine fixe : la ville est la même à chaque partie.
 - Jalon 2 : musique et ambiance synthétisées par la Web Audio API (compositions originales), pour éviter toute question de licence et garder le jeu sans téléchargement.
 - Jalon 2 : ouvrir le plan de la ville met la simulation en pause.
+- Personnages : l'ancien modèle unique de Johnny (« Formes fortes » du jalon 1) est remplacé par les styles de la section 5 bis.

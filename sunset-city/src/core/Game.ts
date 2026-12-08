@@ -17,6 +17,8 @@ import { TimeOfDay } from '../world/TimeOfDay';
 import { Pedestrians } from '../world/Pedestrians';
 import { GLOW_LAYER } from '../world/NightLights';
 import { AudioSystem } from './Audio';
+import { StyleSelect } from '../ui/StyleSelect';
+import { findStyle } from '../characters/styles';
 
 /**
  * Chef d'orchestre : crée les systèmes et fait tourner la boucle de jeu.
@@ -38,6 +40,8 @@ export class Game {
   readonly pedestrians: Pedestrians;
   readonly minimap: MiniMap;
   readonly audio = new AudioSystem();
+  /** Écran « Choisis ton style » (premier lancement, puis menu pause › Apparence). */
+  readonly styleSelect: StyleSelect;
   private sky: Sky;
   private lighting: Lighting;
   private timer = new THREE.Timer();
@@ -63,8 +67,12 @@ export class Game {
     this.pedestrians = new Pedestrians(this.scene, physics, this.city.plan);
     this.minimap = new MiniMap(hud.root, this.city);
 
-    this.player = new PlayerController(physics, new THREE.Vector3(SPAWN.x, 0.15, SPAWN.z));
+    this.player = new PlayerController(physics, new THREE.Vector3(SPAWN.x, 0.15, SPAWN.z), this.settings.data.characterStyle);
     this.scene.add(this.player.model.root);
+    // Les styles en aplats (low-poly, cubique…) se dessinent sans contour cartoon.
+    this.player.model.onStyleChange = () => this.syncOutlines();
+    this.syncOutlines();
+    this.styleSelect = new StyleSelect(hud.root, (confirm) => this.audio.uiTick(confirm));
 
     this.camera = new PlayerCamera(physics, window.innerWidth / window.innerHeight);
     this.camera.setIgnoredCollider(this.player.collider);
@@ -82,6 +90,8 @@ export class Game {
       clock: () => this.time.label,
       shiftHours: (n) => this.time.addHours(n),
       tick: (confirm) => this.audio.uiTick(confirm),
+      styleName: () => findStyle(this.player.model.styleId)?.name ?? '',
+      appearance: () => this.openAppearance(),
     });
     this.applySettings();
 
@@ -158,6 +168,54 @@ export class Game {
     this.audio.setVolumes(d.musicVolume, d.sfxVolume);
   }
 
+  /** Indique au rendu quels objets dessiner sans contour. */
+  private syncOutlines(): void {
+    this.renderer.noOutline = this.player.model.noOutline ? [this.player.model.root] : [];
+  }
+
+  /** Applique et sauvegarde un style de personnage. */
+  private applyStyle(id: string): void {
+    this.settings.data.characterStyle = id;
+    this.settings.save();
+    this.player.model.setStyle(id);
+  }
+
+  /**
+   * Premier lancement : le joueur choisit son style avant d'entrer en ville.
+   * (Le jeu ne tourne pas encore : l'écran est animé par sa propre boucle.)
+   */
+  async firstStyleChoice(): Promise<void> {
+    if (this.settings.data.characterStyle && findStyle(this.settings.data.characterStyle)) return;
+    const chosen = this.styleSelect.open(this.player.model.styleId, false);
+    let last = performance.now();
+    const loop = (now: number) => {
+      if (!this.styleSelect.isOpen) return;
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      this.input.beginFrame(dt);
+      this.styleSelect.update(this.input, dt);
+      this.input.endFrame();
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    const id = await chosen;
+    if (id) this.applyStyle(id);
+    this.renderOnce();
+  }
+
+  /** Menu pause › Apparence : le carrousel remplace le menu, puis on y revient. */
+  private openAppearance(): void {
+    this.pause.hide();
+    this.styleSelect.open(this.player.model.styleId, true).then((id) => {
+      if (id) {
+        this.applyStyle(id);
+        this.hud.toast(`Style « <b>${findStyle(id)?.name ?? id}</b> » appliqué`);
+      }
+      this.pause.show(true);
+      this.renderOnce();
+    });
+  }
+
   /** Plan de la ville en plein écran : la simulation est figée tant qu'il est ouvert. */
   private setMapOpen(open: boolean): void {
     if (open === this.minimap.isOpen) return;
@@ -228,6 +286,12 @@ export class Game {
     this.audio.update(this.time.night);
     this.audio.setMuffled(this.paused || this.minimap.isOpen);
 
+    // --- Choix du style (depuis le menu pause) ---------------------------------------
+    if (this.styleSelect.isOpen) {
+      this.styleSelect.update(input, dt);
+      input.endFrame();
+      return;
+    }
     // --- Menu pause : la simulation est figée -------------------------------------
     if (this.paused) {
       this.pause.update(input);

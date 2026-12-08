@@ -16,9 +16,15 @@ Les polices sont empaquetées par Vite : aucun appel réseau à Google pendant l
 
 **Jalons 1 et 2 : aucun fichier externe.** Tout est généré par le code :
 
-- Johnny, les bâtiments, les voitures vintage, les palmiers et le mobilier urbain sont construits à partir de formes géométriques Three.js (`src/player/JohnnyModel.ts`, `src/world/`, `src/vehicles/`).
+- Johnny, les bâtiments, les voitures vintage, les palmiers et le mobilier urbain sont construits à partir de formes géométriques Three.js (`src/characters/`, `src/world/`, `src/vehicles/`).
 - Les textures (enseignes, stores rayés, tissu à rayures, dalles, asphalte, vitres) sont dessinées dans un `<canvas>` (`src/core/CanvasTextures.ts`, `src/world/SignAtlas.ts`).
 - Les piétons sont faits de formes simples instanciées (`src/world/Pedestrians.ts`).
 - **Musique et sons (jalon 2)** : synthétisés en direct par la Web Audio API (`src/core/Audio.ts`). Les deux morceaux (« Sunset Strut », swing de jour, et « Neon Blues », ballade de nuit) sont des compositions originales écrites pour le jeu sous forme de grilles d'accords et de motifs ; piano électrique, contrebasse, batterie aux balais et vibraphone sont des instruments synthétiques. Bruits de pas, oiseaux, grillons, klaxons lointains et bruit de ville sont aussi générés. Aucun enregistrement, aucun sample : pas de question de licence.
 
 Sources libres envisagées pour la suite (musique, sons, modèles plus détaillés) : Kenney (CC0), Quaternius (CC0), Poly Pizza (filtrer CC0), freesound.org (filtrer CC0).
+
+## Maquettes des personnages
+
+| Asset | Source | Licence | Usage |
+|---|---|---|---|
+| `references/personnages/` (SVG des 9 trios et des 10 styles de Johnny, aperçu PNG) | Fournies par l'auteur du projet | Propriété du projet | Références de design. Elles ne sont pas chargées par le jeu : les modèles 3D sont construits par le code d'après elles (`src/characters/styles/`), et quelques tracés (visage, cravate) y sont recopiés. |

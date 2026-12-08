@@ -45,13 +45,20 @@ ZQSD et WASD marchent sans réglage : le jeu lit la *position* des touches, pas 
 
 **Brancher la manette** : reliez la DualSense en USB (ou appairez-la en Bluetooth dans les réglages du Mac), puis appuyez sur un de ses boutons une fois la page ouverte : le navigateur ne la signale qu'à ce moment-là. Un badge « Manette PS5 » apparaît en haut à droite. Débrancher la manette en jeu met la partie en pause.
 
-**Menu pause** (navigable à la manette, au clavier ou à la souris) : heure du jour (± 1 h), vitesse du temps (arrêtée, lente 48 min, normale 16 min, rapide 4 min par journée), volume de la musique, volume des bruitages et de l'ambiance, vue 1re/3e personne, sensibilité de la caméra, inversion de l'axe vertical, zone morte des sticks, vibrations, mini-carte, aide à l'écran. Les réglages sont gardés dans le navigateur.
+**Style des personnages** : au premier lancement, l'écran « Choisis ton style » propose les styles de Johnny (carrousel en 3D). Changer : ← → (ou Q / D), L1 / R1 ou stick gauche, ou les flèches à l'écran ; choisir : Entrée, ✕ ou le bouton. Le choix est gardé ; on peut le changer à tout moment dans le menu pause › **Apparence**.
+
+**Menu pause** (navigable à la manette, au clavier ou à la souris) : apparence (style des personnages), heure du jour (± 1 h), vitesse du temps (arrêtée, lente 48 min, normale 16 min, rapide 4 min par journée), volume de la musique, volume des bruitages et de l'ambiance, vue 1re/3e personne, sensibilité de la caméra, inversion de l'axe vertical, zone morte des sticks, vibrations, mini-carte, aide à l'écran. Les réglages sont gardés dans le navigateur.
 
 **Le son** démarre au premier clic ou à la première touche du clavier (règle des navigateurs). Si vous lancez la partie à la manette, un message vous le rappelle.
 
 Les vibrations fonctionnent dans Chrome et Edge (pas encore dans Safari ni Firefox) : à l'atterrissage d'un grand saut pour l'instant, puis pendant les tirs, les chocs en voiture et les alarmes aux jalons suivants.
 
 ## Ce qui existe
+
+### Personnages au choix (en cours)
+
+- Johnny est reconstruit en 3D d'après les maquettes de `references/personnages/`. Trois styles sont prêts : **low-poly** (facettes plates à 2 tons), **cubique** (tout en blocs, visage en pixels) et **minimaliste flottant** (une capsule, des mains et des pieds qui flottent). Les autres styles et les trios Johnny / Tony / Harlow arrivent ensuite (voir `GAME_DESIGN.md`, section 5 bis).
+- Tous les styles partagent le même squelette et les mêmes animations (marche, course, saut, accroupi, pose de référence, geste du chapeau, clignements) et la même capsule de collision.
 
 ### Jalon 2 — Ville vivante
 
@@ -66,7 +73,7 @@ Les vibrations fonctionnent dans Chrome et Edge (pas encore dans Safari ni Firef
 
 - Un pâté de maisons du centre-ville coupé par une ruelle, entouré de 4 rues et des façades d'en face : Diamond Row (avec son diamant géant qui tourne), la banque à colonnes, Molly's Diner, le cinéma Royale (marquise à ampoules), l'Hôtel Coral, le commissariat du 1er district, la Sunset Gazette…
 - Rendu cartoon : matériaux toon à 3 paliers, contours dessinés par un post-traitement (profondeur + normales), coucher de soleil avec ombres longues, brouillard chaud et silhouettes de gratte-ciel à l'horizon.
-- Johnny en style « Formes fortes » : triangle inversé (épaules très larges, taille de guêpe, longues jambes fines), tête en médiator au menton pointu, grosses mains, gros yeux, sourire en coin et clins d'œil. Costume bleu nuit à rayures, chemise blanche, cravate fine, cheveux bruns en arrière, fedora à ruban porté penché.
+- Johnny : costume bleu nuit à rayures, chemise blanche, cravate fine, cheveux bruns en arrière, fedora à ruban (le premier modèle « Formes fortes » a depuis été remplacé par les styles au choix).
 - Animations : démarche chaloupée (il se déhanche, une main dans la poche), course, saut, atterrissage, accroupi, geste du chapeau, et sa **pose de référence** quand il attend : jambes croisées, main dans la poche, l'autre au bord du fedora.
 - Caméra au choix : 3e personne lissée (se rapproche quand un mur s'interpose) ou 1re personne, avec bascule à tout moment.
 - Manette PS5 complète, branchement et débranchement à chaud, zone morte réglable, vibrations, menus navigables à la manette.
@@ -82,9 +89,12 @@ src/
   world/                  ville : plan (CityPlan), bâtiments, fenêtres, enseignes (SignAtlas),
                           néons et lumières de nuit (NightLights), mobilier, ciel, éclairage,
                           heure du jour (TimeOfDay), piétons
-  player/                 Johnny : modèle + animations, contrôleur de déplacement
+  characters/             personnages : squelette commun (Rig), animations (Animator),
+                          modèle interchangeable (CharacterModel), un fichier par style (styles/)
+  player/                 Johnny : contrôleur de déplacement
   vehicles/               modèle de voiture vintage (conduisible au jalon 3)
-  ui/                     interface HTML/CSS (chargement, affiche, HUD, menu pause, mini-carte, icônes PS)
+  ui/                     interface HTML/CSS (chargement, affiche, HUD, menu pause, mini-carte,
+                          choix du style, icônes PS)
   data/                   palette, réglages, plan du centre-ville
 ```
 
@@ -98,6 +108,7 @@ Les dossiers `police/`, `heists/`, `missions/` et `crew/` prévus par le game de
 - **Décors fusionnés** (`StaticBatcher`, par matériau et par carré de 160 m pour que la caméra ignore les quartiers hors champ) et **instanciation** (fenêtres, palmiers, lampadaires, marquages, piétons).
 - **Enseignes regroupées dans un atlas** (une grande texture pour toutes) et **lumières de nuit truquées** (halos, flaques de lumière au sol, fenêtres qui s'allument dans le shader) : aucune vraie lumière dynamique, donc la nuit ne coûte presque rien de plus que le jour.
 - **Piétons sans IA lourde** : ils suivent un graphe de trottoirs et de passages piétons calculé à partir du plan ; chacun a un corps physique simple pour que Johnny les bouscule sans les traverser.
+- **Personnages par styles interchangeables** : chaque style accroche ses formes aux pièces d'un squelette commun ; les détails plats (visage, cravate) sont recopiés des tracés SVG et projetés sur les volumes. Un masque dans le rendu retire le contour cartoon aux styles qui n'en ont pas.
 - **Musique synthétisée** (Web Audio) plutôt que des fichiers : rien à télécharger, pas de licence, et le morceau change avec l'heure.
 - **Physique à pas fixe** (60 Hz) avec interpolation à l'affichage : même comportement quel que soit l'écran (60 ou 120 Hz).
 - **Entrées par « actions »** : le jeu demande `pressed('jump')`, jamais une touche. Ajouter ou changer une commande se fait dans `src/core/Input.ts` uniquement.

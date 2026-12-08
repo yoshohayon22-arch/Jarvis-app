@@ -27,6 +27,8 @@ async function boot(): Promise<void> {
 
     // Sur l'affiche-titre on peut déjà utiliser la manette (✕ pour jouer).
     await hud.showTitle(game.input);
+    // Premier lancement : choix du style des personnages (sauvegardé pour la suite).
+    await game.firstStyleChoice();
     if (game.input.lastDevice === 'keyboard') game.input.requestPointerLock();
     game.start();
   } catch (err) {

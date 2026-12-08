@@ -26,6 +26,8 @@ export interface SettingsData {
   timeSpeed: number;
   /** Afficher la mini-carte. */
   showMinimap: boolean;
+  /** Style des personnages choisi par le joueur (null = pas encore choisi : écran de choix). */
+  characterStyle: string | null;
 }
 
 const KEY = 'sunset-city.settings.v1';
@@ -41,6 +43,7 @@ const DEFAULTS: SettingsData = {
   sfxVolume: 0.8,
   timeSpeed: 2,
   showMinimap: true,
+  characterStyle: null,
 };
 
 export class Settings {

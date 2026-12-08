@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 300" width="400" height="600"><rect width="100%" height="100%" fill="#E5CDB4"/><defs></defs>
+<ellipse cx="100" cy="290" rx="44" ry="6" fill="#000" opacity="0.13"></ellipse>
+<polygon points="82,200 98,200 96,282 84,282" fill="#2C3C6E"></polygon>
+<polygon points="102,200 118,200 116,282 104,282" fill="#18213F"></polygon>
+<polygon points="74,282 98,280 98,290 72,290" fill="#1E1E1E"></polygon>
+<polygon points="102,280 126,282 128,290 102,290" fill="#0A0A0A"></polygon>
+<polygon points="60,120 72,118 70,200 58,198" fill="#2C3C6E"></polygon>
+<polygon points="128,118 140,120 142,198 130,200" fill="#18213F"></polygon>
+<polygon points="58,200 70,200 72,210 64,216 56,210" fill="#F6CDA2"></polygon>
+<polygon points="130,200 142,200 144,210 136,216 128,210" fill="#E0A777"></polygon>
+<polygon points="66,118 100,110 100,206 74,206" fill="#2C3C6E"></polygon>
+<polygon points="100,110 134,118 126,206 100,206" fill="#18213F"></polygon>
+<polygon points="88,112 100,110 100,142" fill="#F7F2E8"></polygon>
+<polygon points="100,110 112,112 100,142" fill="#DCD5C6"></polygon>
+<polygon points="98,116 102,116 103,150 100,156 97,150" fill="#8C1C2B"></polygon>
+<polygon points="94,96 106,96 106,112 94,112" fill="#E0A777"></polygon>
+<polygon points="72,62 100,46 100,106 78,94" fill="#F6CDA2"></polygon>
+<polygon points="100,46 128,62 122,94 100,106" fill="#E0A777"></polygon>
+<polygon points="78,94 100,106 122,94 100,112" fill="#D49668"></polygon>
+<polygon points="72,62 100,46 100,56 76,74" fill="#6B4528"></polygon>
+<polygon points="100,46 128,62 124,74 100,56" fill="#4A2E1A"></polygon>
+<polygon points="84,78 94,76 94,81 84,82" fill="#1B1B1B"></polygon>
+<polygon points="106,76 116,78 116,82 106,81" fill="#1B1B1B"></polygon>
+<polygon points="82,72 95,69 95,71 82,74" fill="#4A2E1A"></polygon>
+<polygon points="105,68 118,65 118,67 105,70" fill="#4A2E1A"></polygon>
+<polygon points="100,82 95,92 100,93" fill="#D49668"></polygon>
+<polygon points="91,98 109,98 109,100 91,100" fill="#8A3B2A"></polygon>
+<polygon points="56,52 100,42 144,52 100,60" fill="#151C33"></polygon>
+<polygon points="76,48 82,20 100,14 100,46" fill="#2C3C6E"></polygon>
+<polygon points="100,14 118,20 124,48 100,46" fill="#18213F"></polygon>
+<polygon points="77,42 100,40 100,47 76,48" fill="#E3B04B"></polygon>
+<polygon points="100,40 123,42 124,48 100,47" fill="#B88A2E"></polygon>
+</svg>

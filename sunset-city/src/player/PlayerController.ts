@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RAPIER, type Physics } from '../core/Physics';
 import type { Input } from '../core/Input';
-import { JohnnyModel } from './JohnnyModel';
+import { CharacterModel } from '../characters/CharacterModel';
 
 /** Réglages de déplacement (faciles à ajuster pour le « feeling »). */
 const MOVE = {
@@ -28,7 +28,8 @@ const FEET_OFFSET = CAPSULE_HALF + CAPSULE_RADIUS;
  * La physique tourne à pas fixe ; l'affichage interpole entre deux pas pour rester fluide.
  */
 export class PlayerController {
-  readonly model = new JohnnyModel();
+  /** Modèle visuel de Johnny (style au choix du joueur ; la capsule ne change jamais). */
+  readonly model: CharacterModel;
   readonly collider: RAPIER.Collider;
   private body: RAPIER.RigidBody;
   private controller: RAPIER.KinematicCharacterController;
@@ -47,7 +48,8 @@ export class PlayerController {
   /** Position des pieds, interpolée pour l'affichage. */
   readonly renderPosition = new THREE.Vector3();
 
-  constructor(physics: Physics, spawn: THREE.Vector3) {
+  constructor(physics: Physics, spawn: THREE.Vector3, styleId: string | null) {
+    this.model = new CharacterModel('johnny', styleId);
     const world = physics.world;
     this.body = world.createRigidBody(
       RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(spawn.x, spawn.y + FEET_OFFSET + 0.05, spawn.z),

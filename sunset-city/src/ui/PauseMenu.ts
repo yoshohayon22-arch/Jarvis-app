@@ -33,6 +33,9 @@ export interface PauseCallbacks {
   shiftHours: (n: number) => void;
   /** Petit son de navigation. */
   tick: (confirm: boolean) => void;
+  /** Nom du style de personnage actuel, et ouverture du carrousel « Apparence ». */
+  styleName: () => string;
+  appearance: () => void;
 }
 
 const pct = (v: number) => `${Math.round(v * 100)} %`;
@@ -78,6 +81,7 @@ export class PauseMenu {
     const vol = (v: number, dir: -1 | 1) => Math.min(1, Math.max(0, Math.round((v + dir * 0.1) * 10) / 10));
     return [
       { label: 'Reprendre', activate: () => this.cb.resume() },
+      { label: 'Apparence (style)', value: () => this.cb.styleName(), activate: () => this.cb.appearance(), adjust: () => this.cb.appearance() },
       {
         label: 'Heure',
         value: () => this.cb.clock(),
@@ -219,10 +223,11 @@ export class PauseMenu {
       : 'Aucune manette détectée : branchez la DualSense (USB ou Bluetooth), puis appuyez sur un de ses boutons.';
   }
 
-  show(): void {
+  /** Ouvre le menu. `keepSelection` : on revient d'un sous-écran (Apparence), on garde la ligne. */
+  show(keepSelection = false): void {
     this.open = true;
     this.openedAt = performance.now();
-    this.selected = 0;
+    if (!keepSelection) this.selected = 0;
     this.render();
     this.el.classList.remove('hidden');
   }

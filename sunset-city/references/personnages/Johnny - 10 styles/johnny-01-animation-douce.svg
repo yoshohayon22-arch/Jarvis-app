@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 300" width="400" height="600"><rect width="100%" height="100%" fill="#E9D3B2"/><defs>
+<radialGradient id="sk1" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#FFE2C6"></stop><stop offset="1" stop-color="#E0A779"></stop></radialGradient>
+<linearGradient id="su1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34467E"></stop><stop offset="1" stop-color="#151D38"></stop></linearGradient>
+</defs>
+
+<ellipse cx="100" cy="290" rx="44" ry="6" fill="#000" opacity="0.13"></ellipse>
+<rect x="82" y="200" width="16" height="84" rx="7" fill="url(#su1)"></rect>
+<rect x="102" y="200" width="16" height="84" rx="7" fill="url(#su1)"></rect>
+<ellipse cx="89" cy="285" rx="14" ry="6" fill="#151515"></ellipse>
+<ellipse cx="111" cy="285" rx="14" ry="6" fill="#151515"></ellipse>
+<rect x="56" y="122" width="16" height="80" rx="8" fill="url(#su1)"></rect>
+<rect x="128" y="122" width="16" height="80" rx="8" fill="url(#su1)"></rect>
+<circle cx="64" cy="206" r="9" fill="url(#sk1)"></circle>
+<circle cx="136" cy="206" r="9" fill="url(#sk1)"></circle>
+<path d="M66 132 Q66 114 84 112 L116 112 Q134 114 134 132 L128 206 Q100 214 72 206 Z" fill="url(#su1)"></path>
+<path d="M90 113 L110 113 L100 142 Z" fill="#F7F2E8"></path>
+<path d="M98 118 L102 118 L103 148 L100 153 L97 148 Z" fill="#8C1C2B"></path>
+<rect x="94" y="98" width="12" height="16" fill="#E3AE80"></rect>
+<ellipse cx="71" cy="78" rx="5" ry="7" fill="#E3AE80"></ellipse>
+<ellipse cx="129" cy="78" rx="5" ry="7" fill="#E3AE80"></ellipse>
+<ellipse cx="100" cy="74" rx="30" ry="33" fill="url(#sk1)"></ellipse>
+<path d="M71 70 Q70 46 90 42 L112 42 Q130 46 129 70 Q124 56 112 54 L88 54 Q76 56 71 70 Z" fill="#5A3A22"></path>
+<ellipse cx="89" cy="79" rx="6" ry="7" fill="#FFFFFF"></ellipse>
+<ellipse cx="111" cy="79" rx="6" ry="7" fill="#FFFFFF"></ellipse>
+<circle cx="90" cy="80" r="4" fill="#6B4423"></circle>
+<circle cx="112" cy="80" r="4" fill="#6B4423"></circle>
+<circle cx="90" cy="80" r="2" fill="#111111"></circle>
+<circle cx="112" cy="80" r="2" fill="#111111"></circle>
+<circle cx="91.5" cy="78.5" r="1.2" fill="#FFFFFF"></circle>
+<circle cx="113.5" cy="78.5" r="1.2" fill="#FFFFFF"></circle>
+<path d="M82 69 Q89 65 96 68" fill="none" stroke="#5A3A22" stroke-width="3" stroke-linecap="round"></path>
+<path d="M104 67 Q111 62 118 65" fill="none" stroke="#5A3A22" stroke-width="3" stroke-linecap="round"></path>
+<ellipse cx="100" cy="89" rx="4" ry="3" fill="#E0A779"></ellipse>
+<path d="M92 97 L108 97" fill="none" stroke="#8A3B2A" stroke-width="2.5" stroke-linecap="round"></path>
+<ellipse cx="100" cy="48" rx="40" ry="7" fill="#151C33"></ellipse>
+<path d="M77 48 Q79 18 100 16 Q121 18 123 48 Z" fill="url(#su1)"></path>
+<path d="M78 40 Q100 36 122 40 L123 48 L77 48 Z" fill="#D9A441"></path>
+</svg>

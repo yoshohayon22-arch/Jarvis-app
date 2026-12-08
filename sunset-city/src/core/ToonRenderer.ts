@@ -16,6 +16,13 @@ export class ToonRenderer {
   private colorRT: THREE.WebGLRenderTarget;
   private normalRT: THREE.WebGLRenderTarget;
   private normalMaterial = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
+  /**
+   * Même chose, mais écrit 0 dans le canal alpha : les pixels marqués ainsi ne reçoivent
+   * aucun contour (styles de personnage en aplats, sans trait).
+   */
+  private maskMaterial = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide, opacity: 0, blending: THREE.NoBlending });
+  /** Objets dessinés sans contour (par ex. un personnage de style low-poly). */
+  noOutline: THREE.Object3D[] = [];
   private composite: THREE.ShaderMaterial;
   private quadScene = new THREE.Scene();
   private quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -99,6 +106,13 @@ export class ToonRenderer {
           float normalEdge = smoothstep(0.25, 0.55, nEdge);
 
           float edge = max(depthEdge, normalEdge);
+          // Pas de contour sur (ni autour) d'un objet marqué « sans contour » (alpha = 0).
+          float mask = texture2D(tNormal, vUv).a;
+          mask = min(mask, texture2D(tNormal, vUv - vec2(o.x, 0.0)).a);
+          mask = min(mask, texture2D(tNormal, vUv + vec2(o.x, 0.0)).a);
+          mask = min(mask, texture2D(tNormal, vUv - vec2(0.0, o.y)).a);
+          mask = min(mask, texture2D(tNormal, vUv + vec2(0.0, o.y)).a);
+          edge *= mask;
           // Les contours s'estompent au loin pour garder la profondeur atmosphérique.
           edge *= 1.0 - smoothstep(55.0, 150.0, d0);
           color.rgb = mix(color.rgb, outlineColor, edge * 0.82);
@@ -155,7 +169,28 @@ export class ToonRenderer {
     r.setRenderTarget(this.normalRT);
     r.setClearColor(0x8080ff, 1);
     r.clear();
+    // Les objets « sans contour » sont d'abord cachés, puis redessinés avec le masque.
+    const masked = this.noOutline.filter((o) => o.visible);
+    for (const o of masked) o.visible = false;
     r.render(scene, camera);
+    if (masked.length) {
+      // (overrideMaterial ne vaut que pour une Scene : on échange les matériaux à la main.)
+      const autoClear = r.autoClear;
+      r.autoClear = false;
+      for (const o of masked) {
+        o.visible = true;
+        const saved: [THREE.Mesh, THREE.Material | THREE.Material[]][] = [];
+        o.traverse((m) => {
+          if (m instanceof THREE.Mesh) {
+            saved.push([m, m.material]);
+            m.material = this.maskMaterial;
+          }
+        });
+        r.render(o, camera);
+        for (const [m, mat] of saved) m.material = mat;
+      }
+      r.autoClear = autoClear;
+    }
     scene.overrideMaterial = null;
     scene.fog = fog;
     camera.layers.mask = layers;

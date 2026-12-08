@@ -25,8 +25,9 @@ async function boot(): Promise<void> {
     game.renderOnce();
     if (import.meta.env.DEV) (window as unknown as { __game: Game }).__game = game;
 
-    await hud.showTitle();
-    game.input.requestPointerLock();
+    // Sur l'affiche-titre on peut déjà utiliser la manette (✕ pour jouer).
+    await hud.showTitle(game.input);
+    if (game.input.lastDevice === 'keyboard') game.input.requestPointerLock();
     game.start();
   } catch (err) {
     console.error(err);

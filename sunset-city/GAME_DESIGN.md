@@ -1,18 +1,19 @@
 # SUNSET CITY — Document de game design
 
 > Jeu de braquage open world cartoon 3D, jouable dans le navigateur.
-> Ce document est la référence du projet : à relire avant chaque jalon.
+> Ce document est la référence du projet : à relire avant chaque jalon. (Version 3 : style « Formes fortes », manette PS5, vue 1re/3e personne, 5 quartiers, planque, armes, équipe.)
 
-## 1. Rôle et règles de travail
+## 1. Ton rôle
 
-Développeur de jeux vidéo senior, spécialiste de Three.js et du jeu 3D dans le navigateur. Le jeu est construit **par jalons** : à chaque jalon, il doit être jouable et testable avant de passer au suivant. On ne code jamais tout d'un coup.
+Tu es un développeur de jeux vidéo senior, spécialiste de Three.js et du jeu 3D dans le navigateur. Tu construis avec moi un jeu open world 3D en style cartoon, jouable dans le navigateur, par jalons. À chaque jalon, le jeu doit être jouable et testable avant de passer au suivant. Tu ne codes jamais tout d'un coup.
+Règles de travail :
 
-- Avant chaque jalon, annoncer en quelques lignes ce qui va être construit, puis le coder.
-- À la fin de chaque jalon : lancer le jeu, vérifier qu'il n'y a aucune erreur dans la console, et dire exactement quoi tester (touches, ce qu'on doit voir).
-- Code propre, modulaire, **commenté en français**, facile à étendre (des missions seront ajoutées à la main plus tard).
-- Un commit git à la fin de chaque jalon validé.
-- Si un choix technique a plusieurs options raisonnables : prendre la plus simple qui donne un beau résultat, et le signaler.
-- Ne rien télécharger de douteux : uniquement des paquets npm connus et des assets sous licence libre (CC0 de préférence : Kenney, Quaternius, Poly Pizza…). Noter la source de chaque asset dans `ASSETS.md`.
+- Avant chaque jalon, annonce en quelques lignes ce que tu vas construire, puis code-le.
+- À la fin de chaque jalon : lance le jeu, vérifie qu'il n'y a aucune erreur dans la console, et dis-moi exactement quoi tester (touches, ce que je dois voir).
+- Écris du code propre, modulaire, commenté en français, facile à étendre (je vais ajouter des missions moi-même plus tard).
+- Fais un commit git à la fin de chaque jalon validé.
+- Si un choix technique a plusieurs options raisonnables, prends la plus simple qui donne un beau résultat, et dis-moi ce que tu as choisi.
+- Ne télécharge rien de douteux : uniquement des paquets npm connus et des assets sous licence libre (CC0 de préférence, ex. Kenney, Quaternius, Poly Pizza), et note la source de chaque asset dans `ASSETS.md`.
 
 ## 2. Le concept en une phrase
 
@@ -20,13 +21,18 @@ Johnny Ace, un jeune braqueur débutant accro à l'adrénaline et aux plans parf
 
 ## 3. Direction artistique
 
-- **Style** : 3D cartoon stylisé, pas réaliste, mais pas enfantin. Références de ton : Sea of Thieves, Borderlands (en moins violent), Sly Cooper, l'ambiance d'Ocean's Eleven et de Catch Me If You Can.
-- **Rendu** : toon shading (`MeshToonMaterial` ou shader cel-shading), contours noirs légers (outline), couleurs saturées, ombres douces.
-- **Palette** : rose néon, turquoise, orange coucher de soleil, jaune moutarde, crème. Ciel dégradé coucher de soleil.
-- **Ville** : palmiers, enseignes au néon, motels, diners, casinos, voitures vintage aux formes arrondies, bord de mer avec une promenade.
-- **Personnages** : proportions légèrement exagérées (grosses mains, tête un peu grande), silhouettes lisibles et reconnaissables de loin. Le design détaillé de chaque personnage (section 5) doit être respecté à la lettre.
-- **Ambiance sonore** : jazz / swing / surf rock des années 60 (musiques libres de droits), sons de voiture, sirènes cartoon.
-- **Interface** : typographie rétro années 60 (Google Fonts, ex. Bungee, Righteous ou Monoton pour les titres), cartes et menus façon affiches vintage.
+- Style : 3D cartoon stylisé, pas réaliste, mais pas enfantin. Références de ton : Sea of Thieves, Borderlands (en moins violent), Sly Cooper, l'ambiance d'Ocean's Eleven et de Catch Me If You Can.
+- Rendu : toon shading (`MeshToonMaterial` ou shader cel-shading), contours noirs légers (outline), couleurs saturées, ombres douces.
+- Palette : rose néon, turquoise, orange coucher de soleil, jaune moutarde, crème. Ciel dégradé coucher de soleil.
+- Ville : palmiers, enseignes au néon, motels, diners, casinos, voitures vintage aux formes arrondies, bord de mer avec une promenade.
+- Personnages — style « Formes fortes » (choix validé) : cartoon arrondi avec contours noirs épais, grosses mains et têtes expressives. Chaque personnage est construit sur une forme simple dominante, reconnaissable de loin même en silhouette noire :
+  - Johnny = triangle inversé : épaules très larges, taille très fine, longues jambes fines, tête en forme de « médiator » (menton pointu).
+  - Tony = boule : corps presque sphérique, tête enfoncée dans les épaules, petites jambes trapues, bras épais.
+  - Harlow = rectangle : imperméable en long rectangle aux coins arrondis, tête rectangulaire, chapeau à sommet plat, posture raide.
+  - Les poses et animations doivent jouer sur ces formes (Johnny se déhanche et frime, Tony roule et s'agite, Harlow reste droit et rigide).
+  - Le design détaillé de chaque personnage est dans la section 5 et doit être respecté à la lettre. Les maquettes de référence sont dans le dossier `references/` si je les y ai ajoutées.
+- Ambiance sonore : jazz / swing / surf rock des années 60 (musiques libres de droits), sons de voiture, sirènes cartoon.
+- Interface : typographie rétro années 60 (Google Fonts, ex. Bungee, Righteous ou Monoton pour les titres), cartes et menus façon affiches vintage.
 
 ## 4. Stack technique
 
@@ -36,9 +42,14 @@ Johnny Ace, un jeune braqueur débutant accro à l'adrénaline et aux plans parf
 - Interface (HUD, menus) : HTML/CSS par-dessus le canvas.
 - Sauvegarde : `localStorage` (argent, missions terminées, équipe, planque), avec gestion d'erreur si indisponible.
 - Performance : viser 60 images/s sur un MacBook récent. Instancing pour les objets répétés (palmiers, lampadaires, fenêtres), LOD simple, ombres limitées.
-- Contrôles : clavier + souris (ZQSD et WASD, souris pour la caméra). Prévoir la manette plus tard si simple.
+- Contrôles : clavier + souris (ZQSD et WASD, souris pour la caméra) et manette PS5 (DualSense) obligatoire, jouable entièrement à la manette dès le jalon 1.
+  - Utiliser la Gamepad API du navigateur (la DualSense se connecte en Bluetooth ou USB au Mac). Gérer la connexion et la déconnexion à chaud.
+  - Afficher les icônes PlayStation (✕ ○ □ △, L1/R1, L2/R2) dans l'interface et les tutoriels quand la manette est utilisée, et les touches clavier sinon (bascule automatique selon le dernier périphérique utilisé).
+  - Schéma de base : stick gauche = déplacement, stick droit = caméra, ✕ = sauter / action, □ = interagir / monter en voiture, ○ = s'accroupir / discrétion, △ = changer de vue (1re / 3e personne), L2 = viser, R2 = tirer / accélérer en voiture, L2 en voiture = freiner, L1/R1 = changer d'arme, croix directionnelle = roue de commandes pour Tony, Options = menu pause, pavé tactile = plan / carte.
+  - Zone morte réglable sur les sticks, et vibrations (si le navigateur les prend en charge) pendant les tirs, les chocs en voiture et les alarmes.
+  - Tous les menus (planque, tableau des plans, garage, garde-robe) doivent être navigables à la manette.
 
-### Architecture des dossiers
+### Architecture des dossiers proposée
 
 ```
 src/
@@ -54,38 +65,42 @@ src/
   data/        (textes, dialogues, configuration)
 ```
 
-**Point essentiel** : les missions doivent être pilotées par des données. Ajouter un nouveau casse = créer un nouveau fichier dans `missions/` (cible, lieu, gardes, caméras, butin, dialogues, conditions), sans toucher au moteur. Un fichier `missions/README.md` expliquera comment ajouter une mission soi-même.
+Point essentiel : les missions doivent être pilotées par des données. Ajouter un nouveau casse = créer un nouveau fichier dans `missions/` (cible, lieu, gardes, caméras, butin, dialogues, conditions), sans toucher au moteur. Écris un fichier `missions/README.md` qui m'explique comment ajouter une mission moi-même.
 
 ## 5. Histoire et personnages
 
 ### Johnny Ace (le joueur)
 
 Débutant dans le milieu, il veut se faire un nom. Il ne braque pas par besoin, mais par goût du jeu : l'adrénaline, le plaisir de préparer un plan parfait et de le voir fonctionner. Charmeur, sûr de lui, un peu frimeur.
+Design — le gentleman élégant des années 60, façon Rat Pack :
 
-**Design — le gentleman élégant des années 60, façon Rat Pack :**
 - Costume ajusté bleu nuit à fines rayures, chemise blanche, cravate fine.
 - Cheveux bruns, coiffés en arrière.
 - Accessoire fétiche : un chapeau fedora (assorti au costume, avec un ruban), qu'il ajuste d'un geste avant chaque casse.
-- Silhouette élancée, démarche assurée, petit sourire en coin.
+- Forme de base : triangle inversé. Silhouette élancée, démarche assurée, sourire en coin, clin d'œil.
+- Pose de référence : jambes croisées, une main dans la poche, l'autre qui touche le bord du fedora légèrement penché.
 
 ### Tony « Clé » Russo (premier complice)
 
 Ami d'enfance de Johnny. Le technicien : il coupe les alarmes, neutralise les caméras et ouvre les coffres. Bavard, nerveux, drôle, fidèle. Il commente l'action par radio pendant les casses.
+Design — le costaud au grand cœur :
 
-**Design — le costaud au grand cœur :**
 - Carrure massive (épaules larges, contraste fort avec la silhouette fine de Johnny).
 - Blouson en cuir marron ou noir, tee-shirt en dessous, jean.
 - Ceinture à outils bien visible : clés, tournevis, pince coupante, lampe torche.
-- Expression bonhomme, un peu inquiète pendant les casses.
+- Forme de base : boule. Cheveux noirs en bataille, barbe de trois jours, gros nez rond.
+- Expression bonhomme, sourcils inquiets, une goutte de sueur pendant les casses.
+- Pose de référence : sa grosse clé à molette posée sur l'épaule.
 
 ### Inspecteur Frank Harlow (le rival)
 
 Flic obstiné et méthodique, toujours une tasse de café à la main.
+Design — le flic à l'ancienne :
 
-**Design — le flic à l'ancienne :**
 - Long imperméable beige, col relevé.
 - Chapeau assorti, légèrement enfoncé sur les yeux.
-- Visage carré, sourcils froncés, mine fatiguée mais déterminée.
+- Forme de base : rectangle. Visage long et carré, gros sourcils froncés, yeux plissés, favoris gris, mine fatiguée mais déterminée.
+- Pose de référence : raide, il pointe le doigt vers Johnny, le gobelet de café fumant dans l'autre main.
 
 Il apparaît entre les missions (coups de fil, journaux, apparitions sur les lieux) et devient de plus en plus dangereux au fil des casses. Running gag : il arrive toujours juste trop tard.
 
@@ -97,63 +112,155 @@ Il apparaît entre les missions (coups de fil, journaux, apparitions sur les lie
 
 ## 6. Sunset City (la ville)
 
-Une seule grande ville inventée, inspirée de Las Vegas et Miami. Taille raisonnable : quelques quartiers bien remplis plutôt qu'une carte immense et vide. Quartiers prévus (on commence par un seul) :
+Une seule grande ville inventée, inspirée de Las Vegas et Miami. Taille raisonnable : quelques quartiers bien remplis plutôt qu'une carte immense et vide. Cinq quartiers (on commence par le centre-ville, les autres arrivent ensuite) :
 
-1. **Centre-ville** — boutiques, bijouterie, banque, commissariat. (Jalon 1)
-2. **Le Strip** — casinos, hôtels, enseignes au néon. (plus tard)
-3. **Ocean Drive** — plage, promenade, villas, motels. (plus tard)
-4. **Le Port** — entrepôts, docks, mafia. (plus tard)
+1. Centre-ville — banques, bijouteries, boutiques, commissariat. (Jalon 1)
+2. Le Strip — casinos, hôtels, enseignes au néon, et le club de jazz qui cache la planque.
+3. Le Port — docks, entrepôts, contrebande de la mafia, bateaux.
+4. Les beaux quartiers — villas de millionnaires, piscines, collections d'art.
+5. Le quartier populaire — diners, garages, motels, ruelles.
 
 Éléments vivants : cycle jour/nuit (avec les néons qui s'allument le soir), piétons simples qui se promènent, voitures qui circulent, panneaux et enseignes.
+
+### Activités en dehors des casses
+
+- Casino : poker, roulette, machines à sous (mini-jeux simples).
+- Petits boulots louches : livraisons, contrebande, pour gagner de l'argent entre deux casses.
+- Courses de rue : courses de voitures contre des pilotes de la ville.
+- Repérage photo : espionner les cibles et les prendre en photo (les photos alimentent le tableau des plans).
+
+### Véhicules
+
+- Johnny a sa propre voiture, qu'il améliore au garage de la planque (moteur, blindage, couleur), et il peut voler n'importe quel véhicule dans la rue.
+- Types : voitures américaines des années 60 (berlines, décapotables, muscle cars), motos et scooters, utilitaires (camionnette de Tony, camions, taxis), bateaux au port, voitures de police (qui poursuivent et qu'on peut voler).
+- Conduite arcade : dérapages faciles, sensations fun, avec des dégâts visibles (carrosserie cabossée, fumée, phares cassés), mais jamais punitifs.
+
+### Musique et son
+
+- Radio dans les voitures avec plusieurs stations (jazz, surf rock, soul, rock'n'roll) et un animateur qui commente l'actualité des casses de Johnny.
+- Musique dynamique : calme pendant le repérage, tendue pendant le casse, explosive pendant la course-poursuite.
+- Groupe de jazz qui joue réellement dans le club au-dessus de la planque.
+- Voix des personnages : Tony à la radio pendant les missions, Harlow au mégaphone pendant les poursuites (au début, des bulles de texte avec des sons « bla-bla » cartoon suffisent).
 
 ## 7. Boucle de jeu
 
 Chaque casse se joue en trois phases, librement, en open world :
 
-1. **Repérage** : Johnny se promène dans la ville, entre dans le bâtiment visé, observe. Il peut « marquer » des éléments (gardes, caméras, coffres, sorties) avec une touche, comme un appareil photo. Les éléments marqués apparaissent sur le plan du casse.
-2. **Préparation** : à la planque, sur un tableau de liège avec photos et ficelles rouges, le joueur choisit son approche, son équipe et son matériel (déguisement, outils, voiture de fuite).
-3. **Exécution** : le joueur mène le casse comme il veut — discret de nuit, de jour déguisé, ou en force. Ensuite, fuite et course-poursuite avec la police.
+1. Repérage : Johnny se promène dans la ville, entre dans le bâtiment visé, observe. Il peut « marquer » des éléments (gardes, caméras, coffres, sorties) avec une touche, comme un appareil photo. Les éléments marqués apparaissent sur le plan du casse.
+2. Préparation : à la planque, sur un tableau de liège avec photos et ficelles rouges, le joueur choisit son approche, son équipe et son matériel (déguisement, outils, voiture de fuite).
+3. Exécution : le joueur mène le casse comme il veut — discret de nuit, de jour déguisé, ou en force. Ensuite, fuite et course-poursuite avec la police.
 
 Après le casse : récompense en argent, une du journal, gain de réputation.
 
-### Systèmes
+### Caméra
 
-- **Niveau de recherche** (1 à 5 étoiles en forme de badges de police) : monte quand Johnny est repéré, déclenche des policiers à pied puis en voiture, des barrages, et enfin Harlow en personne. On le fait baisser en se cachant hors de vue.
-- **Discrétion** : cônes de vision des gardes et des caméras, indicateur de détection (« ? » puis « ! » au-dessus des têtes), zones d'ombre.
-- **Argent et planque** : améliorer la planque, acheter du matériel et des voitures.
-- **Équipe** : Tony au départ ; plus tard d'autres équipiers (pilote, beau parleur, gros bras), chacun avec un talent qui ouvre de nouvelles approches.
-- **Combat** : volontairement léger et cartoon (coups de poing pour assommer, pas de sang). La discrétion et la fuite priment sur le combat.
+- Au choix du joueur : troisième personne (derrière Johnny) ou première personne, avec une touche pour basculer à tout moment.
+
+### La planque : l'arrière-salle d'un club de jazz
+
+Une base secrète derrière le club de jazz du Strip. Le joueur s'y promène librement, et chaque élément est utilisable, pas juste décoratif :
+
+1. Le mur d'armes rétro : Johnny y prend ses armes et les équipe pour de vrai avant chaque casse.
+2. L'ordinateur à bandes des années 60 : l'outil de piratage (voir plus bas).
+3. Le tableau des plans : photos, fils rouges, plan de la cible ; on y choisit l'approche, l'équipe et le matériel.
+4. L'atelier de Tony : fabrication et amélioration de gadgets.
+5. Le garage secret : voitures de fuite, améliorations de la voiture de Johnny.
+6. La garde-robe de déguisements : costumes pour s'infiltrer (livreur, serveur, agent de sécurité, etc.). La planque s'agrandit et s'améliore avec l'argent des casses.
+
+### Armes
+
+Un mélange de létal et de non létal, pour choisir entre la manière douce et la manière forte à chaque casse :
+
+- Rétro classiques : revolver, mitraillette type Thompson, fusil à pompe.
+- Non létales : pistolet tranquillisant, matraque, grenade fumigène.
+- Rendu cartoon : pas de sang, les ennemis touchés tombent comme dans un dessin animé (étoiles, K.O.). Utiliser des armes bruyantes fait monter le niveau de recherche plus vite.
+
+### L'ordinateur de piratage
+
+Pendant les casses, c'est Tony qui le pilote depuis la camionnette ; Johnny lui donne des ordres (via une roue de commandes). Il permet de :
+
+- couper les caméras et les alarmes à distance ;
+- repérer les gardes sur un plan (affichés sur la mini-carte) ;
+- ouvrir les portes électroniques. Chaque action prend quelques secondes et a un temps de recharge, pour garder de la tension.
+
+### Police et Harlow
+
+- Niveau de recherche en étoiles (1 à 5, comme dans GTA) : plus Johnny fait de bruit, plus il y a de policiers (à pied, en voiture, barrages). On le fait baisser en se cachant hors de vue.
+- Harlow, double menace :
+  - à partir de 3 étoiles, il débarque en personne et poursuit Johnny ;
+  - entre les casses, il enquête : plus Johnny laisse d'indices (témoins, caméras non coupées, voiture repérée), plus Harlow se rapproche de la planque (jauge de « soupçon » visible).
+- Discrétion : cônes de vision des gardes et des caméras, indicateur de détection (« ? » puis « ! » au-dessus des têtes), zones d'ombre.
+
+### Argent du butin
+
+Il sert à tout à la fois : améliorer la planque, débloquer armes et gadgets, acheter voitures et costumes, recruter de nouveaux membres.
+
+### L'équipe
+
+- Tony au départ (technicien, ordinateur, alarmes, coffres simples).
+- Cinq recrues à débloquer : le pilote (fuites et poursuites), la ou le beau-parleur (distraire les gardes, infiltration déguisée), le gros bras (manière forte, neutraliser les gardes), le perceur de coffres (coffres les plus difficiles), le tireur d'élite (couverture depuis les toits).
+- Avant chaque casse, le joueur choisit 2 ou 3 recrues selon son plan. Plus l'équipe est grande, plus il faut partager le butin.
+- Les recrues gagnent de l'expérience à chaque casse et deviennent meilleures dans leur spécialité.
 
 ## 8. Première mission : « Le Coup de la Bijouterie »
 
-- **Cible** : la bijouterie Diamond Row, en plein centre-ville.
-- **Équipe** : Johnny + Tony.
-- **Contenu** : 1 vendeur, 1 garde, 2 caméras, 1 vitrine principale, 1 coffre dans l'arrière-boutique, 1 alarme reliée au commissariat.
-- **Approches possibles** (toutes valides) :
-  - *Nuit, discret* : entrer par la ruelle, Tony coupe l'alarme (mini-jeu de fils), éviter le garde de nuit, ouvrir le coffre.
-  - *Jour, déguisés* : se faire passer pour des clients, Tony neutralise les caméras depuis la camionnette, distraction, vol rapide.
-  - *En force* : on fonce, alarme immédiate, course-poursuite garantie.
-- **Mini-jeux de Tony** : couper les fils de l'alarme, crocheter le coffre (simples, 10-20 secondes).
-- **Fin** : fuite en voiture jusqu'à la planque, une du journal, Harlow arrive sur les lieux et jure d'attraper « le fantôme du centre-ville ».
-- **Tutoriel intégré** : cette mission apprend les bases (déplacement, repérage, marquage, discrétion, conduite, fuite) via les répliques de Tony à la radio.
+- Cible : la bijouterie Diamond Row, en plein centre-ville.
+- Équipe : Johnny + Tony.
+- Contenu : 1 vendeur, 1 garde, 2 caméras, 1 vitrine principale, 1 coffre dans l'arrière-boutique, 1 alarme reliée au commissariat.
+- Approches possibles (toutes valides) :
+  - Nuit, discret : entrer par la ruelle, Tony coupe l'alarme (mini-jeu de fils), éviter le garde de nuit, ouvrir le coffre.
+  - Jour, déguisés : se faire passer pour des clients, Tony neutralise les caméras depuis la camionnette, distraction, vol rapide.
+  - En force : on fonce, alarme immédiate, course-poursuite garantie.
+- Mini-jeux de Tony : couper les fils de l'alarme, crocheter le coffre (simples, 10-20 secondes).
+- Fin : fuite en voiture jusqu'à la planque, une du journal, Harlow arrive sur les lieux et jure d'attraper « le fantôme du centre-ville ».
+- Tutoriel intégré : cette mission apprend les bases (déplacement, repérage, marquage, discrétion, conduite, fuite) via les répliques de Tony à la radio.
 
 ## 9. Plan de développement par jalons
 
-Respecter cet ordre. Chaque jalon doit être jouable.
+Respecte cet ordre. Chaque jalon doit être jouable.
 
-1. **Jalon 1 — Johnny dans la ville** : projet Vite + Three.js + Rapier, un pâté de maisons du centre-ville en style cartoon (formes simples mais belles, toon shading, coucher de soleil), Johnny contrôlable (marcher, courir, sauter) avec son design définitif dès le départ, même si le modèle reste simple, caméra à la troisième personne fluide avec collisions. Objectif : que ce soit déjà agréable de se balader.
-2. **Jalon 2 — Ville vivante** : agrandir le centre-ville, cycle jour/nuit avec néons, piétons simples, mini-carte, musique d'ambiance.
-3. **Jalon 3 — Voitures** : monter dans une voiture vintage, conduite arcade fun (dérapages), trafic simple.
-4. **Jalon 4 — Discrétion** : gardes et caméras avec cônes de vision, indicateur de détection, marquage en mode repérage.
-5. **Jalon 5 — La bijouterie** : intérieur de Diamond Row, mission complète avec les trois approches et les mini-jeux de Tony, dialogues radio.
-6. **Jalon 6 — Police** : niveau de recherche, policiers à pied et en voiture, course-poursuite, se cacher pour perdre la police.
-7. **Jalon 7 — Planque et progression** : planque avec tableau de préparation, argent, réputation, sauvegarde, une de journal après chaque casse, Harlow entre les missions.
-8. **Jalon 8 — Système de missions extensible** : finaliser le format de données des missions, écrire `missions/README.md`, et créer une 2e mission d'exemple courte pour prouver que le système marche.
-9. **Ensuite** : nouveaux quartiers (Strip, Ocean Drive, Port), nouveaux équipiers, nouveaux casses (banque, casino, club de jazz de la mafia…).
+1. Jalon 1 — Johnny dans la ville : projet Vite + Three.js + Rapier, un pâté de maisons du centre-ville en style cartoon (formes simples mais belles, toon shading, coucher de soleil), Johnny contrôlable (marcher, courir, sauter) avec son design définitif (costume bleu nuit à rayures, fedora, cheveux bruns en arrière) dès le départ, même si le modèle reste simple, caméra à la troisième personne fluide avec collisions, contrôle complet au clavier-souris et à la manette PS5. Objectif : que ce soit déjà agréable de se balader.
+2. Jalon 2 — Ville vivante : agrandir le centre-ville, cycle jour/nuit avec néons, piétons simples, mini-carte, musique d'ambiance.
+3. Jalon 3 — Voitures : monter dans une voiture vintage, conduite arcade fun (dérapages), trafic simple.
+4. Jalon 4 — Discrétion : gardes et caméras avec cônes de vision, indicateur de détection, marquage en mode repérage.
+5. Jalon 5 — La bijouterie : intérieur de Diamond Row, mission complète avec les trois approches et les mini-jeux de Tony, dialogues radio.
+6. Jalon 6 — Police : niveau de recherche, policiers à pied et en voiture, course-poursuite, se cacher pour perdre la police.
+7. Jalon 7 — Planque et progression : planque avec tableau de préparation, argent, réputation, sauvegarde, une de journal après chaque casse, Harlow entre les missions.
+8. Jalon 8 — Système de missions extensible : finaliser le format de données des missions, écrire `missions/README.md`, et créer une 2e mission d'exemple courte pour prouver que le système marche.
+9. Ensuite : les autres quartiers, les véhicules supplémentaires (motos, bateaux), les activités (casino, courses, petits boulots), les recrues, la radio, puis les casses suivants.
 
-## 10. Suivi des jalons
+### Ordre des casses (fixe, du plus petit au plus gros)
+
+1. La bijouterie Diamond Row (centre-ville) — tutoriel.
+2. La villa d'un millionnaire et sa collection d'art (beaux quartiers).
+3. Le fourgon blindé, attaqué pendant son trajet en ville.
+4. L'entrepôt de contrebande de la mafia (port).
+5. La salle des coffres de la banque du centre-ville.
+6. Le train de marchandises ou le bateau chargé d'or.
+7. Grand final : la salle de comptage du casino du Strip. D'autres casses pourront être ajoutés ensuite grâce au système de missions.
+
+## 10. Ce que j'attends maintenant
+
+Commence par le jalon 1 :
+
+1. Crée le projet et son architecture.
+2. Crée le fichier `GAME_DESIGN.md` avec le contenu de ce document s'il n'existe pas déjà, pour que tu puisses toujours t'y référer.
+3. Construis le jalon 1 et dis-moi comment le lancer et quoi tester.
+
+## 11. Suivi des jalons
 
 | Jalon | État | Notes |
 |---|---|---|
-| 1 — Johnny dans la ville | ✅ livré | Voir `README.md` (« Ce qui existe ») |
+| 1 — Johnny dans la ville | ✅ livré (v2 : manette PS5, « Formes fortes », vue 1re/3e personne) | Voir `README.md` (« Ce qui existe ») |
 | 2 — Ville vivante | à faire | |
+| 3 — Voitures | à faire | |
+| 4 — Discrétion | à faire | |
+| 5 — La bijouterie | à faire | |
+| 6 — Police | à faire | |
+| 7 — Planque et progression | à faire | |
+| 8 — Système de missions extensible | à faire | |
+
+### Notes de conception (choix faits pendant le développement)
+
+- Les maquettes `references/` ne sont pas encore dans le dépôt : le design des personnages suit le texte de la section 5.
+- Les actions manette qui n'ont pas encore de système derrière (viser, tirer, changer d'arme, roue de Tony, interagir, plan) sont déjà branchées et affichent un petit message « arrive au jalon N » : le schéma de contrôle est complet dès le jalon 1.

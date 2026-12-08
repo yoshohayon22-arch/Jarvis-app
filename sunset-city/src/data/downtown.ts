@@ -30,7 +30,8 @@ export const LAYOUT = {
 } as const;
 
 /** Point d'apparition de Johnny : trottoir sud, face à Diamond Row. */
-export const SPAWN = { x: -2, z: 38.5 };
+// Côté bordure du trottoir sud : la caméra a la place de reculer sans buter sur la façade du café.
+export const SPAWN = { x: -2, z: 36.7 };
 
 /** Zones où l'on ne pose aucun mobilier (vue dégagée sur les lieux importants). */
 export const CLEAR_ZONES = [

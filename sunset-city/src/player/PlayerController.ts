@@ -7,6 +7,7 @@ import { JohnnyModel } from './JohnnyModel';
 const MOVE = {
   walkSpeed: 3.6,
   runSpeed: 7.2,
+  crouchSpeed: 1.8,
   groundAccel: 28,
   airAccel: 9,
   jumpVelocity: 6.6,
@@ -34,9 +35,13 @@ export class PlayerController {
   private velocity = new THREE.Vector3();
   private grounded = true;
   private running = false;
+  /** Accroupi (discrétion) : plus lent, plus bas. Bascule avec ○ / C. */
+  crouching = false;
+  /** Vitesse verticale au dernier atterrissage (lue une fois par le jeu pour les vibrations). */
+  private landingImpact = 0;
   private sinceGrounded = 0;
   private jumpRequested = 99;
-  private facing = Math.PI; // regarde vers le nord au départ
+  facing = Math.PI; // regarde vers le nord au départ
   private prevPos = new THREE.Vector3();
   private currPos = new THREE.Vector3();
   /** Position des pieds, interpolée pour l'affichage. */
@@ -63,19 +68,31 @@ export class PlayerController {
     this.model.root.rotation.y = this.facing;
   }
 
-  /** Appelé une fois par image pour lire les touches « instantanées » (saut). */
+  /** Appelé une fois par image pour lire les actions « instantanées » (saut, accroupi). */
   handleInput(input: Input): void {
-    if (input.wasPressed('Space')) this.jumpRequested = 0;
+    if (input.pressed('jump')) {
+      // Sauter fait se relever.
+      if (this.crouching) this.crouching = false;
+      else this.jumpRequested = 0;
+    }
+    if (input.pressed('crouch')) this.crouching = !this.crouching;
   }
 
-  /** Pas de simulation fixe. `forward` = direction avant de la caméra (au sol). */
-  fixedUpdate(dt: number, input: Input, forward: THREE.Vector3): void {
-    const axis = input.moveAxis();
+  /**
+   * Pas de simulation fixe. `forward` = direction avant de la caméra (au sol).
+   * `lookYaw` : en vue à la 1re personne, Johnny regarde là où regarde la caméra (sinon null).
+   */
+  fixedUpdate(dt: number, input: Input, forward: THREE.Vector3, lookYaw: number | null): void {
+    const axis = input.move();
     const right = new THREE.Vector3(-forward.z, 0, forward.x);
     const wish = new THREE.Vector3().addScaledVector(forward, axis.y).addScaledVector(right, axis.x);
     if (wish.lengthSq() > 1) wish.normalize();
-    const running = input.isDown('ShiftLeft', 'ShiftRight');
-    const target = wish.multiplyScalar(running ? MOVE.runSpeed : MOVE.walkSpeed);
+    // Courir annule l'accroupi.
+    const running = input.sprinting() && wish.lengthSq() > 0.01;
+    if (running) this.crouching = false;
+    const speed = this.crouching ? MOVE.crouchSpeed : running ? MOVE.runSpeed : MOVE.walkSpeed;
+    // Au stick, l'amplitude compte : pousser à moitié = marcher lentement.
+    const target = wish.multiplyScalar(speed);
 
     // Accélération progressive vers la vitesse voulue (plus molle en l'air).
     const accel = (this.grounded ? MOVE.groundAccel : MOVE.airAccel) * dt;
@@ -101,7 +118,9 @@ export class PlayerController {
     this.controller.computeColliderMovement(this.collider, desired);
     const moved = this.controller.computedMovement();
     const wasRising = this.velocity.y > 0;
+    const wasGrounded = this.grounded;
     this.grounded = this.controller.computedGrounded();
+    if (this.grounded && !wasGrounded) this.landingImpact = Math.max(this.landingImpact, -this.velocity.y);
     if (this.grounded && this.velocity.y < 0) this.velocity.y = -1;
     // Tête qui touche un plafond : on arrête la montée.
     if (wasRising && moved.y < desired.y * 0.5) this.velocity.y = Math.min(this.velocity.y, 0);
@@ -117,8 +136,10 @@ export class PlayerController {
     this.prevPos.copy(this.currPos);
     this.currPos.set(next.x, next.y - FEET_OFFSET, next.z);
 
-    // Johnny se tourne vers sa direction de déplacement.
-    if (target.lengthSq() > 0.01) {
+    // Johnny se tourne vers sa direction de déplacement (ou vers le regard en vue subjective).
+    if (lookYaw !== null) {
+      this.facing = lookYaw;
+    } else if (target.lengthSq() > 0.01) {
       const want = Math.atan2(target.x, target.z);
       let diff = want - this.facing;
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
@@ -137,7 +158,15 @@ export class PlayerController {
       grounded: this.grounded,
       verticalVelocity: this.velocity.y,
       running: this.running,
+      crouching: this.crouching,
     });
+  }
+
+  /** Renvoie (une seule fois) la vitesse de chute du dernier atterrissage, en m/s. */
+  consumeLanding(): number {
+    const v = this.landingImpact;
+    this.landingImpact = 0;
+    return v;
   }
 
   get position(): THREE.Vector3 {

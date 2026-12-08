@@ -57,7 +57,7 @@ export const CONFIG = {
   /** Limite de résolution pour garder 60 i/s sur écran Retina. */
   maxPixelRatio: 1.5,
   /** Épaisseur des contours cartoon en pixels. */
-  outlineThickness: 1.0,
+  outlineThickness: 1.45,
   /** Sensibilité de la souris (radians par pixel). */
   mouseSensitivity: 0.0024,
 } as const;

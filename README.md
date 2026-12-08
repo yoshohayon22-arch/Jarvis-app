@@ -33,3 +33,7 @@ npm run dev                  # http://localhost:3000
 - Clés et jetons uniquement dans les variables d'environnement Vercel ou chiffrés en base — jamais dans le code ni sur GitHub.
 - Chabbat et Yom Tov (Hebcal, Genève) bloquent l'agenda.
 - Écoles : jamais d'information inventée ; « non trouvé » si une donnée manque, avec les sources.
+
+## Autre projet du dépôt
+
+- [`sunset-city/`](sunset-city/) — jeu de braquage cartoon 3D dans le navigateur (projet indépendant, voir son README).

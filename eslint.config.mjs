@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Le jeu Sunset City est un projet Vite indépendant (son propre tsconfig).
+    "sunset-city/**",
   ]),
 ]);
 

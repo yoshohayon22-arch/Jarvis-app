@@ -50,6 +50,9 @@ export const SPOTS = {
 };
 
 /** Où Johnny arrive à la planque après un coup (devant le tableau), et son orientation. */
+/** Où rapporter le butin : sur le trottoir devant la porte du Moonlight Jazz (toutes les missions). */
+export const HIDEOUT = { x: -49.6, z: -11, radius: 3.2, label: 'Moonlight Jazz (planque)' };
+
 export const HIDEOUT_ARRIVAL = { x: -66.9, z: -11, facing: -Math.PI / 2 };
 
 /** Harlow en planque devant le club (soupçon élevé) : sur le trottoir d'en face, le journal à la main. */

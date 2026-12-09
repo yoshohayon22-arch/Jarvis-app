@@ -1,16 +1,20 @@
 import type { Input } from '../core/Input';
 import { hint, key, pad } from './Glyphs';
 import { dollars } from './HeistHUD';
+import { findMission } from '../missions';
 
 /**
  * La une du journal qui tournoie à l'écran à la fin d'un coup (jalon 5), façon film noir.
  * Le titre dépend de la manière : discrète, déguisée ou en force ; il change quand on rejoue
- * le coup (jalon 7), et la citation de Harlow suit son soupçon.
+ * le coup (jalon 7), et la citation de Harlow suit son soupçon. Les titres sont écrits dans
+ * chaque fichier de mission (jalon 8) ; il y a un titre générique pour les manières oubliées.
  */
 
 export type Approach = 'discret' | 'deguise' | 'force';
 
 export interface FrontPage {
+  /** La mission (`MissionDef.id`) : ses titres. */
+  heist: string;
   approach: Approach;
   /** Butin total, en dollars. */
   loot: number;
@@ -25,15 +29,26 @@ export interface FrontPage {
 }
 
 /** Titre de la une (pour les coupures de presse du tableau des plans). */
-export function headline(approach: Approach, count = 1): string {
-  return count > 1 ? REPEAT[approach].title : HEADLINES[approach].title;
+export function headline(heist: string, approach: Approach, count = 1): string {
+  return pageFor(heist, approach, count).title;
 }
 
-/** Quand le même coup est rejoué : la presse s'agace. */
+/** La une d'un coup : celle de la mission, sinon la générique ; la version « encore ! » si rejoué. */
+function pageFor(heist: string, approach: Approach, count: number): { title: string; sub: string; body: string } {
+  const m = findMission(heist);
+  const place = m?.place ?? 'Sunset City';
+  const fill = (t: string) => t.replace(/\{lieu\}/g, place).replace(/\{n\}/g, String(count));
+  const base = m?.headlines?.[approach] ?? HEADLINES[approach];
+  const rep = m?.repeat?.[approach] ?? REPEAT[approach];
+  const h = count > 1 ? { ...base, title: rep.title, sub: rep.sub } : base;
+  return { title: fill(h.title).toUpperCase(), sub: fill(h.sub), body: fill(h.body) };
+}
+
+/** Quand le même coup est rejoué : la presse s'agace (titres génériques). */
 const REPEAT: Record<Approach, { title: string; sub: string }> = {
-  discret: { title: 'LE FANTÔME A ENCORE FRAPPÉ', sub: 'Diamond Row dévalisée pour la {n}e fois… toujours sans une trace' },
-  deguise: { title: 'LE MOUSTACHU EST REVENU !', sub: 'Pour la {n}e fois, un « client charmant » vide la joaillerie' },
-  force: { title: 'DIAMOND ROW ENCORE PILLÉE', sub: '{n}e attaque : les assureurs ne répondent plus au téléphone' },
+  discret: { title: 'LE FANTÔME A ENCORE FRAPPÉ', sub: '{lieu} dévalisé pour la {n}e fois… toujours sans une trace' },
+  deguise: { title: 'LE MOUSTACHU EST REVENU !', sub: 'Pour la {n}e fois, un « client charmant » fait le coup' },
+  force: { title: 'ENCORE UN CASSE À {lieu}', sub: '{n}e attaque : les assureurs ne répondent plus au téléphone' },
 };
 
 /** La citation de Harlow, selon ce qu'il soupçonne. */
@@ -52,24 +67,23 @@ function dateOf(day: number): string {
   return `${DAYS[(d.getDay() + 6) % 7]} ${d.getDate()} ${MONTHS[d.getMonth() - 7] ?? 'août'} 1962`;
 }
 
+/** Unes génériques (une mission peut écrire les siennes : `MissionDef.headlines`). `{lieu}` = le lieu. */
 const HEADLINES: Record<Approach, { title: string; sub: string; body: string }> = {
   discret: {
-    title: 'LE FANTÔME DE DIAMOND ROW',
-    sub: 'Le Cœur de Sunset s\'est volatilisé… sans une seule trace',
-    body: 'Ni effraction visible, ni témoin, ni alarme : au petit matin, le coffre de la célèbre joaillerie '
-      + 'était vide. « Les fils de l\'alarme ont été coupés comme par un chirurgien », confie un policier.',
+    title: 'LE FANTÔME FRAPPE ENCORE',
+    sub: 'Cambriolage sans une trace à {lieu}',
+    body: 'Ni effraction visible, ni témoin, ni alarme : au petit matin, tout avait disparu. '
+      + '« Du travail de professionnel », reconnaît un policier.',
   },
   deguise: {
     title: 'VOLÉ EN PLEIN JOUR !',
-    sub: 'Un « client moustachu » repart avec le Cœur de Sunset',
-    body: 'Le vendeur, M. Mortimer, se souvient d\'un homme très poli, à lunettes et moustache. '
-      + '« Il a demandé le prix d\'une bague, puis il a disparu. Le coffre aussi, apparemment. »',
+    sub: 'Un « client moustachu » dévalise {lieu}',
+    body: 'Les témoins se souviennent d\'un homme très poli, à lunettes et moustache. Puis plus rien.',
   },
   force: {
-    title: 'COUP DE FORCE À DIAMOND ROW',
+    title: 'COUP DE FORCE À {lieu}',
     sub: 'Alarmes hurlantes, police sur les dents : le voleur s\'est envolé',
-    body: 'Sirènes, gardes en alerte et voitures de patrouille n\'y ont rien fait : le cambrioleur a filé '
-      + 'avant le bouclage du quartier. Le Cœur de Sunset reste introuvable.',
+    body: 'Sirènes et voitures de patrouille n\'y ont rien fait : le cambrioleur a filé avant le bouclage du quartier.',
   },
 };
 
@@ -91,10 +105,7 @@ export class Newspaper {
 
   /** Affiche la une ; la promesse se résout quand le joueur la ferme. */
   show(page: FrontPage): Promise<void> {
-    const count = page.count ?? 1;
-    const base = HEADLINES[page.approach];
-    const rep = REPEAT[page.approach];
-    const h = count > 1 ? { ...base, title: rep.title, sub: rep.sub.replace('{n}', String(count)) } : base;
+    const h = pageFor(page.heist, page.approach, page.count ?? 1);
     const sus = page.suspicion ?? 0;
     const quote = QUOTES[sus >= 60 ? 2 : sus >= 30 ? 1 : 0];
     this.wrap.innerHTML = `

@@ -1,0 +1,155 @@
+# Ajouter une mission
+
+Une mission tient dans **un fichier de données** de ce dossier, plus **une ligne** dans
+`index.ts`. Le moteur (`src/heists/Heist.ts`) ne connaît aucune mission en particulier : il lit
+le `MissionDef` et en déduit tout le reste.
+
+- l'intérieur 3D : murs, portes, sols, lampes, butin, décor, collisions ;
+- la zone de discrétion : gardes, caméras, veilleuses ;
+- la fiche du tableau des plans, avec son plan et les approches possibles ;
+- la camionnette de Tony, garée devant la cible choisie ;
+- les répliques radio, les objectifs, la une du journal et le bilan ;
+- la sauvegarde : réussites, cible choisie, plan et dernier coup pour Harlow.
+
+Exemple complet et court : **`disquaire.ts`** (« Le Saxophone d'or »). Il ne contient aucune
+ligne de code 3D.
+
+```
+src/missions/
+├── types.ts            ← le format (MissionDef et ses morceaux), commenté champ par champ
+├── index.ts            ← le registre : MISSIONS = [BIJOUTERIE, DISQUAIRE]
+├── disquaire.ts        ← mission « données seules » (intérieur standard)
+├── bijouterie.ts       ← mission avec un intérieur sur mesure (hook buildInterior)
+└── bijouterie.decor.ts ← cet intérieur sur mesure
+```
+
+## En 6 étapes
+
+### 1. Choisir un bâtiment
+
+Prends un bâtiment de `src/data/downtown.ts` dont la façade est au **nord ou au sud** (`facing: 'N'`
+ou `'S'`), puis ajoute-lui `interior: 4.8`. Le rez-de-chaussée est alors creux, et sa vitrine laisse
+voir l'intérieur. La façade donne sur la rue et l'arrière sur la ruelle : c'est par là qu'on
+entre en douce.
+
+Toutes les coordonnées sont en **mètres, dans le repère du monde** : X vers l'est, Z vers le sud.
+Les angles `facing` et `rot` suivent cette convention :
+
+| angle   | regarde vers |
+|---------|--------------|
+| `0`     | le sud (+Z)  |
+| `π/2`   | l'est (+X)   |
+| `π`     | le nord (−Z) |
+| `-π/2`  | l'ouest (−X) |
+
+> Astuce : en `npm run dev`, tape `__game.player.position` dans la console du navigateur pour
+> lire la position de Johnny. C'est le plus simple pour placer un garde, un meuble ou la camionnette.
+
+### 2. Copier `disquaire.ts`
+
+Copie `disquaire.ts` en `monCoup.ts`, puis renomme la constante (`export const MON_COUP: MissionDef`).
+Remplis les champs suivants :
+
+| champ | rôle |
+|-------|------|
+| `id` | identifiant unique, utilisé pour la sauvegarde et la zone de discrétion. **Ne plus le changer** une fois publié. |
+| `title`, `district`, `place`, `prize` | textes du tableau des plans, du bilan et des répliques (`{lieu}` = `place`) |
+| `rep` | réputation à partir de laquelle Tony propose le coup |
+| `icon` | icône de la mini-carte et de la fiche |
+| `approaches` | `'discret'`, `'deguise'`, `'force'` ; `'deguise'` n'a de sens qu'avec `hours` |
+| `building` | l'`id` du bâtiment choisi à l'étape 1 |
+| `hours` | heures d'ouverture ; sans elles, la boutique est toujours fermée |
+
+### 3. Décrire la coque et le butin
+
+- **`shell`** : épaisseur des murs, sol et plafond. Indique aussi :
+  - la **porte de service** dans le mur arrière (`at` = sa position en x) ;
+  - une **cloison** facultative entre la boutique et la réserve, avec un passage et un panneau ;
+  - les sols (`damier`, `parquet`, `beton`, `moquette`), les couleurs et les plafonniers.
+- **`alarm`** : le boîtier d'alarme, sur le mur extérieur côté ruelle, près de la porte de service.
+- **`loot`** : liste du butin. **Exactement un** élément a `target: true` : c'est l'objet à
+  rapporter à la planque pour réussir le coup. Il y a quatre types :
+
+  | `kind` | ce qui se passe |
+  |--------|-----------------|
+  | `safe` | coffre-fort : mini-jeu de la molette (`facing` = côté de la porte) |
+  | `showcase` | vitrine basse : on découpe le verre en maintenant E |
+  | `pedestal` | objet seul sous une cloche de verre, sur un socle |
+  | `grab` | à ramasser en maintenant E (bac, tiroir, étagère) |
+
+  `item` choisit l'objet modélisé : `jewels`, `diamond`, `sax`, `records`, `cash`, `gold` ou `trophy`.
+  `mark` rend l'objet photographiable et l'affiche sur le plan du tableau.
+- **`props`** (facultatif) : le décor, pris dans un catalogue : `counter`, `register`, `shelf`,
+  `recordBin`, `crate`, `desk`, `plant`, `poster` (avec `text`), `speaker`, `rug`, `sofa`, `lamp`.
+  Les meubles ont des collisions.
+
+### 4. La zone de discrétion
+
+`zone` reprend le format de `src/data/stealth.ts`.
+
+- **Le rectangle** : en général, l'intérieur moins l'épaisseur des murs.
+- **`entrances`** : l'endroit où le garde raccompagne Johnny, en général la porte de service vers
+  la ruelle (`outX`, `outZ` pointent vers l'extérieur).
+- **`lights`** : les veilleuses ; on y est visible la nuit.
+- **`portals`** : les passages de la cloison, pour que les gardes la traversent.
+- **`guards`** : chaque garde a une ronde (`route`), avec ses pauses (`wait`) et la direction où il regarde (`look`).
+- **`cameras`** : position, direction, balayage et période.
+
+La zone est enregistrée automatiquement : il n'y a rien à ajouter dans `stealth.ts`.
+
+### 5. Tony, Harlow, la diversion, les textes
+
+- **`contact`** : l'emplacement de la camionnette dans la rue, devant la boutique, et la place
+  où Tony attend sur le trottoir.
+- **`harlow`** : l'endroit où l'inspecteur fait les cent pas, sur le trottoir, après le coup.
+- **`diversion`** : les points où Tony fait diversion. `day` (devant la vitrine) ne sert que
+  s'il y a des heures d'ouverture ; `night` (le point le plus loin de Johnny) sert de nuit.
+- **`lines`** : seule l'`intro` est obligatoire. Les autres répliques ont une version générique dans
+  `src/heists/lines.ts` (`DEFAULT_LINES`), où `{lieu}` est remplacé par `place`. Surcharge celles
+  qui comptent pour l'histoire : `safeOpen`, `harlow`, `harlowHint`, `nightClosed`, `objArmed`…
+- **`headlines`** et **`repeat`** : la une du journal pour chaque approche, et pour les coups
+  répétés (`{n}` = le nombre de fois). Il y a des titres génériques pour ce qui manque.
+
+### 6. L'enregistrer
+
+```ts
+// src/missions/index.ts
+import { MON_COUP } from './monCoup';
+export const MISSIONS: MissionDef[] = [BIJOUTERIE, DISQUAIRE, MON_COUP];
+```
+
+Pour transformer un des coups « à venir » du tableau (`FUTURE` dans `src/data/progress.ts` :
+`villa`, `fourgon`, `casino`, `banque`), reprends le même `id` : la mission remplace
+automatiquement la fiche grisée.
+
+C'est fini. Lance `npm run dev`, monte la réputation si besoin
+(`__game.progress.data.reputation = 500`), puis choisis le coup au tableau des plans de la planque.
+Tony se gare devant la boutique.
+
+## Aller plus loin : un intérieur sur mesure
+
+Quand l'intérieur standard ne suffit pas (la bijouterie, avec ses vitrines en arc et son comptoir
+en marbre), ajoute le hook `buildInterior` :
+
+```ts
+buildInterior: ({ scene, physics, mission }) => new MonDecor(scene, physics, mission),
+```
+
+`MonDecor` implémente l'interface `MissionInterior` de `types.ts` :
+- `serviceDoor` ;
+- `setOpen`, `isTaken` / `take`, `isUnlocked` / `unlock` ;
+- `setAlarmCut`, `reset`, `update`.
+
+Les outils communs (porte animée, `Builder`, textures damier et parquet, vitres) sont dans
+`src/heists/InteriorKit.ts`. Prends `bijouterie.decor.ts` comme modèle.
+
+## Vérifier
+
+- `npm run build` doit passer, avec TypeScript strict.
+- En jeu, vérifie :
+  - Tony est garé devant la bonne boutique ;
+  - le boîtier d'alarme réagit (E) ;
+  - la porte de service s'ouvre ou se force ;
+  - chaque butin affiche son invitation ;
+  - la cible déclenche la fanfare ;
+  - à la planque, la une puis le bilan s'affichent, et Harlow attend devant la boutique.

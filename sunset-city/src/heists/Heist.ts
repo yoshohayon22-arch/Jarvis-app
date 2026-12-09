@@ -3,7 +3,6 @@ import type { Physics } from '../core/Physics';
 import type { Input } from '../core/Input';
 import type { AudioSystem } from '../core/Audio';
 import { PAD, type PadButton } from '../core/Gamepad';
-import { toon } from '../core/Toon';
 import type { HUD } from '../ui/HUD';
 import type { HeistHUD, WheelDir, WheelSlot } from '../ui/HeistHUD';
 import { Newspaper, type Approach } from '../ui/Newspaper';
@@ -11,43 +10,47 @@ import type { TimeOfDay } from '../world/TimeOfDay';
 import type { Stealth } from '../stealth/Stealth';
 import type { StealthZoneDef } from '../data/stealth';
 import { CharacterModel } from '../characters/CharacterModel';
-import {
-  ALARM_BOX, CREW, HIDEOUT, LINES, MAIN_SHOWCASE, SAFE, SHOP, SHOWCASES, TONY_SPOT, VAN, type LootDef,
-} from '../data/jewelry';
-import { JewelryInterior } from './JewelryInterior';
+import { HIDEOUT, HIDEOUT_ARRIVAL } from '../data/hideout';
+import type { HeistOutcome } from '../hideout/Progress';
+import { hint, key, pad } from '../ui/Glyphs';
+import type { LootDef, MissionDef, MissionInterior, MissionLines } from '../missions/types';
+import { MISSIONS } from '../missions';
+import { missionLines } from './lines';
+import { StandardInterior } from './StandardInterior';
 import { TonyVan } from './TonyVan';
 import { Minigames } from './Minigames';
-import { hint, key, pad } from '../ui/Glyphs';
-import { HIDEOUT_ARRIVAL } from '../data/hideout';
-import type { HeistOutcome } from '../hideout/Progress';
+import { buildDisguise, fitToHead } from './Disguise';
+import { BUILDINGS } from '../data/downtown';
 
 /**
- * Le Coup de la Bijouterie (jalon 5) : la première vraie mission.
+ * Le moteur des casses (jalon 5, rendu générique au jalon 8). Il ne connaît aucune mission :
+ * il lit les fichiers de `src/missions/` (voir `missions/README.md`).
  *
- * Déroulé : on parle à Tony (camionnette devant Diamond Row) → on repère, on choisit son
- * approche → on vole le Cœur de Sunset dans le coffre → on file à la planque (Moonlight Jazz)
- * → une du journal, et l'inspecteur Harlow vient rôder devant la boutique.
+ * Déroulé de chaque mission : on parle à Tony (sa camionnette est garée devant la cible choisie
+ * au tableau des plans) → on repère, on choisit son approche → on prend la cible → on file à
+ * la planque (Moonlight Jazz) → une du journal, et l'inspecteur Harlow vient rôder sur les lieux.
  *
  * Trois approches, sans les imposer :
- *  - nuit, discrète : boutique fermée, alarme branchée. On coupe les fils du boîtier (ruelle),
- *    Tony ouvre la porte de service, on évite le garde de nuit et la caméra, on crochète le coffre ;
- *  - jour, déguisée : boutique ouverte, on entre en client (lunettes + moustache). Derrière le
- *    comptoir et dans l'arrière-boutique, c'est interdit : diversion de Tony, caméras coupées ;
- *  - en force : on force la porte ou on découpe une vitrine sous leur nez. L'alarme part au
- *    commissariat : deux étoiles de recherche (jalon 6), il faut semer la police avant de
- *    rentrer à la planque.
- *
- * Toutes les données (positions, prix, répliques) sont dans `data/jewelry.ts`.
+ *  - nuit, discrète : c'est fermé, l'alarme est branchée. On coupe les fils du boîtier, Tony
+ *    ouvre la porte de service, on évite les gardes et les caméras ;
+ *  - jour, déguisée (si la boutique a des heures d'ouverture) : on entre en client. Les zones
+ *    réservées sont interdites : diversion de Tony, caméras coupées ;
+ *  - en force : on force la porte, on casse les vitrines. L'alarme part au commissariat (deux
+ *    étoiles, jalon 6) : il faut semer la police avant de rentrer à la planque.
  */
 
-const ZONE_ID = 'bijouterie';
-const SHOP_CENTER = new THREE.Vector3(-2, 2, 10);
 /** Au-delà de cette « vigilance », Johnny est surpris : mini-jeu ou action interrompus. */
 const SURPRISED = 0.6;
-/** Où l'inspecteur Harlow fait les cent pas, après le coup. */
-const HARLOW_SPOT = { x: -5.2, z: 19.8 };
 
-/** Ce dont la mission a besoin du reste du jeu. */
+/** Commandes de Tony (roue) : durée de l'effet, temps de préparation et de recharge, en secondes. */
+export const CREW = {
+  cameras: { delay: 3, duration: 30, cooldown: 45, radius: 45 },
+  diversion: { delay: 2, duration: 14, cooldown: 40 },
+  door: { delay: 4, cooldown: 10, range: 6 },
+  scan: { delay: 2, duration: 20, cooldown: 50 },
+};
+
+/** Ce dont le moteur a besoin du reste du jeu. */
 export interface HeistHost {
   scene: THREE.Scene;
   physics: Physics;
@@ -65,13 +68,17 @@ export interface HeistHost {
   placeJohnny: (x: number, z: number, facing: number) => void;
   /** Étoiles de recherche de la police (0 = tranquille). */
   wanted: () => number;
-  /** Combien de fois le coup a déjà été réussi (sauvegarde, jalon 7). */
-  timesDone: () => number;
+  /** Combien de fois un coup a déjà été réussi (sauvegarde, jalon 7). */
+  timesDone: (mission: string) => number;
   /** Matériel acheté au tableau des plans. */
   hasGear: (id: 'stetho' | 'schema' | 'brouilleur' | 'plaques') => boolean;
-  /** Approche choisie au tableau des plans (ou null). */
-  plan: () => Approach | null;
-  /** Harlow planque devant le club : il n'est pas devant la bijouterie. */
+  /** Approche choisie au tableau des plans pour ce coup (ou null). */
+  plan: (mission: string) => Approach | null;
+  /** Le coup choisi au tableau des plans (Tony gare sa camionnette devant). */
+  target: () => string;
+  /** Le dernier coup réussi (Harlow y fait les cent pas), ou null. */
+  lastHeist: () => string | null;
+  /** Harlow planque devant le club : il n'est pas sur les lieux d'un coup. */
   harlowAway: () => boolean;
   /** Coup réussi : la progression fait les comptes (une du journal et bilan ensuite). */
   complete: (o: HeistOutcome, time: string) => Promise<void>;
@@ -97,26 +104,50 @@ interface Interaction {
   run: () => void;
 }
 
-export class JewelryHeist {
-  readonly interior: JewelryInterior;
+/** Une mission installée dans la ville : ses données, son intérieur, et ce qu'on en déduit. */
+interface Site {
+  def: MissionDef;
+  lines: MissionLines;
+  interior: MissionInterior;
+  /** Emprise du rez-de-chaussée. */
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+  /** Centre (pour couper les caméras du coin, et les conseils de Tony). */
+  center: THREE.Vector3;
+  /** +1 si la façade (la rue) est au sud, -1 au nord. */
+  dir: 1 | -1;
+  /** Porte de service : milieu, et plan du mur arrière. */
+  door: { x: number; z: number };
+  target: LootDef;
+  open: boolean;
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+export class Heist {
   readonly van: TonyVan;
   readonly harlow: CharacterModel;
   readonly minigames: Minigames;
   readonly newspaper: Newspaper;
+  /** Toutes les missions du jeu, installées dans la ville. */
+  private readonly sites: Site[];
+  /** La mission ciblée (celle de la camionnette) ou en cours. */
+  private site: Site;
 
   /** La mission est en cours (Tony a donné le plan). */
   active = false;
-  /** Boutique ouverte (de 8 h à 20 h). */
-  open = true;
   disguised = false;
   alarmCut = false;
-  hasHeart = false;
+  /** La cible est dans la poche de Johnny. */
+  hasTarget = false;
   loot = 0;
   /** Coup déjà réussi une fois (sauvegardé). */
   completed = false;
 
   private alarmEver = false;
-  private heartByDay = false;
+  private targetByDay = false;
   /** Plus haut niveau de recherche pendant la tentative. */
   private maxStars = 0;
   /** Une caméra allumée a repéré Johnny pendant la tentative. */
@@ -141,53 +172,106 @@ export class JewelryHeist {
 
   constructor(private readonly host: HeistHost) {
     const { scene, physics, stealth } = host;
-    this.interior = new JewelryInterior(scene, physics);
-    this.van = new TonyVan(scene, physics, host.styleId());
+    this.sites = MISSIONS.map((def) => this.install(def));
+    this.site = this.siteFor(host.target());
+    this.van = new TonyVan(scene, physics, host.styleId(), this.site.def.contact);
     this.harlow = new CharacterModel('harlow', host.styleId());
-    this.harlow.root.position.set(HARLOW_SPOT.x, 0.15, HARLOW_SPOT.z);
     scene.add(this.harlow.root);
     this.minigames = new Minigames(host.hud.root, host.audio);
     this.newspaper = new Newspaper(host.hud.root);
     this.disguise = buildDisguise();
     host.ui.onLine = () => host.audio.radioBlip();
 
-    // Ce qu'on peut photographier pendant le repérage.
-    stealth.addMarkable('coffre', 'Coffre', new THREE.Vector3(SAFE.x, 1.1, SAFE.z + 0.5), 1.0);
-    stealth.addMarkable('vitrine', 'Vitrine principale', new THREE.Vector3(MAIN_SHOWCASE.x, 1.4, MAIN_SHOWCASE.z), 0.8);
-    stealth.addMarkable('alarme', 'Boîtier d\'alarme', new THREE.Vector3(ALARM_BOX.x, ALARM_BOX.y, ALARM_BOX.z - 0.1), 0.6);
-    stealth.addMarkable('porte-service', 'Porte de service', new THREE.Vector3(SHOP.backDoor.x, 1.4, SHOP.z0 - 0.05), 0.9);
-    stealth.addMarkable('porte-entree', 'Porte d\'entrée', new THREE.Vector3(SHOP.frontDoor.x, 1.4, SHOP.z1 + 0.05), 0.9);
-
-    // De jour, la boutique est un lieu public… sauf derrière le comptoir et dans la réserve,
-    // ou si Johnny vient sans déguisement pendant la mission (le garde le reconnaît).
+    // De jour, une boutique est un lieu public… sauf ses zones réservées et l'arrière-boutique,
+    // ou si Johnny vient sans déguisement pendant la mission (on le reconnaît).
     stealth.isPrivate = (zone: StealthZoneDef, p: THREE.Vector3) => {
-      if (zone.id !== ZONE_ID || !this.open) return true;
-      if (p.z < SHOP.partitionZ || p.x > SHOP.counter.x + 0.25) return true;
-      return this.active && !this.disguised;
+      const s = this.sites.find((x) => x.def.zone.id === zone.id);
+      if (!s || !s.open) return true;
+      const part = s.def.shell.partition;
+      if (part && (p.z - part.at) * s.dir < 0) return true;
+      if (s.def.privateAreas?.some((a) => p.x > a.x0 && p.x < a.x1 && p.z > a.z0 && p.z < a.z1)) return true;
+      return this.active && this.site === s && !this.disguised;
     };
 
-    this.completed = host.timesDone() > 0;
-    this.harlow.root.visible = this.harlowHere();
-    this.applyOpen(this.isOpenHour(), true);
+    this.completed = host.timesDone(this.site.def.id) > 0;
+    this.placeHarlow();
+    for (const s of this.sites) this.applyOpen(s, this.isOpenHour(s), true);
+  }
+
+  /** Construit l'intérieur d'une mission et ses repères photographiables. */
+  private install(def: MissionDef): Site {
+    const { scene, physics, stealth } = this.host;
+    const bld = BUILDINGS.find((b) => b.id === def.building);
+    if (!bld) throw new Error(`Mission ${def.id} : bâtiment « ${def.building} » introuvable.`);
+    const target = def.loot.find((l) => l.target);
+    if (!target) throw new Error(`Mission ${def.id} : aucun butin n'a « target: true ».`);
+    const interior = def.buildInterior ? def.buildInterior({ scene, physics, mission: def }) : new StandardInterior(scene, physics, def);
+    const dir: 1 | -1 = bld.facing === 'S' ? 1 : -1;
+    const backZ = dir > 0 ? bld.z0 : bld.z1;
+    const s: Site = {
+      def, lines: missionLines(def), interior, x0: bld.x0, x1: bld.x1, z0: bld.z0, z1: bld.z1,
+      center: new THREE.Vector3((bld.x0 + bld.x1) / 2, 2, (bld.z0 + bld.z1) / 2), dir,
+      door: { x: def.shell.serviceDoor.at, z: backZ }, target, open: false,
+    };
+    // Ce qu'on peut photographier pendant le repérage.
+    for (const l of def.loot) {
+      if (l.mark) stealth.addMarkable(`${def.id}:${l.id}`, l.mark, new THREE.Vector3(l.x, l.kind === 'safe' ? 1.1 : 1.4, l.z), l.kind === 'safe' ? 1.0 : 0.8);
+    }
+    stealth.addMarkable(`${def.id}:alarme`, 'Boîtier d\'alarme', new THREE.Vector3(def.alarm.x, def.alarm.y, def.alarm.z), 0.6);
+    stealth.addMarkable(`${def.id}:porte-service`, 'Porte de service', new THREE.Vector3(s.door.x, 1.4, backZ - dir * 0.05), 0.9);
+    return s;
+  }
+
+  private siteFor(id: string): Site {
+    return this.sites.find((s) => s.def.id === id) ?? this.sites[0];
   }
 
   /* ------------------------------------------------------------------ */
   /* État                                                                */
   /* ------------------------------------------------------------------ */
 
-  /** Harlow fait les cent pas devant la boutique (après un premier coup, sauf s'il planque au club). */
-  private harlowHere(): boolean {
-    return this.completed && !this.active && !this.host.harlowAway();
+  /** La mission ciblée ou en cours (pour le jeu et les tests). */
+  get mission(): MissionDef {
+    return this.site.def;
   }
 
-  private isOpenHour(): boolean {
-    const h = this.host.time.hours;
-    return h >= SHOP.opens && h < SHOP.closes;
+  /** Boutique de la mission ciblée ouverte ? */
+  get open(): boolean {
+    return this.site.open;
+  }
+
+  private get lines(): MissionLines {
+    return this.site.lines;
+  }
+
+  /** Harlow fait les cent pas devant le lieu du dernier coup (sauf s'il planque au club). */
+  private harlowSite(): Site | null {
+    const id = this.host.lastHeist();
+    return id ? this.sites.find((s) => s.def.id === id) ?? null : null;
+  }
+
+  private harlowHere(): boolean {
+    return !!this.harlowSite() && !this.active && !this.host.harlowAway();
+  }
+
+  private placeHarlow(): void {
+    const s = this.harlowSite();
+    if (s) {
+      this.harlow.root.position.set(s.def.harlow.x, 0.15, s.def.harlow.z);
+      this.harlow.root.rotation.y = s.def.harlow.facing ?? Math.PI;
+    }
+    this.harlow.root.visible = this.harlowHere();
+  }
+
+  private isOpenHour(s: Site): boolean {
+    const h = s.def.hours;
+    const t = this.host.time.hours;
+    return !!h && t >= h.opens && t < h.closes;
   }
 
   /** Alarme branchée : boutique fermée et fils intacts. */
   get armed(): boolean {
-    return !this.open && !this.alarmCut;
+    return !this.site.open && !this.alarmCut;
   }
 
   /** Un mini-jeu, la roue ou la une du journal occupent Johnny. */
@@ -199,16 +283,16 @@ export class JewelryHeist {
     return this.minigames.active;
   }
 
-  private inside(p: THREE.Vector3): boolean {
-    return p.x > SHOP.x0 && p.x < SHOP.x1 && p.z > SHOP.z0 && p.z < SHOP.z1;
+  private inside(p: THREE.Vector3, s = this.site): boolean {
+    return p.x > s.x0 && p.x < s.x1 && p.z > s.z0 && p.z < s.z1;
   }
 
-  /** Ouvre ou ferme la boutique (vendeur, ronde du garde, porte, lumières). */
-  private applyOpen(open: boolean, force = false): void {
-    if (open === this.open && !force) return;
-    this.open = open;
-    this.interior.setOpen(open);
-    this.host.stealth.setOpen(ZONE_ID, open);
+  /** Ouvre ou ferme une boutique (vendeur, ronde du garde, porte, lumières). */
+  private applyOpen(s: Site, open: boolean, force = false): void {
+    if (open === s.open && !force) return;
+    s.open = open;
+    s.interior.setOpen(open);
+    this.host.stealth.setOpen(s.def.zone.id, open);
   }
 
   private say(id: string, lines: string[], speaker = 'Tony', once = true): void {
@@ -217,26 +301,35 @@ export class JewelryHeist {
     this.host.ui.radio(speaker, lines);
   }
 
+  /** Change de cible (hors mission) : la camionnette de Tony se gare devant la nouvelle. */
+  private retarget(): void {
+    const s = this.siteFor(this.host.target());
+    if (s === this.site) return;
+    this.site = s;
+    this.completed = this.host.timesDone(s.def.id) > 0;
+    this.van.moveTo(s.def.contact);
+  }
+
   /* ------------------------------------------------------------------ */
   /* Événements venus du jeu                                             */
   /* ------------------------------------------------------------------ */
 
   /**
-   * L'alarme d'une zone sonne (ou s'arrête). Celle de la bijouterie prévient le commissariat :
+   * L'alarme d'une zone sonne (ou s'arrête). Celle de la mission en cours prévient le commissariat :
    * c'est le jeu qui donne les étoiles (jalon 6) ; la mission note l'approche « en force ».
    */
   onAlarm(on: boolean, zone: StealthZoneDef | null): void {
-    if (!on || zone?.id !== ZONE_ID || !this.active) return;
-    if (!this.alarmEver) this.host.ui.radio('Tony', LINES.police, true);
+    if (!on || zone?.id !== this.site.def.zone.id || !this.active) return;
+    if (!this.alarmEver) this.host.ui.radio('Tony', this.lines.police, true);
     this.alarmEver = true;
   }
 
-  /** Johnny est arrêté par la police. Pendant la mission : échec (renvoie vrai). */
   /** Une caméra (allumée) a repéré Johnny : indice pour Harlow. */
   noteCamera(): void {
     if (this.active) this.seenByCamera = true;
   }
 
+  /** Johnny est arrêté par la police. Pendant la mission : échec (renvoie vrai). */
   onBusted(): boolean {
     if (!this.active) return false;
     this.fail('busted');
@@ -263,6 +356,11 @@ export class JewelryHeist {
     this.setDisguise(this.disguised);
   }
 
+  /** La réplique « Tony n'est pas en ligne » : où le trouver. */
+  get notOnline(): string[] {
+    return [`Tony n'est pas en ligne : va le voir à sa camionnette, devant ${this.site.def.place}.`];
+  }
+
   /* ------------------------------------------------------------------ */
   /* Mise à jour (une fois par image)                                     */
   /* ------------------------------------------------------------------ */
@@ -275,7 +373,8 @@ export class JewelryHeist {
     const { input, ui, stealth } = this.host;
     this.consumedInteract = false;
     ui.update(dt);
-    this.interior.update(dt);
+    for (const s of this.sites) s.interior.update(dt);
+    if (!this.active && this.fadeTimer <= 0) this.retarget();
     this.van.update(dt, johnny);
     if (this.active) this.maxStars = Math.max(this.maxStars, this.host.wanted());
     else if (this.fadeTimer <= 0 && !this.newspaper.isOpen) this.harlow.root.visible = this.harlowHere();
@@ -292,8 +391,10 @@ export class JewelryHeist {
       return '';
     }
 
-    // La boutique ouvre et ferme avec l'heure (jamais sous le nez de Johnny).
-    if (!this.inside(johnny) && !this.minigames.active) this.applyOpen(this.isOpenHour());
+    // Les boutiques ouvrent et ferment avec l'heure (jamais sous le nez de Johnny).
+    if (!this.minigames.active) {
+      for (const s of this.sites) if (!this.inside(johnny, s)) this.applyOpen(s, this.isOpenHour(s));
+    }
 
     if (this.tonyHide > 0) {
       this.tonyHide -= dt;
@@ -318,14 +419,14 @@ export class JewelryHeist {
     this.updateLines(johnny);
     this.updateObjective(johnny);
 
-    // Fin : le Cœur de Sunset arrive à la planque… sans la police aux trousses.
+    // Fin : la cible arrive à la planque… sans la police aux trousses.
     const atHideout = Math.hypot(johnny.x - HIDEOUT.x, johnny.z - HIDEOUT.z) < HIDEOUT.radius + (driving ? 3 : 0);
-    if (this.active && this.hasHeart && atHideout) {
+    if (this.active && this.hasTarget && atHideout) {
       if (this.host.wanted() === 0) {
         this.finish();
         return '';
       }
-      this.say('hideoutHot', LINES.hideoutHot);
+      this.say('hideoutHot', this.lines.hideoutHot);
     }
 
     // Invitation et action à l'endroit où se tient Johnny.
@@ -376,45 +477,52 @@ export class JewelryHeist {
 
   /** Que peut faire Johnny ici ? (la première action trouvée l'emporte) */
   private interaction(p: THREE.Vector3): Interaction | null {
+    const s = this.site;
+    const def = s.def;
     const near = (x: number, z: number, r: number) => Math.hypot(p.x - x, p.z - z) < r;
     // Tony, devant sa camionnette.
     if (!this.active && this.van.tony.root.visible && near(this.van.tonyPos.x, this.van.tonyPos.z, 2.6)) {
       return { id: 'tony', label: this.completed ? 'Parler à <b>Tony</b> (rejouer le coup)' : 'Parler à <b>Tony</b>', hold: 0, run: () => this.start() };
     }
     if (!this.active) return null;
-    // Déguisement, à l'arrière de la camionnette.
-    if (near(VAN.x - 2.9, VAN.z, 1.8) || near(VAN.x, VAN.z, 3.0)) {
+    // Déguisement, à l'arrière de la camionnette (seulement pour une boutique qui ouvre de jour).
+    const v = def.contact.van;
+    if (def.hours && (near(v.x - Math.cos(v.rot) * 2.9, v.z + Math.sin(v.rot) * 2.9, 1.8) || near(v.x, v.z, 3.0))) {
       return {
         id: 'disguise', label: this.disguised ? 'Enlever le <b>déguisement</b>' : 'Mettre le <b>déguisement</b>', hold: 0,
         run: () => this.toggleDisguise(),
       };
     }
-    // Boîtier d'alarme (dans la ruelle).
-    if (!this.alarmCut && p.z < SHOP.z0 && near(ALARM_BOX.x, ALARM_BOX.z - 0.6, 1.3)) {
+    // Le côté « ruelle » du mur arrière : -dir en z.
+    const out = -s.dir;
+    const outside = (p.z - s.door.z) * out > 0;
+    // Boîtier d'alarme (sur le mur extérieur).
+    if (!this.alarmCut && outside && near(def.alarm.x, def.alarm.z + out * 0.6, 1.3)) {
       return { id: 'wires', label: 'Couper les fils de l\'<b>alarme</b>', hold: 0, run: () => this.openWires() };
     }
     // Porte de service, de dehors (fermée) : la forcer.
-    const bd = SHOP.backDoor;
-    if (!this.interior.backDoor.isOpen && p.z < SHOP.z0 && near(bd.x, SHOP.z0 - 0.6, 1.3)) {
+    if (!s.interior.serviceDoor.isOpen && outside && near(s.door.x, s.door.z + out * 0.6, 1.3)) {
       return { id: 'force', label: '<b>Forcer</b> la porte de service', hold: 2.0, run: () => this.forceDoor() };
     }
     // … de dedans : elle s'ouvre (la serrure est de ce côté).
-    if (!this.interior.backDoor.isOpen && p.z > SHOP.z0 && near(bd.x, SHOP.z0 + 0.8, 1.3)) {
+    if (!s.interior.serviceDoor.isOpen && !outside && near(s.door.x, s.door.z - out * 0.8, 1.3)) {
       return { id: 'back-in', label: 'Ouvrir la porte de service', hold: 0, run: () => this.openBackDoor() };
     }
     if (!this.inside(p)) return null;
-    // Coffre.
-    if (near(SAFE.x, SAFE.z + 1.05, 1.15)) {
-      if (!this.interior.safeOpen) return { id: 'safe', label: 'Crocheter le <b>coffre</b>', hold: 0, run: () => this.openSafe() };
-      if (!this.interior.safeEmpty) return { id: 'heart', label: `Prendre <b>${SAFE.label}</b>`, hold: 0, run: () => this.takeHeart() };
-    }
-    // Vitrines.
-    for (const c of [MAIN_SHOWCASE, ...SHOWCASES]) {
-      if (this.interior.isTaken(c.id)) continue;
-      const main = c === MAIN_SHOWCASE;
-      if (near(c.x, c.z, main ? 1.35 : 1.5)) {
-        return { id: c.id, label: `Découper la vitrine (${main ? c.label : c.label.toLowerCase()})`, hold: main ? 2.2 : 1.5, run: () => this.cutCase(c) };
+    // Le butin, dans l'ordre du fichier de mission.
+    for (const l of def.loot) {
+      if (s.interior.isTaken(l.id)) continue;
+      if (l.kind === 'safe') {
+        const f = l.facing ?? 0;
+        if (!near(l.x + Math.sin(f) * 1.05, l.z + Math.cos(f) * 1.05, l.reach ?? 1.15)) continue;
+        if (!s.interior.isUnlocked(l.id)) return { id: l.id, label: 'Crocheter le <b>coffre</b>', hold: 0, run: () => this.openSafe(l) };
+        return { id: l.id, label: `Prendre <b>${l.label}</b>`, hold: 0, run: () => this.take(l) };
       }
+      const reach = l.reach ?? (l.kind === 'pedestal' ? 1.35 : l.kind === 'grab' ? 1.2 : 1.5);
+      if (!near(l.x, l.z, reach)) continue;
+      const hold = l.hold ?? (l.kind === 'pedestal' ? 2.2 : l.kind === 'grab' ? 1.0 : 1.5);
+      const label = l.kind === 'grab' ? `Prendre <b>${l.label}</b>` : l.kind === 'pedestal' ? `Découper la vitrine (${l.label})` : `Découper ${l.label}`;
+      return { id: l.id, label, hold, run: () => this.take(l) };
     }
     return null;
   }
@@ -426,22 +534,23 @@ export class JewelryHeist {
   /** On parle à Tony : il donne le plan (ou propose de rejouer). */
   private start(): void {
     const { ui } = this.host;
-    this.completed = this.host.timesDone() > 0;
+    const s = this.site;
+    this.completed = this.host.timesDone(s.def.id) > 0;
     if (this.completed) {
-      this.interior.reset();
-      ui.radio('Tony', LINES.replay, true);
-      ui.radio('Tony', LINES.intro.slice(2));
+      s.interior.reset();
+      ui.radio('Tony', this.lines.replay, true);
+      ui.radio('Tony', this.lines.intro.slice(2));
     } else {
-      ui.radio('Tony', LINES.intro, true);
+      ui.radio('Tony', this.lines.intro, true);
     }
     this.resetRun();
     this.active = true;
     this.harlow.root.visible = false;
-    if (this.isOpenHour()) {
+    if (this.isOpenHour(s)) {
       this.setDisguise(true);
-      ui.radio('Tony', LINES.disguise);
+      ui.radio('Tony', this.lines.disguise);
     } else {
-      ui.radio('Tony', LINES.nightClosed);
+      ui.radio('Tony', this.lines.nightClosed);
     }
     // Le matériel acheté au tableau des plans, et le plan affiché.
     const gear = (['stetho', 'schema', 'brouilleur', 'plaques'] as const).filter((g) => this.host.hasGear(g));
@@ -450,7 +559,7 @@ export class JewelryHeist {
       const names = { stetho: 'le stéthoscope pro', schema: 'le schéma du boîtier', brouilleur: 'le brouilleur radio', plaques: 'les plaques maquillées' };
       ui.radio('Tony', [`J'ai pris ${gear.map((g) => names[g]).join(', ')}. Ça va nous servir.`]);
     }
-    const plan = this.host.plan();
+    const plan = this.host.plan(s.def.id);
     if (plan) ui.radio('Tony', [PLAN_LINES[plan]]);
     // Tony monte à l'arrière de la camionnette avec son matériel.
     this.tonyHide = 2.5;
@@ -458,8 +567,8 @@ export class JewelryHeist {
   }
 
   private toggleDisguise(): void {
-    if (!this.disguised && !this.isOpenHour()) {
-      this.host.ui.radio('Tony', LINES.disguiseNight, true);
+    if (!this.disguised && !this.isOpenHour(this.site)) {
+      this.host.ui.radio('Tony', this.lines.disguiseNight, true);
       return;
     }
     this.setDisguise(!this.disguised);
@@ -468,61 +577,67 @@ export class JewelryHeist {
   }
 
   private openWires(): void {
-    this.say('alarmBox', LINES.alarmBox);
+    const s = this.site;
+    this.say('alarmBox', this.lines.alarmBox);
     this.minigames.openWires((r) => {
       if (r === 'success') {
         this.alarmCut = true;
-        this.interior.setAlarmCut(true);
-        this.host.ui.radio('Tony', LINES.alarmCut, true);
+        s.interior.setAlarmCut(true);
+        this.host.ui.radio('Tony', this.lines.alarmCut, true);
       } else if (r === 'fail') {
-        this.host.ui.radio('Tony', LINES.wrongWire, true);
-        this.host.stealth.triggerAlarm(ZONE_ID, ALARM_BOX.x, ALARM_BOX.z);
+        this.host.ui.radio('Tony', this.lines.wrongWire, true);
+        this.host.stealth.triggerAlarm(s.def.zone.id, s.def.alarm.x, s.def.alarm.z);
       }
     });
   }
 
-  private openSafe(): void {
-    this.say('safe', LINES.safe);
+  private openSafe(l: LootDef): void {
+    const s = this.site;
+    this.say('safe', this.lines.safe);
     this.minigames.openSafe((r) => {
       if (r !== 'success') return;
-      this.interior.openSafe();
+      s.interior.unlock(l.id);
       this.host.audio.safeOpen();
       this.host.input.rumble(0.5, 0.6, 250);
     });
   }
 
-  private takeHeart(): void {
-    // Vu en train de vider le coffre : flagrant délit.
-    this.host.stealth.crime(SAFE.x, SAFE.z);
-    this.interior.emptySafe();
-    this.hasHeart = true;
-    this.heartByDay = this.open;
-    this.loot += SAFE.value;
-    this.host.audio.fanfare();
-    this.host.ui.radio('Tony', LINES.safeOpen, true);
-    this.host.hud.toast(`<b>${SAFE.label}</b> : +${SAFE.value.toLocaleString('fr-FR')} $`, 3500);
-  }
-
-  private cutCase(c: LootDef): void {
-    const { stealth, audio } = this.host;
-    audio.glassCut();
-    // Témoin ? Alarme. Sinon, les capteurs de la boutique fermée s'en chargent.
-    if (!stealth.crime(c.x, c.z) && this.armed) stealth.triggerAlarm(ZONE_ID, c.x, c.z);
-    this.interior.takeCase(c.id);
-    this.loot += c.value;
-    this.host.hud.toast(`${c.label} : <b>+${c.value.toLocaleString('fr-FR')} $</b>`, 2600);
-    if (c !== MAIN_SHOWCASE) this.say('showcase', LINES.showcase);
+  /** Prendre un butin : vider un coffre, découper une vitrine, ou ramasser. */
+  private take(l: LootDef): void {
+    const { stealth, audio, hud, ui } = this.host;
+    const s = this.site;
+    if (l.kind === 'showcase' || l.kind === 'pedestal') {
+      audio.glassCut();
+      // Témoin ? Alarme. Sinon, les capteurs de la boutique fermée s'en chargent.
+      if (!stealth.crime(l.x, l.z) && this.armed) stealth.triggerAlarm(s.def.zone.id, l.x, l.z);
+    } else {
+      // Vu en train de vider un coffre ou un tiroir : flagrant délit.
+      stealth.crime(l.x, l.z);
+    }
+    s.interior.take(l.id);
+    this.loot += l.value;
+    if (l.target) {
+      this.hasTarget = true;
+      this.targetByDay = s.open;
+      audio.fanfare();
+      ui.radio('Tony', this.lines.safeOpen, true);
+      hud.toast(`<b>${cap(l.label)}</b> : +${l.value.toLocaleString('fr-FR')} $`, 3500);
+    } else {
+      hud.toast(`${cap(l.label)} : <b>+${l.value.toLocaleString('fr-FR')} $</b>`, 2600);
+      this.say('showcase', this.lines.showcase);
+    }
   }
 
   private forceDoor(): void {
     const { stealth, audio } = this.host;
+    const s = this.site;
     audio.crash(4, 0);
-    if (!stealth.crime(SHOP.backDoor.x, SHOP.z0) && this.armed) stealth.triggerAlarm(ZONE_ID, SHOP.backDoor.x, SHOP.z0);
-    this.interior.backDoor.set(true);
+    if (!stealth.crime(s.door.x, s.door.z) && this.armed) stealth.triggerAlarm(s.def.zone.id, s.door.x, s.door.z);
+    s.interior.serviceDoor.set(true);
   }
 
   private openBackDoor(): void {
-    this.interior.backDoor.set(true);
+    this.site.interior.serviceDoor.set(true);
     this.host.audio.door();
   }
 
@@ -586,17 +701,17 @@ export class JewelryHeist {
     const order = ORDERS[dir].order;
     const { ui, audio } = this.host;
     if (this.cooldowns[order] > 0 || this.pending.some((p) => p.order === order)) {
-      ui.radio('Tony', LINES.busy, true);
+      ui.radio('Tony', this.lines.busy, true);
       return;
     }
     // La porte : il faut être devant, et que l'alarme soit coupée.
     if (order === 'door') {
-      if (Math.hypot(johnny.x - SHOP.backDoor.x, johnny.z - SHOP.z0) > CREW.door.range) {
-        ui.radio('Tony', LINES.doorFar, true);
+      if (Math.hypot(johnny.x - this.site.door.x, johnny.z - this.site.door.z) > CREW.door.range) {
+        ui.radio('Tony', this.lines.doorFar, true);
         return;
       }
       if (this.armed) {
-        ui.radio('Tony', LINES.doorRefused, true);
+        ui.radio('Tony', this.lines.doorRefused, true);
         return;
       }
     }
@@ -610,35 +725,38 @@ export class JewelryHeist {
   /** Un ordre de Tony prend effet (après son temps de préparation). */
   private execute(order: Order, johnny: THREE.Vector3): void {
     const { stealth, ui, audio } = this.host;
+    const s = this.site;
     switch (order) {
       case 'cameras': {
-        const n = stealth.disableCameras(SHOP_CENTER, CREW.cameras.radius, CREW.cameras.duration);
-        ui.radio('Tony', n ? LINES.camerasCut : ['Pas de caméra dans le coin, gamin.'], true);
+        const n = stealth.disableCameras(s.center, CREW.cameras.radius, CREW.cameras.duration);
+        ui.radio('Tony', n ? this.lines.camerasCut : ['Pas de caméra dans le coin, gamin.'], true);
         if (n) this.camerasBack = CREW.cameras.duration;
         break;
       }
       case 'diversion': {
-        if (this.open) {
+        const day = s.def.diversion.day;
+        if (s.open && day) {
           // Tony fait le clown devant la vitrine : tout le monde regarde dehors.
-          stealth.distract(ZONE_ID, -5.6, SHOP.z1 - 1.45, 0, CREW.diversion.duration);
-          ui.radio('Tony', LINES.diversionDay, true);
+          stealth.distract(s.def.zone.id, day.x, day.z, day.facing ?? 0, CREW.diversion.duration);
+          ui.radio('Tony', this.lines.diversionDay, true);
         } else {
-          // Un bruit à l'autre bout de la boutique.
-          const back = johnny.z < SHOP.partitionZ;
-          stealth.distract(ZONE_ID, back ? -5.2 : -3.2, back ? 15.2 : 5.4, back ? 0 : Math.PI, CREW.diversion.duration);
-          ui.radio('Tony', LINES.diversionNight, true);
+          // Un bruit à l'autre bout de la boutique : le point le plus loin de Johnny.
+          const spots = s.def.diversion.night;
+          const far = spots.reduce((a, b) => (Math.hypot(b.x - johnny.x, b.z - johnny.z) > Math.hypot(a.x - johnny.x, a.z - johnny.z) ? b : a), spots[0]);
+          if (far) stealth.distract(s.def.zone.id, far.x, far.z, far.facing ?? 0, CREW.diversion.duration);
+          ui.radio('Tony', this.lines.diversionNight, true);
         }
         audio.guardHuh(12, 0);
         break;
       }
       case 'door':
-        this.interior.backDoor.set(true);
+        s.interior.serviceDoor.set(true);
         audio.door();
-        ui.radio('Tony', LINES.doorOpen, true);
+        ui.radio('Tony', this.lines.doorOpen, true);
         break;
       case 'scan':
         stealth.reveal(CREW.scan.duration);
-        ui.radio('Tony', LINES.scan, true);
+        ui.radio('Tony', this.lines.scan, true);
         break;
     }
   }
@@ -659,18 +777,19 @@ export class JewelryHeist {
     }
     if (this.camerasBack > 0) {
       this.camerasBack -= dt;
-      if (this.camerasBack <= 0 && this.active) this.host.ui.radio('Tony', LINES.camerasBack, true);
+      if (this.camerasBack <= 0 && this.active) this.host.ui.radio('Tony', this.lines.camerasBack, true);
     }
   }
 
   /** Conseils de Tony au bon moment (une fois chacun par tentative). */
   private updateLines(p: THREE.Vector3): void {
     if (!this.active) return;
-    const d = Math.hypot(p.x - SHOP_CENTER.x, p.z - SHOP_CENTER.z);
-    if (d < 13 && this.open) this.say('nearShop', LINES.nearShop);
-    if (d < 16 && !this.open && !this.alarmCut) this.say('nightClosed2', LINES.nightClosed);
+    const s = this.site;
+    const d = Math.hypot(p.x - s.center.x, p.z - s.center.z);
+    if (d < 13 && s.open) this.say('nearShop', this.lines.nearShop);
+    if (d < 16 && !s.open && !this.alarmCut) this.say('nightClosed2', this.lines.nightClosed);
     const inside = this.inside(p);
-    if (inside && !this.wasInside && this.open && !this.disguised) this.say('recognized', LINES.recognized);
+    if (inside && !this.wasInside && s.open && !this.disguised) this.say('recognized', this.lines.recognized);
     this.wasInside = inside;
   }
 
@@ -680,27 +799,29 @@ export class JewelryHeist {
       ui.setObjective(null);
       return;
     }
+    const s = this.site;
+    const t = s.target;
     let text: string;
-    if (this.hasHeart && this.host.wanted() > 0) text = 'Sème la <b>police</b> 🚓 avant de rentrer à la planque (personne ne doit te suivre).';
-    else if (this.hasHeart) text = 'Rapporte le butin à la planque : le <b>Moonlight Jazz</b> 🎷';
-    else if (this.interior.safeOpen) text = `Prends <b>${SAFE.label}</b> dans le coffre`;
-    else if (this.inside(p)) text = `Ouvre le <b>coffre</b> de l'arrière-boutique (${SAFE.label})`;
-    else if (this.open) text = this.disguised
-      ? 'Entre en client par la porte d\'entrée. Le coffre est dans l\'arrière-boutique.'
-      : 'Entre comme tu veux… mais sans déguisement, le garde te reconnaîtra.';
-    else if (this.armed) text = 'C\'est fermé : coupe l\'<b>alarme</b> (boîtier dans la ruelle), puis passe par la porte de service.';
-    else text = 'Alarme coupée : entre par la <b>porte de service</b> (Tony peut l\'ouvrir).';
-    ui.setObjective('Le coup de la bijouterie', text, this.loot);
+    if (this.hasTarget && this.host.wanted() > 0) text = 'Sème la <b>police</b> 🚓 avant de rentrer à la planque (personne ne doit te suivre).';
+    else if (this.hasTarget) text = 'Rapporte le butin à la planque : le <b>Moonlight Jazz</b> 🎷';
+    else if (t.kind === 'safe' && s.interior.isUnlocked(t.id)) text = `Prends <b>${t.label}</b> dans le coffre`;
+    else if (this.inside(p)) text = t.kind === 'safe' ? `Ouvre le <b>coffre</b> (${t.label})` : `Prends <b>${t.label}</b>`;
+    else if (s.open) text = this.disguised ? this.lines.objDisguised : this.lines.objUndisguised;
+    else if (this.armed) text = this.lines.objArmed;
+    else text = this.lines.objCut;
+    ui.setObjective(s.def.title, text, this.loot);
   }
 
   /** Repère de l'objectif sur la mini-carte (ou null). */
   waypoint(): { x: number; z: number; icon: string; color: string; label: string } | null {
+    const s = this.site;
     if (!this.active) {
-      return this.van.tony.root.visible ? { x: TONY_SPOT.x, z: TONY_SPOT.z, icon: '📻', color: '#ff8c42', label: 'Tony' } : null;
+      const t = s.def.contact.tony;
+      return this.van.tony.root.visible ? { x: t.x, z: t.z, icon: '📻', color: '#ff8c42', label: 'Tony' } : null;
     }
-    if (this.hasHeart) return { x: HIDEOUT.x, z: HIDEOUT.z, icon: '🎷', color: '#ff4f9a', label: HIDEOUT.label };
-    if (this.armed) return { x: ALARM_BOX.x, z: ALARM_BOX.z - 1, icon: '⚡', color: '#ff4f9a', label: 'Boîtier d\'alarme' };
-    return { x: SAFE.x, z: SAFE.z, icon: '💎', color: '#ff4f9a', label: 'Coffre' };
+    if (this.hasTarget) return { x: HIDEOUT.x, z: HIDEOUT.z, icon: '🎷', color: '#ff4f9a', label: HIDEOUT.label };
+    if (this.armed) return { x: s.def.alarm.x, z: s.def.alarm.z - s.dir, icon: '⚡', color: '#ff4f9a', label: 'Boîtier d\'alarme' };
+    return { x: s.target.x, z: s.target.z, icon: s.def.icon, color: '#ff4f9a', label: cap(s.target.label) };
   }
 
   /* ------------------------------------------------------------------ */
@@ -710,8 +831,8 @@ export class JewelryHeist {
   /** Remise à zéro d'une tentative. */
   private resetRun(): void {
     this.alarmCut = false;
-    this.hasHeart = false;
-    this.heartByDay = false;
+    this.hasTarget = false;
+    this.targetByDay = false;
     this.loot = 0;
     this.alarmEver = false;
     this.maxStars = 0;
@@ -726,6 +847,7 @@ export class JewelryHeist {
   /** Échec : la police (« busted ») ou le garde avec le butin (« caught »). */
   private fail(why: 'busted' | 'caught'): void {
     const { hud, ui, stealth, input } = this.host;
+    const s = this.site;
     this.minigames.abort();
     this.wheelOpen = false;
     ui.setWheel(null);
@@ -737,13 +859,14 @@ export class JewelryHeist {
       this.active = false;
       this.resetRun();
       stealth.calmAll();
-      this.interior.reset();
+      s.interior.reset();
       this.setDisguise(false);
       this.van.setTonyVisible(true);
-      this.harlow.root.visible = this.harlowHere();
-      this.host.placeJohnny(TONY_SPOT.x - 1.2, TONY_SPOT.z + 1.4, Math.PI * 0.85);
+      this.placeHarlow();
+      const t = s.def.contact.tony;
+      this.host.placeJohnny(t.x - 1.2, t.z + 1.4, Math.PI * 0.85);
       hud.setFade(false);
-      ui.radio('Tony', why === 'busted' ? LINES.busted : LINES.caught, true);
+      ui.radio('Tony', why === 'busted' ? this.lines.busted : this.lines.caught, true);
       hud.toast(why === 'busted' ? '🚓 <b>Arrêté</b> — mission ratée' : '<b>Pris</b> avec le butin — mission ratée', 4000);
       this.host.failed(why);
     };
@@ -752,14 +875,15 @@ export class JewelryHeist {
   /** Le butin est à la planque : la progression fait les comptes (une du journal, bilan). */
   private finish(): void {
     const { hud, ui, stealth } = this.host;
+    const s = this.site;
     const outcome: HeistOutcome = {
-      heist: ZONE_ID,
-      approach: this.alarmEver ? 'force' : this.heartByDay ? 'deguise' : 'discret',
+      heist: s.def.id,
+      approach: this.alarmEver ? 'force' : this.targetByDay ? 'deguise' : 'discret',
       loot: this.loot,
       maxStars: this.maxStars,
       alarm: this.alarmEver,
       seenByCamera: this.seenByCamera,
-      byDay: this.heartByDay,
+      byDay: this.targetByDay,
     };
     const when = this.host.time.label;
     this.active = false;
@@ -779,29 +903,29 @@ export class JewelryHeist {
       this.completed = true;
       this.host.complete(outcome, when).then(() => {
         this.van.setTonyVisible(true);
-        this.harlow.root.visible = this.harlowHere();
+        this.placeHarlow();
         this.harlowNear = false;
-        ui.radio('Tony', LINES.home, true);
-        if (this.harlowHere()) {
-          ui.radio('Tony', ['L\'inspecteur Harlow traîne devant la bijouterie… Va donc lui dire bonjour, l\'air de rien.']);
-        }
+        ui.radio('Tony', s.lines.home, true);
+        if (this.harlowHere()) ui.radio('Tony', s.lines.harlowHint);
       });
     };
   }
 
-  /** Harlow fait les cent pas devant Diamond Row et lâche sa réplique quand Johnny passe. */
+  /** Harlow fait les cent pas sur les lieux du dernier coup et lâche sa réplique quand Johnny passe. */
   private updateHarlow(dt: number, johnny: THREE.Vector3): void {
     const h = this.harlow.root;
     if (!h.visible) return;
+    const site = this.harlowSite();
+    const rest = site?.def.harlow.facing ?? Math.PI;
     const d = Math.hypot(johnny.x - h.position.x, johnny.z - h.position.z);
-    const target = d < 7 ? Math.atan2(johnny.x - h.position.x, johnny.z - h.position.z) : Math.PI;
+    const target = d < 7 ? Math.atan2(johnny.x - h.position.x, johnny.z - h.position.z) : rest;
     let delta = target - h.rotation.y;
     delta = Math.atan2(Math.sin(delta), Math.cos(delta));
     h.rotation.y += delta * (1 - Math.exp(-3 * dt));
     this.harlow.animate(dt, { speed: 0, grounded: true, verticalVelocity: 0, running: false, crouching: false });
     if (d < 4.5 && !this.harlowNear) {
       this.harlowNear = true;
-      this.host.ui.radio('Harlow', LINES.harlow, true);
+      this.host.ui.radio('Harlow', site?.lines.harlow ?? this.lines.harlow, true);
     } else if (d > 12) {
       this.harlowNear = false;
     }
@@ -814,85 +938,3 @@ const PLAN_LINES: Record<Approach, string> = {
   deguise: 'Le plan du tableau : de jour, déguisé. Tu entres en client, je fais diversion.',
   force: 'Le plan du tableau : en force. On casse, on rafle, et on sème les flics.',
 };
-
-/* ------------------------------------------------------------------ */
-/* Déguisement                                                          */
-/* ------------------------------------------------------------------ */
-
-/** Lunettes rondes et moustache en guidon, à l'échelle 1 (tête d'environ 0,3 m). */
-function buildDisguise(): THREE.Group {
-  const g = new THREE.Group();
-  g.name = 'deguisement';
-  const frame = toon('#1c1630');
-  const lens = new THREE.MeshBasicMaterial({ color: '#bfe6ff', transparent: true, opacity: 0.45 });
-  const glasses = new THREE.Group();
-  glasses.name = 'lunettes';
-  for (const s of [-1, 1]) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.011, 6, 20), frame);
-    ring.position.set(s * 0.065, 0, 0);
-    glasses.add(ring);
-    const glass = new THREE.Mesh(new THREE.CircleGeometry(0.048, 16), lens);
-    glass.position.set(s * 0.065, 0, -0.002);
-    glasses.add(glass);
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.01, 0.16), frame);
-    arm.position.set(s * 0.118, 0.01, -0.08);
-    glasses.add(arm);
-  }
-  const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 0.01), frame);
-  glasses.add(bridge);
-  g.add(glasses);
-  const stache = new THREE.Group();
-  stache.name = 'moustache';
-  const hair = toon('#2b1d16');
-  for (const s of [-1, 1]) {
-    const half = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.07, 4, 8), hair);
-    half.rotation.z = s * (Math.PI / 2 - 0.35);
-    half.position.set(s * 0.042, -0.012, 0);
-    stache.add(half);
-    const curl = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), hair);
-    curl.position.set(s * 0.088, 0.006, 0);
-    stache.add(curl);
-  }
-  g.add(stache);
-  return g;
-}
-
-/**
- * Place le déguisement sur la tête d'un style quelconque : on mesure la tête (sans le chapeau)
- * dans son propre repère, puis on pose les lunettes à hauteur des yeux et la moustache plus bas,
- * contre la face avant (+Z).
- */
-function fitToHead(g: THREE.Group, head: THREE.Object3D): void {
-  head.updateWorldMatrix(true, true);
-  const inv = head.matrixWorld.clone().invert();
-  const box = new THREE.Box3();
-  const tmp = new THREE.Box3();
-  const skip = new Set<THREE.Object3D>();
-  head.traverse((o) => {
-    if (o.name === 'hat') o.traverse((c) => skip.add(c));
-  });
-  head.traverse((o) => {
-    const m = o as THREE.Mesh;
-    if (!m.isMesh || skip.has(m) || m.name === 'deguisement' || !m.visible) return;
-    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-    tmp.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld).applyMatrix4(inv);
-    box.union(tmp);
-  });
-  if (box.isEmpty()) box.set(new THREE.Vector3(-0.15, 0, -0.15), new THREE.Vector3(0.15, 0.3, 0.15));
-  const size = box.getSize(new THREE.Vector3());
-  const c = box.getCenter(new THREE.Vector3());
-  const scale = THREE.MathUtils.clamp(size.x / 0.3, 0.5, 2.2);
-  g.scale.setScalar(scale);
-  // Face avant à une hauteur donnée : la tête est à peu près un ellipsoïde.
-  const front = (y: number) => {
-    const t = THREE.MathUtils.clamp((y - c.y) / (size.y / 2), -0.95, 0.95);
-    return c.z + (size.z / 2) * Math.sqrt(1 - t * t);
-  };
-  const glasses = g.getObjectByName('lunettes')!;
-  const stache = g.getObjectByName('moustache')!;
-  g.position.set(0, 0, 0);
-  const eyeY = box.min.y + size.y * 0.56;
-  const mouthY = box.min.y + size.y * 0.3;
-  glasses.position.set(c.x / scale, eyeY / scale, (front(eyeY) + 0.012) / scale);
-  stache.position.set(c.x / scale, mouthY / scale, (front(mouthY) + 0.008) / scale);
-}

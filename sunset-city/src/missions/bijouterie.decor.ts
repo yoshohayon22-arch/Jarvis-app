@@ -1,13 +1,16 @@
 import * as THREE from 'three';
-import type { RAPIER, Physics } from '../core/Physics';
+import type { Physics } from '../core/Physics';
 import { getToonGradient, toon } from '../core/Toon';
 import { StaticBatcher } from '../core/StaticBatcher';
 import { PALETTE } from '../data/palette';
-import { ALARM_BOX, MAIN_SHOWCASE, SAFE, SHOP, SHOWCASES } from '../data/jewelry';
-import { GLOW_LAYER } from '../world/NightLights';
+import { ALARM_BOX, MAIN_SHOWCASE, SAFE, SHOP, SHOWCASES } from './bijouterie';
+import { Door, checkerTexture, glassBox, textTexture } from '../heists/InteriorKit';
+import type { MissionInterior } from './types';
 
 /**
- * Le rez-de-chaussée de Diamond Row (jalon 5) : on y entre pour de vrai.
+ * Le rez-de-chaussée de Diamond Row (jalon 5) : on y entre pour de vrai. C'est l'intérieur
+ * « sur mesure » de la mission de la bijouterie (hook `buildInterior`, jalon 8) : la plupart des
+ * missions se contentent de l'intérieur standard construit depuis leurs données.
  *
  *   ruelle (nord)
  *   ┌──[porte de service]──────────────────────────────┐ z 2,5
@@ -39,50 +42,13 @@ const C = {
   glass: '#cdeeff',
 };
 
-/** Porte battante : un pivot sur le gond, un vantail, et un collider qu'on coupe quand elle est ouverte. */
-class Door {
-  readonly pivot = new THREE.Group();
-  private angle = 0;
-  private target = 0;
-  isOpen = false;
-
-  constructor(
-    parent: THREE.Object3D,
-    hinge: THREE.Vector3,
-    width: number,
-    height: number,
-    private readonly openAngle: number,
-    leaf: THREE.Object3D,
-    private readonly collider: RAPIER.Collider,
-  ) {
-    this.pivot.position.copy(hinge);
-    leaf.position.x += width / 2;
-    leaf.position.y += height / 2;
-    this.pivot.add(leaf);
-    parent.add(this.pivot);
-  }
-
-  set(open: boolean, instant = false): void {
-    this.isOpen = open;
-    this.target = open ? this.openAngle : 0;
-    this.collider.setEnabled(!open);
-    if (instant) this.angle = this.target;
-    this.pivot.rotation.y = this.angle;
-  }
-
-  update(dt: number): void {
-    this.angle += (this.target - this.angle) * (1 - Math.exp(-7 * dt));
-    this.pivot.rotation.y = this.angle;
-  }
-}
-
 interface CaseParts {
   glass: THREE.Object3D;
   jewels: THREE.Object3D;
   taken: boolean;
 }
 
-export class JewelryInterior {
+export class JewelryInterior implements MissionInterior {
   readonly root = new THREE.Group();
   readonly frontDoor: Door;
   readonly backDoor: Door;
@@ -583,7 +549,7 @@ export class JewelryInterior {
   }
 
   /** Une vitrine a-t-elle déjà été vidée ? */
-  isTaken(id: string): boolean {
+  isCaseTaken(id: string): boolean {
     return this.cases.get(id)?.taken ?? true;
   }
 
@@ -610,6 +576,29 @@ export class JewelryInterior {
 
   emptySafe(): void {
     this.safeLoot.visible = false;
+  }
+
+  /* --- Interface MissionInterior (jalon 8) : le coffre s'appelle « coffre » --------- */
+
+  get serviceDoor(): Door {
+    return this.backDoor;
+  }
+
+  isTaken(id: string): boolean {
+    return id === SAFE.id ? this.safeEmpty : this.isCaseTaken(id);
+  }
+
+  take(id: string): void {
+    if (id === SAFE.id) this.emptySafe();
+    else this.takeCase(id);
+  }
+
+  isUnlocked(id: string): boolean {
+    return id === SAFE.id ? this.safeOpen : true;
+  }
+
+  unlock(id: string): void {
+    if (id === SAFE.id) this.openSafe();
   }
 
   /** Voyant du boîtier : rouge = alarme branchée, éteint = fils coupés. */
@@ -647,53 +636,8 @@ export class JewelryInterior {
 /* Petits outils                                                       */
 /* ------------------------------------------------------------------ */
 
-/** Cloche de verre : boîte transparente, sans contour (calque des halos). */
-function glassBox(w: number, h: number, d: number): THREE.Mesh {
-  const m = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshBasicMaterial({ color: C.glass, transparent: true, opacity: 0.22, depthWrite: false }),
-  );
-  m.layers.set(GLOW_LAYER);
-  return m;
-}
 
-/** Damier noir et crème du sol de la boutique. */
-function checkerTexture(): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = c.height = 64;
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#f3e6cc';
-  g.fillRect(0, 0, 64, 64);
-  g.fillStyle = '#2b2440';
-  g.fillRect(0, 0, 32, 32);
-  g.fillRect(32, 32, 32, 32);
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.magFilter = THREE.NearestFilter;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
 
-/** Texte centré sur un fond (panneaux, étiquettes). */
-function textTexture(text: string, fg: string, bg: string, w: number, h: number): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const g = c.getContext('2d')!;
-  g.fillStyle = bg;
-  g.fillRect(0, 0, w, h);
-  g.strokeStyle = fg;
-  g.lineWidth = h * 0.06;
-  g.strokeRect(h * 0.06, h * 0.06, w - h * 0.12, h - h * 0.12);
-  g.fillStyle = fg;
-  g.font = `${Math.round(h * 0.42)}px Bungee, sans-serif`;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(text, w / 2, h / 2 + h * 0.03, w * 0.9);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
 
 /** Plaque « Diamond Row — joaillier depuis 1931 » derrière le comptoir. */
 function logoTexture(): THREE.CanvasTexture {

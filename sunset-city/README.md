@@ -117,20 +117,32 @@ src/
   hideout/                planque et progression : argent, réputation, soupçon (Progress), club et
                           arrière-salle en 3D (HideoutInterior), interactions, sieste, Harlow en
                           planque (Hideout)
-  heists/                 casses : intérieur de la bijouterie (JewelryInterior), camionnette de
-                          Tony (TonyVan), mini-jeux (Minigames), mission (JewelryHeist)
+  missions/               les casses, un fichier de données chacun (jalon 8) : format commenté
+                          (types.ts), registre (index.ts), bijouterie, disquaire ; mode d'emploi
+                          pour en ajouter un : src/missions/README.md
+  heists/                 moteur des casses, sans aucune mission en dur (Heist), intérieur bâti
+                          depuis les données (StandardInterior) et ses outils (InteriorKit),
+                          répliques par défaut (lines), camionnette de Tony (TonyVan), mini-jeux
+                          (Minigames), déguisement (Disguise)
   ui/                     interface HTML/CSS (chargement, affiche, HUD, menu pause, mini-carte,
                           choix du style, icônes PS, radio et roue de Tony (HeistHUD), une du journal,
                           tableau des plans (PlanBoard), argent et bilan (ProgressHUD))
   data/                   palette, réglages, plan du centre-ville, zones privées (stealth.ts),
-                          mission de la bijouterie (jewelry.ts : plan, butin, gardes, répliques),
                           police (police.ts : réglages et répliques), progression (progress.ts :
                           prix, titres, soupçon), plan du club (hideout.ts)
 ```
 
-Les dossiers `missions/` et `crew/` prévus par le game design seront créés aux jalons concernés.
+**Ajouter un casse** : un fichier de données dans `src/missions/` et une ligne dans `src/missions/index.ts`, sans toucher au moteur. Le pas-à-pas est dans [`src/missions/README.md`](src/missions/README.md). Le dossier `crew/` prévu par le game design sera créé au jalon de l'équipe.
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
+
+### Le Saxophone d'or et le système de missions (jalon 8)
+
+- **2e coup : Hi-Fi Records**, le disquaire de la rangée nord, adossé à la ruelle de Diamond Row. Il se débloque à **40 de réputation**, donc après la bijouterie. Choisissez-le au tableau des plans : Tony va garer sa camionnette devant le disquaire (📻 sur la mini-carte).
+- **Toujours fermé** : on vient de nuit, en douce ou en force (pas de déguisement). Le boîtier d'alarme et la porte de service sont dans la ruelle, derrière la boutique. Earl, le gardien de nuit, fait sa ronde entre la boutique et la réserve, et une caméra surveille le saxo.
+- **Butin** : le Saxophone d'or de Sonny Dupree, sous cloche (maintenir E), et en bonus le petit coffre du patron, les pressages originaux et le bac des raretés.
+- **Après le coup** : une du journal propre au disquaire (« LE SAXO S'EST ENVOLÉ » ou « CASSE CHEZ LE DISQUAIRE »), bilan, puis Harlow fait les cent pas devant le disquaire (et plus devant la bijouterie).
+- **Tableau des plans** : cliquer un coup jouable en fait la cible de Tony. Le plan de la boutique est dessiné à partir des données de la mission, et seules les approches possibles sont proposées.
 
 ### La planque et la progression (jalon 7)
 

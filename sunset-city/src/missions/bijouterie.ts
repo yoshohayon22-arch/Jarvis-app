@@ -1,12 +1,15 @@
-import type { StealthZoneDef } from './stealth';
+import type { StealthZoneDef } from '../data/stealth';
+import type { LootDef, MissionDef } from './types';
+import { JewelryInterior } from './bijouterie.decor';
 
 /**
- * Le Coup de la Bijouterie (jalon 5) — toutes les données de la mission, au même endroit :
- * plan de la boutique, gardes, caméras, butin, camionnette de Tony, planque, répliques radio.
+ * Mission 1 — Le Coup de la Bijouterie (jalon 5, mise au format des missions au jalon 8).
+ * Plan de la boutique, gardes, caméras, butin, camionnette de Tony, répliques radio, unes.
  *
- * Le moteur (`src/heists/`) lit ces données ; changer une valeur ici (un prix, une réplique,
- * la place d'une vitrine) ne demande pas de toucher au code. C'est ce format qui deviendra le
- * format générique des missions au jalon 8.
+ * Le moteur (`src/heists/Heist.ts`) lit ces données ; changer une valeur ici (un prix, une
+ * réplique, la place d'une vitrine) ne demande pas de toucher au code. Seul le décor est sur
+ * mesure (`bijouterie.decor.ts`, branché par `buildInterior`) : miroir, logo, coffre Mosler…
+ * Pour une nouvelle mission, l'intérieur standard suffit (voir `disquaire.ts`).
  *
  * Repère : X = est, Z = sud, Y = haut. Unité = mètre. Angles dans le repère des personnages :
  * 0 = regarde vers +Z (sud, la rue), π/2 = vers +X (est), π = nord (l'arrière), -π/2 = ouest.
@@ -47,45 +50,24 @@ export const SHOP = {
 };
 
 /** Butin : trois petites vitrines, la vitrine principale et le coffre de l'arrière-boutique. */
-export interface LootDef {
-  id: string;
-  label: string;
-  x: number;
-  z: number;
-  value: number;
-}
-
 export const SHOWCASES: LootDef[] = [
-  { id: 'vitrine-bagues', label: 'Vitrine des bagues', x: -7.85, z: 11.0, value: 3200 },
-  { id: 'vitrine-montres', label: 'Vitrine des montres', x: -7.85, z: 13.5, value: 2600 },
-  { id: 'vitrine-colliers', label: 'Vitrine des colliers', x: -7.85, z: 16.0, value: 4100 },
+  { id: 'vitrine-bagues', kind: 'showcase', label: 'la vitrine des bagues', x: -7.85, z: 11.0, value: 3200 },
+  { id: 'vitrine-montres', kind: 'showcase', label: 'la vitrine des montres', x: -7.85, z: 13.5, value: 2600 },
+  { id: 'vitrine-colliers', kind: 'showcase', label: 'la vitrine des colliers', x: -7.85, z: 16.0, value: 4100 },
 ];
 
-export const MAIN_SHOWCASE: LootDef = { id: 'vitrine-principale', label: 'la Rivière de Saphirs', x: -3.2, z: 12.6, value: 18000 };
+export const MAIN_SHOWCASE: LootDef = {
+  id: 'vitrine-principale', kind: 'pedestal', label: 'la Rivière de Saphirs', x: -3.2, z: 12.6, value: 18000, hold: 2.2, reach: 1.35, mark: 'Vitrine principale',
+};
 
-export const SAFE: LootDef = { id: 'coffre', label: 'le Cœur de Sunset', x: 2.8, z: 3.3, value: 42000 };
+export const SAFE: LootDef = { id: 'coffre', kind: 'safe', label: 'le Cœur de Sunset', x: 2.8, z: 3.3, value: 42000, target: true, facing: 0, mark: 'Coffre' };
 
 /** Boîtier d'alarme, sur le mur de la ruelle, à gauche de la porte de service. */
 export const ALARM_BOX = { x: -7.75, y: 1.55, z: 2.42 };
 
-/** La camionnette de Tony (« Russo TV ») garée devant la bijouterie, et Tony à côté. */
-export const VAN = { x: 3.6, z: 23.35, rot: 0 };
-export const TONY_SPOT = { x: 0.3, z: 20.9, facing: 0.55 };
-
-/** La planque : le Moonlight Jazz, sur le trottoir devant la porte du club. */
-export const HIDEOUT = { x: -49.6, z: -11, radius: 3.2, label: 'Moonlight Jazz (planque)' };
-
-/** Commandes de Tony (roue) : durée de l'effet, temps de préparation et de recharge, en secondes. */
-export const CREW = {
-  cameras: { delay: 3, duration: 30, cooldown: 45, radius: 45 },
-  diversion: { delay: 2, duration: 14, cooldown: 40 },
-  door: { delay: 4, cooldown: 10, range: 6 },
-  scan: { delay: 2, duration: 20, cooldown: 50 },
-};
-
 /**
  * Zone surveillée de l'intérieur. De jour, la boutique est un lieu public (sauf derrière le
- * comptoir et dans l'arrière-boutique) ; la nuit, tout est privé. Voir `JewelryHeist.isPrivate`.
+ * comptoir et dans l'arrière-boutique) ; la nuit, tout est privé. Voir `privateAreas` plus bas.
  */
 export const JEWELRY_ZONE: StealthZoneDef = {
   id: 'bijouterie',
@@ -140,9 +122,9 @@ export const JEWELRY_ZONE: StealthZoneDef = {
 
 /**
  * Répliques radio de Tony (et de quelques autres). `{pad|clavier}` est remplacé par la touche
- * du périphérique utilisé : voir `JewelryHeist.say`.
+ * du périphérique utilisé. Les répliques absentes prennent la version générique (`heists/lines.ts`).
  */
-export const LINES = {
+const LINES = {
   intro: [
     'Johnny ! Te voilà enfin. Bienvenue dans mon bureau.',
     'La cible : Diamond Row, juste là. Dans l\'arrière-boutique, il y a un coffre avec le Cœur de Sunset.',
@@ -179,9 +161,81 @@ export const LINES = {
   caught: ['Le garde t\'a sorti avec le butin… c\'est fichu pour aujourd\'hui. On recommence quand tu veux.'],
   home: ['Bien joué, Johnny. Regarde-moi cette une !'],
   replay: ['Encore un tour ? Le patron a tout remis en vitrine. Les assurances, c\'est magique.'],
-  notOnline: ['Tony n\'est pas en ligne : va le voir à sa camionnette, devant Diamond Row.'],
+  harlowHint: ['L\'inspecteur Harlow traîne devant la bijouterie… Va donc lui dire bonjour, l\'air de rien.'],
+  objDisguised: 'Entre en client par la porte d\'entrée. Le coffre est dans l\'arrière-boutique.',
+  objUndisguised: 'Entre comme tu veux… mais sans déguisement, le garde te reconnaîtra.',
+  objArmed: 'C\'est fermé : coupe l\'<b>alarme</b> (boîtier dans la ruelle), puis passe par la porte de service.',
+  objCut: 'Alarme coupée : entre par la <b>porte de service</b> (Tony peut l\'ouvrir).',
   harlow: [
     'Inspecteur Frank Harlow, 1er district. Vous n\'auriez pas vu un fantôme, par hasard ?',
     'Un jour, je l\'attraperai. Le fantôme du centre-ville.',
   ],
+};
+
+/* ------------------------------------------------------------------ */
+/* La mission, au format du jalon 8                                    */
+/* ------------------------------------------------------------------ */
+
+export const BIJOUTERIE: MissionDef = {
+  id: 'bijouterie',
+  title: 'Le Coup de la Bijouterie',
+  district: 'Centre-ville',
+  place: 'Diamond Row',
+  prize: 'Le Cœur de Sunset',
+  rep: 0,
+  icon: '💎',
+
+  building: 'diamond-row',
+  shell: {
+    wall: SHOP.wall,
+    floor: SHOP.floor,
+    ceiling: SHOP.ceiling,
+    serviceDoor: { at: SHOP.backDoor.x, width: SHOP.backDoor.width, height: SHOP.backDoor.height },
+    partition: { at: SHOP.partitionZ, door: { at: SHOP.staffDoor.x, width: SHOP.staffDoor.width, height: 2.6 } },
+  },
+  hours: { opens: SHOP.opens, closes: SHOP.closes },
+  // Boutique ouverte : derrière le comptoir, c'est interdit (l'arrière-boutique l'est toujours).
+  privateAreas: [{ x0: SHOP.counter.x + 0.25, x1: SHOP.x1, z0: SHOP.partitionZ, z1: SHOP.z1 }],
+
+  alarm: ALARM_BOX,
+  loot: [SAFE, MAIN_SHOWCASE, ...SHOWCASES],
+  zone: JEWELRY_ZONE,
+
+  contact: { van: { x: 3.6, z: 23.35, rot: 0 }, tony: { x: 0.3, z: 20.9, facing: 0.55 } },
+  harlow: { x: -5.2, z: 19.8, facing: Math.PI },
+  diversion: {
+    // De jour, Tony fait le clown devant la vitrine ; la nuit, un bruit au fond ou à l'entrée.
+    day: { x: -5.6, z: SHOP.z1 - 1.45, facing: 0 },
+    night: [{ x: -5.2, z: 15.2, facing: 0 }, { x: -3.2, z: 5.4, facing: Math.PI }],
+  },
+
+  lines: LINES,
+  headlines: {
+    discret: {
+      title: 'LE FANTÔME DE DIAMOND ROW',
+      sub: 'Le Cœur de Sunset s\'est volatilisé… sans une seule trace',
+      body: 'Ni effraction visible, ni témoin, ni alarme : au petit matin, le coffre de la célèbre joaillerie '
+        + 'était vide. « Les fils de l\'alarme ont été coupés comme par un chirurgien », confie un policier.',
+    },
+    deguise: {
+      title: 'VOLÉ EN PLEIN JOUR !',
+      sub: 'Un « client moustachu » repart avec le Cœur de Sunset',
+      body: 'Le vendeur, M. Mortimer, se souvient d\'un homme très poli, à lunettes et moustache. '
+        + '« Il a demandé le prix d\'une bague, puis il a disparu. Le coffre aussi, apparemment. »',
+    },
+    force: {
+      title: 'COUP DE FORCE À DIAMOND ROW',
+      sub: 'Alarmes hurlantes, police sur les dents : le voleur s\'est envolé',
+      body: 'Sirènes, gardes en alerte et voitures de patrouille n\'y ont rien fait : le cambrioleur a filé '
+        + 'avant le bouclage du quartier. Le Cœur de Sunset reste introuvable.',
+    },
+  },
+  repeat: {
+    discret: { title: 'LE FANTÔME A ENCORE FRAPPÉ', sub: 'Diamond Row dévalisée pour la {n}e fois… toujours sans une trace' },
+    deguise: { title: 'LE MOUSTACHU EST REVENU !', sub: 'Pour la {n}e fois, un « client charmant » vide la joaillerie' },
+    force: { title: 'DIAMOND ROW ENCORE PILLÉE', sub: '{n}e attaque : les assureurs ne répondent plus au téléphone' },
+  },
+
+  // Le seul morceau sur mesure : le décor de la boutique (miroir, logo, coffre Mosler…).
+  buildInterior: ({ scene, physics }) => new JewelryInterior(scene, physics),
 };

@@ -5,7 +5,7 @@ import { StaticBatcher } from '../core/StaticBatcher';
 import type { Physics } from '../core/Physics';
 import { PALETTE } from '../data/palette';
 import { BUILDINGS, CLEAR_ZONES, LAYOUT } from '../data/downtown';
-import { VAN } from '../data/jewelry';
+import { MISSIONS } from '../missions';
 import { buildBuilding, type BuildContext, type BuildingDef } from './Buildings';
 import { WindowCollector } from './Windows';
 import { SignAtlas } from './SignAtlas';
@@ -276,8 +276,8 @@ export class City {
       { x: bx + lane, z: -9, rot: -Math.PI / 2 }, { x: bx + lane, z: 11, rot: -Math.PI / 2 },
       { x: -bx - lane, z: -13, rot: Math.PI / 2 }, { x: -bx - rw + lane, z: 7, rot: -Math.PI / 2 },
     ];
-    // La camionnette de Tony occupe sa place devant la bijouterie (jalon 5) : pas de voiture garée dessus.
-    const nearVan = (x: number, z: number) => Math.hypot(VAN.x - x, VAN.z - z) < 7;
+    // La camionnette de Tony se gare devant la cible du moment (jalon 8) : pas de voiture garée sur ses places.
+    const nearVan = (x: number, z: number) => MISSIONS.some(({ contact: { van } }) => Math.hypot(van.x - x, van.z - z) < 7);
     for (let i = spots.length - 1; i >= 0; i--) if (nearVan(spots[i].x, spots[i].z)) spots.splice(i, 1);
     // Places générées : le long d'une rue, loin des carrefours et des autres voitures.
     const { roadXs, roadZs } = this.plan;

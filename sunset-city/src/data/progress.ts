@@ -4,6 +4,7 @@
  */
 
 import type { Approach } from '../ui/Newspaper';
+import { MISSIONS } from '../missions';
 
 /** Partage du butin et argent de départ. */
 export const ECONOMY = {
@@ -100,10 +101,11 @@ export interface HeistCard {
   prize: string;
 }
 
-/** Les casses, dans l'ordre fixe du game design (du plus petit au plus gros). */
-export const HEISTS: HeistCard[] = [
-  { id: 'bijouterie', title: 'Le Coup de la Bijouterie', district: 'Centre-ville', target: 'Diamond Row', rep: 0, playable: true,
-    prize: 'Le Cœur de Sunset' },
+/**
+ * Les casses du tableau des plans : les missions jouables (`src/missions/`, jalon 8) et les
+ * gros coups du game design, encore en préparation. Triés par réputation requise.
+ */
+const FUTURE: HeistCard[] = [
   { id: 'villa', title: 'La Villa Montclair', district: 'Beaux quartiers', target: 'Collection d\'art', rep: 100, playable: false,
     prize: 'Un Rembrandt' },
   { id: 'fourgon', title: 'Le Fourgon blindé', district: 'En ville', target: 'Fourgon de la Sunset Bank', rep: 180, playable: false,
@@ -113,6 +115,12 @@ export const HEISTS: HeistCard[] = [
   { id: 'banque', title: 'La Banque Fédérale', district: 'Centre-ville', target: 'Chambre forte', rep: 450, playable: false,
     prize: 'Les lingots' },
 ];
+
+export const HEISTS: HeistCard[] = [
+  ...MISSIONS.map((m) => ({ id: m.id, title: m.title, district: m.district, target: m.place, rep: m.rep, playable: true, prize: m.prize })),
+  // Un coup « à venir » devenu une vraie mission (même id) ne s'affiche qu'une fois.
+  ...FUTURE.filter((f) => !MISSIONS.some((m) => m.id === f.id)),
+].sort((a, b) => a.rep - b.rep);
 
 /** Ce que dit Harlow entre les coups, selon le soupçon (radio de Tony qui rapporte les rumeurs). */
 export const HARLOW_RUMORS = [
@@ -132,7 +140,9 @@ export const HIDEOUT_LINES = {
   stakeoutLine: ['Belle soirée pour un peu de jazz, pas vrai ? Je reste dans le coin… au cas où.'],
   cleaned: ['Mon cousin s\'occupe des témoins. Ils ne se souviennent plus de rien. Du tout.'],
   broke: ['T\'as pas les moyens, gamin. Un coup d\'abord, les achats ensuite.'],
-  planSet: ['Le plan est noté. Viens me voir à la camionnette, devant Diamond Row, quand tu es prêt.'],
+  /** `{lieu}` = le lieu de la mission ciblée. */
+  planSet: ['Le plan est noté. Viens me voir à la camionnette, devant {lieu}, quand tu es prêt.'],
+  target: ['C\'est noté : je gare la camionnette devant {lieu}. Viens me voir quand tu es prêt.'],
   locked: ['Pas encore, Johnny. Il te faut plus de réputation pour qu\'on te prenne au sérieux.'],
   soon: ['Ce plan-là, on le prépare encore. Bientôt.'],
 };

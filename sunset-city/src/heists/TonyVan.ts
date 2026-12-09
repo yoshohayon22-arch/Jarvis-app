@@ -1,15 +1,18 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import type { Physics } from '../core/Physics';
+import type { RAPIER, Physics } from '../core/Physics';
 import { toon } from '../core/Toon';
 import { CharacterModel } from '../characters/CharacterModel';
-import { TONY_SPOT, VAN } from '../data/jewelry';
+import type { MissionDef } from '../missions/types';
 
 /**
- * La camionnette « Russo TV — Réparations à domicile » de Tony, garée devant la bijouterie,
- * et Tony lui-même, appuyé à côté. C'est le point de départ de la mission (jalon 5) :
+ * La camionnette « Russo TV — Réparations à domicile » de Tony, garée devant la cible du
+ * moment, et Tony lui-même, appuyé à côté. C'est le point de départ des missions (jalon 5) :
  * on vient lui parler (E), il donne le plan et le déguisement. Pendant le coup, Tony
  * monte à l'arrière avec son matériel (on ne le voit plus) et parle à la radio.
+ *
+ * Jalon 8 : quand on choisit une autre cible au tableau des plans, la camionnette va se garer
+ * au point de contact de cette mission (`MissionDef.contact`).
  *
  * La camionnette est orientée le long de +X (avant vers +X), comme les voitures.
  */
@@ -18,19 +21,30 @@ export class TonyVan {
   readonly tony: CharacterModel;
   private readonly dish = new THREE.Group();
   private time = 0;
+  private readonly collider: RAPIER.Collider;
+  private restFacing = 0;
 
-  constructor(scene: THREE.Scene, physics: Physics, styleId: string | null) {
+  constructor(scene: THREE.Scene, physics: Physics, styleId: string | null, contact: MissionDef['contact']) {
     this.root.name = 'camionnette-tony';
     this.root.add(buildVan(this.dish));
-    this.root.position.set(VAN.x, 0.0, VAN.z);
-    this.root.rotation.y = VAN.rot;
     scene.add(this.root);
-    physics.addStaticBox({ x: VAN.x, y: 1.25, z: VAN.z }, { x: 2.6, y: 1.1, z: 1.05 }, VAN.rot);
-
+    this.collider = physics.addStaticBox({ x: 0, y: 1.25, z: 0 }, { x: 2.6, y: 1.1, z: 1.05 });
     this.tony = new CharacterModel('tony', styleId);
-    this.tony.root.position.set(TONY_SPOT.x, 0.15, TONY_SPOT.z);
-    this.tony.root.rotation.y = TONY_SPOT.facing;
     scene.add(this.tony.root);
+    this.moveTo(contact);
+  }
+
+  /** Gare la camionnette (et Tony) au point de contact d'une mission. */
+  moveTo(contact: MissionDef['contact']): void {
+    const { van, tony } = contact;
+    this.root.position.set(van.x, 0.0, van.z);
+    this.root.rotation.y = van.rot;
+    this.collider.setTranslation({ x: van.x, y: 1.25, z: van.z });
+    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), van.rot);
+    this.collider.setRotation({ x: q.x, y: q.y, z: q.z, w: q.w });
+    this.restFacing = tony.facing ?? 0;
+    this.tony.root.position.set(tony.x, 0.15, tony.z);
+    this.tony.root.rotation.y = this.restFacing;
   }
 
   /** Position de Tony (pour savoir si Johnny est assez près pour lui parler). */
@@ -50,7 +64,7 @@ export class TonyVan {
     if (!this.tony.root.visible) return;
     const p = this.tony.root.position;
     const d = Math.hypot(johnny.x - p.x, johnny.z - p.z);
-    const target = d < 6 ? Math.atan2(johnny.x - p.x, johnny.z - p.z) : TONY_SPOT.facing;
+    const target = d < 6 ? Math.atan2(johnny.x - p.x, johnny.z - p.z) : this.restFacing;
     let delta = target - this.tony.root.rotation.y;
     delta = Math.atan2(Math.sin(delta), Math.cos(delta));
     this.tony.root.rotation.y += delta * (1 - Math.exp(-4 * dt));

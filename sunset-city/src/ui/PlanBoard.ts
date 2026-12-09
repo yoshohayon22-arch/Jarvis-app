@@ -2,6 +2,9 @@ import type { Input } from '../core/Input';
 import { hint, key, pad } from './Glyphs';
 import type { Approach } from './Newspaper';
 import type { GearId, HeistCard, UpgradeId } from '../data/progress';
+import { findMission } from '../missions';
+import type { MissionDef } from '../missions/types';
+import { BUILDINGS } from '../data/downtown';
 
 /**
  * Le tableau des plans (jalon 7), façon liège avec polaroïds et ficelles rouges.
@@ -28,8 +31,11 @@ export interface IntelPin {
 
 export interface BoardModel {
   heists: { card: HeistCard; state: 'done' | 'open' | 'locked'; count: number }[];
-  intel: IntelPin[];
-  plan: Approach | null;
+  /** Ce qui a été photographié sur les lieux d'une mission. */
+  intel: (mission: string) => IntelPin[];
+  plan: { heist: string; approach: Approach } | null;
+  /** Le coup ciblé (devant lequel Tony attend). */
+  target: string;
   gear: { id: GearId; icon: string; name: string; price: number; desc: string; owned: boolean }[];
   upgrades: { id: UpgradeId; icon: string; name: string; price: number; desc: string; owned: boolean }[];
   money: number;
@@ -47,6 +53,8 @@ export interface BoardActions {
   model: () => BoardModel;
   /** Renvoient un message à afficher en bas du tableau (et `true` si l'action a réussi). */
   setPlan: (heist: string, a: Approach | null) => [string, boolean];
+  /** Cibler un coup : Tony va garer sa camionnette devant. */
+  setTarget: (heist: string) => [string, boolean];
   toggleGear: (id: GearId) => [string, boolean];
   buyUpgrade: (id: UpgradeId) => [string, boolean];
   clean: () => [string, boolean];
@@ -85,6 +93,7 @@ export class PlanBoard {
   }
 
   open(): void {
+    this.selected = this.actions.model().target;
     this.isOpen = true;
     this.openedAt = performance.now();
     this.status = '';
@@ -111,7 +120,11 @@ export class PlanBoard {
     const m = this.actions.model();
     const heist = m.heists.find((h) => h.card.id === this.selected) ?? m.heists[0];
     const playable = heist.card.playable && heist.state !== 'locked';
-    const marked = m.intel.filter((p) => p.marked).length;
+    const mission = findMission(heist.card.id);
+    const intel = mission ? m.intel(mission.id) : [];
+    const marked = intel.filter((p) => p.marked).length;
+    const plan = m.plan?.heist === heist.card.id ? m.plan.approach : null;
+    const approaches = APPROACHES.filter((a) => !mission?.approaches || mission.approaches.includes(a.id));
     const progress = m.next ? Math.min(1, (m.reputation - m.rankMin) / (m.next.min - m.rankMin)) : 1;
     const sus = m.suspicion;
     const susClass = sus >= 60 ? 'hot' : sus >= 30 ? 'warm' : 'calm';
@@ -120,8 +133,8 @@ export class PlanBoard {
       const note = h.state === 'locked' ? `🔒 Réputation ${h.card.rep}`
         : !h.card.playable ? 'Bientôt' : h.state === 'done' ? `Réussi ×${h.count}` : 'Disponible';
       return `<button class="pb-heist pb-item ${h.state}${h.card.id === this.selected ? ' chosen' : ''}" data-act="heist" data-id="${h.card.id}">
-        <span class="pb-polaroid">${h.state === 'locked' ? '?' : h.card.id === 'bijouterie' ? '💎' : '★'}</span>
-        <span class="pb-heist-text"><b>${h.card.title}</b><small>${h.card.district} · ${note}</small></span>
+        <span class="pb-polaroid">${h.state === 'locked' ? '?' : findMission(h.card.id)?.icon ?? '★'}</span>
+        <span class="pb-heist-text"><b>${h.card.title}</b><small>${h.card.id === m.target ? '📻 Tony attend · ' : ''}${h.card.district} · ${note}</small></span>
       </button>`;
     }).join('');
 
@@ -132,14 +145,14 @@ export class PlanBoard {
         <p><b>${heist.card.target}</b> — ${heist.card.prize}.</p>
         <p>${heist.state === 'locked'
     ? `Il te faut <b>${heist.card.rep}</b> points de réputation (tu en as ${Math.round(m.reputation)}) pour qu'on te confie ce coup.`
-    : 'Les plans de ce coup arrivent bientôt. En attendant, rejoue la bijouterie d\'une autre manière pour gagner en réputation.'}</p>
+    : 'Les plans de ce coup arrivent bientôt. En attendant, rejoue les coups débloqués d\'une autre manière pour gagner en réputation.'}</p>
       </div>`;
     } else {
       detail = `
-        <div class="pb-plan">${planSvg(m.intel)}<div class="pb-plan-note">📷 ${marked} / ${m.intel.length} repérés —
-          ${marked < m.intel.length ? 'photographie le reste sur place (L2 / clic droit).' : 'tout est repéré !'}</div></div>
+        <div class="pb-plan">${mission ? planSvg(mission, intel) : ''}<div class="pb-plan-note">📷 ${marked} / ${intel.length} repérés —
+          ${marked < intel.length ? 'photographie le reste sur place (L2 / clic droit).' : 'tout est repéré !'}</div></div>
         <div class="pb-sub">Approche prévue <small>(respectée : réputation ×1,5)</small></div>
-        <div class="pb-row">${APPROACHES.map((a) => `<button class="pb-approach pb-item${m.plan === a.id ? ' on' : ''}" data-act="approach" data-id="${a.id}" title="${a.desc}">
+        <div class="pb-row">${approaches.map((a) => `<button class="pb-approach pb-item${plan === a.id ? ' on' : ''}" data-act="approach" data-id="${a.id}" title="${a.desc}">
           <span>${a.icon}</span><b>${a.name}</b><small>${a.desc}</small></button>`).join('')}</div>
         <div class="pb-sub">Matériel <small>(pour ce coup seulement · revendu au même prix tant qu'il n'a pas servi)</small></div>
         <div class="pb-gear">${m.gear.map((g) => `<button class="pb-buy pb-item${g.owned ? ' on' : ''}" data-act="gear" data-id="${g.id}">
@@ -189,10 +202,16 @@ export class PlanBoard {
         if (act === 'heist') {
           this.selected = id;
           this.status = '';
-          this.actions.tick(true);
-          this.render();
+          const h = m.heists.find((x) => x.card.id === id);
+          // Un coup jouable : Tony ira garer sa camionnette devant.
+          if (h && h.card.playable && h.state !== 'locked' && id !== m.target) this.say(this.actions.setTarget(id));
+          else {
+            this.actions.tick(true);
+            this.render();
+          }
         } else if (act === 'approach') {
-          this.say(this.actions.setPlan(this.selected, m.plan === id ? null : (id as Approach)));
+          const cur = m.plan?.heist === this.selected ? m.plan.approach : null;
+          this.say(this.actions.setPlan(this.selected, cur === id ? null : (id as Approach)));
         } else if (act === 'gear') this.say(this.actions.toggleGear(id as GearId));
         else if (act === 'upgrade') this.say(this.actions.buyUpgrade(id as UpgradeId));
         else if (act === 'clean') this.say(this.actions.clean());
@@ -257,32 +276,61 @@ export class PlanBoard {
   }
 }
 
-/** Plan schématique de Diamond Row (vu de dessus), avec les éléments repérés punaisés. */
-function planSvg(pins: IntelPin[]): string {
-  // Repère : x de -13 à 9, z de -3 à 24 → 330 × 200 px.
-  const sx = (x: number) => ((x + 13) / 22) * 330;
-  const sz = (z: number) => ((z + 3) / 27) * 200;
+/**
+ * Plan schématique des lieux d'une mission (vu de dessus), dessiné depuis ses données : le
+ * bâtiment, la cloison, la rue et la ruelle, les meubles qui bloquent, et ce qui a été
+ * photographié, punaisé.
+ */
+function planSvg(m: MissionDef, pins: IntelPin[]): string {
+  const bld = BUILDINGS.find((b) => b.id === m.building)!;
+  const front = bld.facing === 'S' ? bld.z1 : bld.z0;
+  const back = bld.facing === 'S' ? bld.z0 : bld.z1;
+  // Cadre : le bâtiment, plus 4 m de chaque côté (la ruelle et la rue).
+  const X0 = bld.x0 - 4;
+  const X1 = bld.x1 + 4;
+  const Z0 = bld.z0 - 5.5;
+  const Z1 = bld.z1 + 6;
+  const W = 330;
+  const H = 200;
+  const k = Math.min(W / (X1 - X0), H / (Z1 - Z0));
+  const ox = (W - (X1 - X0) * k) / 2;
+  const oz = (H - (Z1 - Z0) * k) / 2;
+  const sx = (x: number) => ox + (x - X0) * k;
+  const sz = (z: number) => oz + (z - Z0) * k;
   const rect = (x0: number, z0: number, x1: number, z1: number, fill: string, extra = '') =>
-    `<rect x="${sx(x0)}" y="${sz(z0)}" width="${sx(x1) - sx(x0)}" height="${sz(z1) - sz(z0)}" fill="${fill}" ${extra}/>`;
+    `<rect x="${sx(Math.min(x0, x1))}" y="${sz(Math.min(z0, z1))}" width="${Math.abs(sx(x1) - sx(x0))}" height="${Math.abs(sz(z1) - sz(z0))}" fill="${fill}" ${extra}/>`;
   let out = '';
-  out += rect(-13, -3, 9, 2.5, '#d8cfb8');
-  out += rect(-13, 18, 9, 24, '#c9c0a8');
-  out += rect(-9, 2.5, 5, 18, '#f6eedc', 'stroke="#1c1630" stroke-width="3"');
-  out += `<line x1="${sx(-9)}" y1="${sz(9)}" x2="${sx(5)}" y2="${sz(9)}" stroke="#1c1630" stroke-width="2" stroke-dasharray="6 4"/>`;
-  out += rect(1.3, 10.4, 1.8, 16.2, '#8a5a3c');
-  out += rect(2.2, 2.7, 3.4, 3.7, '#4f5d63');
-  out += `<text x="${sx(-12.5)}" y="${sz(0.5)}" font-size="11" fill="#5a4e3c">RUELLE</text>`;
-  out += `<text x="${sx(-12.5)}" y="${sz(22)}" font-size="11" fill="#5a4e3c">RUE</text>`;
-  out += `<text x="${sx(-8.5)}" y="${sz(17)}" font-size="10" fill="#7a6a58">boutique</text>`;
-  out += `<text x="${sx(-8.5)}" y="${sz(4)}" font-size="10" fill="#7a6a58">réserve</text>`;
+  // La ruelle (côté arrière) et la rue (côté façade).
+  out += rect(X0, back === bld.z0 ? Z0 : back, X1, back === bld.z0 ? back : Z1, '#d8cfb8');
+  out += rect(X0, front === bld.z1 ? front : Z0, X1, front === bld.z1 ? Z1 : front, '#c9c0a8');
+  out += rect(bld.x0, bld.z0, bld.x1, bld.z1, '#f6eedc', 'stroke="#1c1630" stroke-width="3"');
+  const part = m.shell.partition;
+  if (part) out += `<line x1="${sx(bld.x0)}" y1="${sz(part.at)}" x2="${sx(bld.x1)}" y2="${sz(part.at)}" stroke="#1c1630" stroke-width="2" stroke-dasharray="6 4"/>`;
+  // Le gros du mobilier.
+  for (const p of m.props ?? []) {
+    if (p.kind !== 'counter' && p.kind !== 'shelf' && p.kind !== 'recordBin' && p.kind !== 'desk') continue;
+    const l = (p.length ?? 2) / 2;
+    const along = Math.abs(Math.sin(p.rot ?? 0)) > 0.5;
+    out += along ? rect(p.x - 0.3, p.z - l, p.x + 0.3, p.z + l, '#8a5a3c') : rect(p.x - l, p.z - 0.3, p.x + l, p.z + 0.3, '#8a5a3c');
+  }
+  const lblBack = sz(back === bld.z0 ? Z0 + 3 : Z1 - 2);
+  const lblFront = sz(front === bld.z1 ? Z1 - 2 : Z0 + 3);
+  out += `<text x="${sx(X0 + 0.5)}" y="${lblBack}" font-size="11" fill="#5a4e3c">RUELLE</text>`;
+  out += `<text x="${sx(X0 + 0.5)}" y="${lblFront}" font-size="11" fill="#5a4e3c">RUE</text>`;
+  if (part) {
+    const shopZ = (part.at + front) / 2;
+    const backZ = (part.at + back) / 2;
+    out += `<text x="${sx(bld.x0 + 0.4)}" y="${sz(shopZ)}" font-size="10" fill="#7a6a58">boutique</text>`;
+    out += `<text x="${sx(bld.x0 + 0.4)}" y="${sz(backZ)}" font-size="10" fill="#7a6a58">réserve</text>`;
+  }
   // Étiquettes : à droite de la punaise, sinon à gauche, sinon dessous (pas de chevauchement).
   const boxes: { x0: number; x1: number; y0: number; y1: number }[] = [];
   const free = (x0: number, x1: number, y0: number, y1: number) =>
     boxes.every((r) => x1 < r.x0 || x0 > r.x1 || y1 < r.y0 || y0 > r.y1);
   for (const p of pins) {
     if (!p.marked) continue;
-    const x = sx(Math.max(-12.5, Math.min(8.5, p.x)));
-    const y = sz(Math.max(-2.5, Math.min(23.5, p.z)));
+    const x = sx(Math.max(X0 + 0.5, Math.min(X1 - 0.5, p.x)));
+    const y = sz(Math.max(Z0 + 0.5, Math.min(Z1 - 0.5, p.z)));
     const icon = p.kind === 'guard' ? '👤' : p.kind === 'camera' ? '📷' : '◆';
     const w = p.label.length * 4.6;
     const spots: [number, number, 'start' | 'end'][] = [[x + 12, y - 13, 'start'], [x - 12, y - 13, 'end'], [x + 12, y + 20, 'start'], [x - 12, y + 20, 'end']];
@@ -294,5 +342,5 @@ function planSvg(pins: IntelPin[]): string {
     out += `<text x="${x}" y="${y + 4}" font-size="10" text-anchor="middle">${icon}</text>`;
     out += `<text x="${lx}" y="${ly}" font-size="9" fill="#1c1630" text-anchor="${anchor}">${p.label}</text>`;
   }
-  return `<svg viewBox="0 0 330 200" class="pb-svg">${out}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="pb-svg">${out}</svg>`;
 }

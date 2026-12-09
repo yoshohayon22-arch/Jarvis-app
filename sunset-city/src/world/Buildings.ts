@@ -46,8 +46,8 @@ export interface BuildingDef {
   noStorefront?: boolean;
   /**
    * Rez-de-chaussée visitable (jalon 5) : le volume plein ne commence qu'à cette hauteur.
-   * Les murs, la porte et l'aménagement du rez-de-chaussée sont construits ailleurs
-   * (pour la bijouterie : `src/heists/JewelryInterior.ts`).
+   * Les murs, la porte et l'aménagement du rez-de-chaussée sont construits par la mission
+   * qui s'y déroule (jalon 8 : `src/missions/`).
    */
   interior?: number;
 }
@@ -202,6 +202,25 @@ export function buildBuilding(def: BuildingDef, ctx: BuildContext): void {
 
   ctx.batcher.add(g);
   ctx.physics.addStaticBox({ x: cx, y: base + (H - base) / 2, z: cz }, { x: (def.x1 - def.x0) / 2, y: (H - base) / 2, z: (def.z1 - def.z0) / 2 });
+}
+
+/**
+ * Où sont la porte et les baies vitrées de la vitrine (jalon 8), en coordonnées monde, le long
+ * de la façade (x pour une façade au nord ou au sud). Sert à l'intérieur standard des missions,
+ * pour percer son mur de façade juste derrière la vitrine. Mêmes calculs que `addStorefront`.
+ */
+export function storefrontLayout(def: BuildingDef): { door: { at: number; width: number }; windows: [number, number][]; y0: number; y1: number } {
+  const W = def.x1 - def.x0;
+  const cx = (def.x0 + def.x1) / 2;
+  // Façade au nord : le bâtiment est tourné d'un demi-tour, x local = -x monde.
+  const sign = def.facing === 'N' ? -1 : 1;
+  const doorX = W < 11 ? W * 0.22 : 0;
+  const doorW = 1.4;
+  const local: [number, number][] = [[-W / 2 + 0.5, doorX - doorW / 2 - 0.25], [doorX + doorW / 2 + 0.25, W / 2 - 0.5]];
+  const windows = local
+    .filter(([a, b]) => b - a >= 0.8)
+    .map(([a, b]) => [cx + sign * a, cx + sign * b].sort((u, v) => u - v) as [number, number]);
+  return { door: { at: cx + sign * doorX, width: doorW }, windows, y0: 0.8, y1: 3.4 };
 }
 
 function darken(color: string, k: number): string {

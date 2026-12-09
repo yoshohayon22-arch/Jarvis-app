@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG, PALETTE } from '../data/palette';
-import { SPAWN } from '../data/downtown';
+import { BUILDINGS, SPAWN } from '../data/downtown';
 import { Physics } from './Physics';
 import { Input } from './Input';
 import { Settings } from './Settings';
@@ -26,9 +26,8 @@ import type { MovingCar } from '../world/Pedestrians';
 import { CAR_MARKER } from '../ui/MiniMap';
 import { Stealth, type JohnnyState } from '../stealth/Stealth';
 import type { StealthZoneDef } from '../data/stealth';
-import { JewelryHeist } from '../heists/JewelryHeist';
+import { Heist } from '../heists/Heist';
 import { HeistHUD } from '../ui/HeistHUD';
-import { LINES } from '../data/jewelry';
 import { Police, type PoliceTarget } from '../police/Police';
 import { PoliceHUD } from '../ui/PoliceHUD';
 import { POLICE, POLICE_LINES, PRECINCT } from '../data/police';
@@ -36,7 +35,8 @@ import { Progress, money, type HeistOutcome } from '../hideout/Progress';
 import { Hideout } from '../hideout/Hideout';
 import { ProgressHUD } from '../ui/ProgressHUD';
 import type { IntelPin } from '../ui/PlanBoard';
-import { HIDEOUT } from '../data/jewelry';
+import { HIDEOUT } from '../data/hideout';
+import { findMission } from '../missions';
 import { HEISTS } from '../data/progress';
 
 /** Forme de test « Johnny tient-il ici ? » pour la sortie de voiture. */
@@ -72,7 +72,7 @@ export class Game {
   readonly vehicles: Vehicles;
   readonly stealth: Stealth;
   /** Le coup de la bijouterie (jalon 5) et son interface. */
-  readonly heist: JewelryHeist;
+  readonly heist: Heist;
   readonly heistUI: HeistHUD;
   /** La police (jalon 6) et son affichage. */
   readonly police: Police;
@@ -177,18 +177,20 @@ export class Game {
     // On reprend l'heure de la partie sauvegardée.
     if (!this.progress.isNew) this.time.addHours(this.progress.data.hours - this.time.hours);
 
-    // --- Le coup de la bijouterie (jalon 5) ---------------------------------------
+    // --- Les missions (jalon 5, format générique au jalon 8 : src/missions/) ------------
     this.heistUI = new HeistHUD(hud.root);
-    this.heist = new JewelryHeist({
+    this.heist = new Heist({
       scene: this.scene, physics, stealth: this.stealth, input: this.input, audio: this.audio, hud, ui: this.heistUI,
       time: this.time,
       johnnyModel: () => this.player.model,
       styleId: () => this.settings.data.characterStyle,
       placeJohnny: (x, z, facing) => this.placeJohnny(x, z, facing),
       wanted: () => this.police.stars,
-      timesDone: () => this.progress.timesDone('bijouterie'),
+      timesDone: (id) => this.progress.timesDone(id),
       hasGear: (id) => this.progress.hasGear(id),
-      plan: () => (this.progress.data.plan?.heist === 'bijouterie' ? this.progress.data.plan.approach as 'discret' | 'deguise' | 'force' : null),
+      plan: (id) => (this.progress.data.plan?.heist === id ? this.progress.data.plan.approach as 'discret' | 'deguise' | 'force' : null),
+      target: () => this.targetMission(),
+      lastHeist: () => this.progress.lastHeist,
       harlowAway: () => this.hideout?.stakeout ?? false,
       complete: (o, time) => this.heistComplete(o, time),
       failed: (why) => {
@@ -203,7 +205,7 @@ export class Game {
       progress: this.progress, progressUI: this.progressUI,
       styleId: () => this.settings.data.characterStyle,
       openWardrobe: () => this.openWardrobe(),
-      intel: () => this.intel(),
+      intel: (id) => this.intel(id),
       wanted: () => this.police.stars,
     });
 
@@ -384,9 +386,22 @@ export class Game {
     this.input.releasePointerLock();
   }
 
-  /** Ce qui a été photographié à Diamond Row, pour le plan punaisé au tableau. */
-  private intel(): IntelPin[] {
-    const inShop = (p: THREE.Vector3) => p.x > -14 && p.x < 10 && p.z > -4 && p.z < 24;
+  /**
+   * Le coup ciblé au tableau, s'il existe et que la réputation le permet (sinon le premier) :
+   * Tony gare sa camionnette devant.
+   */
+  private targetMission(): string {
+    const m = findMission(this.progress.data.target);
+    return m && this.progress.reputation >= m.rep ? m.id : 'bijouterie';
+  }
+
+  /** Ce qui a été photographié sur les lieux d'une mission, pour le plan punaisé au tableau. */
+  private intel(id: string): IntelPin[] {
+    const m = findMission(id);
+    const b = m ? BUILDINGS.find((x) => x.id === m.building) : undefined;
+    if (!b) return [];
+    // Le bâtiment, et un peu de rue et de ruelle autour.
+    const inShop = (p: THREE.Vector3) => p.x > b.x0 - 4 && p.x < b.x1 + 4 && p.z > b.z0 - 5.5 && p.z < b.z1 + 6;
     const pins: IntelPin[] = [];
     for (const g of this.stealth.guards) if (inShop(g.pos)) pins.push({ label: 'Garde', kind: 'guard', x: g.pos.x, z: g.pos.z, marked: g.marked });
     for (const c of this.stealth.cameras) if (inShop(c.pos)) pins.push({ label: 'Caméra', kind: 'camera', x: c.pos.x, z: c.pos.z, marked: c.marked });
@@ -403,7 +418,7 @@ export class Game {
     const before = this.progress.suspicion;
     const p = this.progress.completeHeist(o);
     await this.heist.newspaper.show({
-      approach: o.approach, loot: o.loot, time, count: p.count, day: p.clipping.day, suspicion: this.progress.suspicion,
+      heist: o.heist, approach: o.approach, loot: o.loot, time, count: p.count, day: p.clipping.day, suspicion: this.progress.suspicion,
     });
     const card = HEISTS.find((h) => h.id === o.heist);
     await this.progressUI.showPayout(p, card?.title ?? o.heist, this.progress.rank().title, this.progress.suspicion);
@@ -469,7 +484,7 @@ export class Game {
   private comingSoon(): void {
     const i = this.input;
     // La roue de Tony n'existe que pendant la mission (sinon : « va le voir »).
-    if (i.pressed('crewWheel') && !this.heist.active) this.heistUI.radio('Tony', LINES.notOnline, true);
+    if (i.pressed('crewWheel') && !this.heist.active) this.heistUI.radio('Tony', this.heist.notOnline, true);
     if (i.pressed('weaponPrev') || i.pressed('weaponNext')) {
       this.hud.toast('Armes : pas encore… Johnny est un gentleman, il préfère la ruse (les armes viendront plus tard)');
     }

@@ -1,0 +1,244 @@
+import type * as THREE from 'three';
+import type { Physics } from '../core/Physics';
+import type { StealthZoneDef } from '../data/stealth';
+import type { Approach } from '../ui/Newspaper';
+import type { Door } from '../heists/InteriorKit';
+
+/**
+ * Le format d'une mission (jalon 8). Une mission = UN fichier dans `src/missions/` qui exporte
+ * un `MissionDef`, puis une ligne dans `src/missions/index.ts`. Le moteur (`src/heists/Heist.ts`)
+ * lit ces données : il ne connaît aucune mission en particulier.
+ *
+ * Mode d'emploi complet : `src/missions/README.md`.
+ *
+ * Repère : X = est, Z = sud, Y = haut, en mètres. Angles (`facing`) : 0 = regarde vers +Z (sud),
+ * π/2 = vers +X (est), π = nord, -π/2 = ouest.
+ */
+
+export interface Spot {
+  x: number;
+  z: number;
+  /** Direction du regard (voir l'en-tête). */
+  facing?: number;
+}
+
+/** Ce qui donne à manger à Johnny : la cible principale et les bonus. */
+export type LootKind =
+  /** Coffre-fort : mini-jeu de la molette, puis on prend ce qu'il y a dedans. */
+  | 'safe'
+  /** Vitrine basse (comptoir vitré) : on découpe le verre en maintenant E. */
+  | 'showcase'
+  /** Objet seul sous une cloche de verre, sur une colonne : on découpe le verre. */
+  | 'pedestal'
+  /** À ramasser (bac, tiroir, étagère) : on maintient E, pas de verre à casser. */
+  | 'grab';
+
+/** Ce qu'on voit dans la vitrine, sur le socle ou dans le coffre (intérieur standard). */
+export type ItemKind = 'jewels' | 'diamond' | 'sax' | 'records' | 'cash' | 'gold' | 'trophy';
+
+export interface LootDef {
+  id: string;
+  kind: LootKind;
+  /** Nom affiché, en minuscules (« la vitrine des bagues », « le Saxophone d'or »). */
+  label: string;
+  x: number;
+  z: number;
+  /** Valeur en dollars, avant le partage avec Tony. */
+  value: number;
+  /** La cible du coup : on la rapporte à la planque pour réussir (exactement une par mission). */
+  target?: boolean;
+  /** Secondes à maintenir E (défaut : 1,5 pour une vitrine, 2,2 pour un socle, 1,0 à ramasser). */
+  hold?: number;
+  /** Distance à laquelle on peut agir (défaut selon le type). */
+  reach?: number;
+  /** Coffre : côté de la porte (le coffre est adossé au mur derrière). Défaut : 0 (porte au sud). */
+  facing?: number;
+  /** Intérieur standard : ce qu'on voit dedans. */
+  item?: ItemKind;
+  /** Nom sur la photo de repérage et le plan du tableau (sans lui, on ne peut pas le photographier). */
+  mark?: string;
+}
+
+/** Une porte ou un passage dans un mur. `x` (ou `z` pour un mur est / ouest) = milieu de la porte. */
+export interface Opening {
+  at: number;
+  width: number;
+  height: number;
+}
+
+/** Cloison intérieure, parallèle à la façade, avec un passage. */
+export interface Partition {
+  /** Position de la cloison (z si la façade est au nord ou au sud). */
+  at: number;
+  /** Passage du personnel dans la cloison. */
+  door: Opening;
+  /** Panneau au-dessus du passage (facultatif). */
+  sign?: string;
+}
+
+export type FloorStyle = 'damier' | 'parquet' | 'beton' | 'moquette';
+
+/** Éléments de décor du catalogue de l'intérieur standard (voir `heists/StandardInterior.ts`). */
+export type PropKind =
+  | 'counter' | 'register' | 'shelf' | 'recordBin' | 'crate' | 'desk' | 'plant' | 'poster'
+  | 'speaker' | 'rug' | 'sofa' | 'lamp';
+
+export interface PropDef {
+  kind: PropKind;
+  x: number;
+  z: number;
+  /** Rotation (radians) : 0 = face vers le sud. */
+  rot?: number;
+  /** Longueur (comptoir, étagère, bac, tapis…). */
+  length?: number;
+  /** Couleur principale (sinon celle du catalogue). */
+  color?: string;
+  /** Affiche : le texte imprimé dessus. */
+  text?: string;
+}
+
+/** Plan du rez-de-chaussée (les murs, les portes, les sols). L'emprise vient du bâtiment. */
+export interface ShellDef {
+  /** Épaisseur des murs extérieurs. */
+  wall: number;
+  /** Sol (niveau du trottoir) et plafond du rez-de-chaussée. */
+  floor: number;
+  ceiling: number;
+  /** Porte de service, dans le mur arrière (celui opposé à la façade). */
+  serviceDoor: Opening;
+  /** Cloison entre la boutique (côté façade) et l'arrière-boutique. */
+  partition?: Partition;
+  /** Sols : boutique et arrière-boutique. */
+  floors?: { shop: FloorStyle; back: FloorStyle };
+  /** Couleurs des murs : boutique et arrière-boutique. */
+  colors?: { shop: string; back: string; trim: string };
+  /** Plafonniers (positions x, z). */
+  lamps?: [number, number][];
+}
+
+/** Les répliques radio. Toutes ont une valeur par défaut, sauf `intro` (voir `heists/lines.ts`). */
+export interface MissionLines {
+  intro: string[];
+  replay: string[];
+  disguise: string[];
+  disguiseNight: string[];
+  recognized: string[];
+  nearShop: string[];
+  nightClosed: string[];
+  alarmBox: string[];
+  alarmCut: string[];
+  wrongWire: string[];
+  doorOpen: string[];
+  doorRefused: string[];
+  doorFar: string[];
+  safe: string[];
+  /** Quand Johnny prend la cible. */
+  safeOpen: string[];
+  showcase: string[];
+  camerasCut: string[];
+  camerasBack: string[];
+  diversionDay: string[];
+  diversionNight: string[];
+  scan: string[];
+  busy: string[];
+  police: string[];
+  hideoutHot: string[];
+  busted: string[];
+  caught: string[];
+  home: string[];
+  harlow: string[];
+  /** Après le coup, Tony signale que Harlow traîne sur les lieux. */
+  harlowHint: string[];
+  /** Objectifs affichés en haut à droite (voir `Heist.updateObjective`). */
+  objDisguised: string;
+  objUndisguised: string;
+  objArmed: string;
+  objCut: string;
+}
+
+/** Une du journal pour une manière de faire. `{n}` = nombre de fois (pour `repeat`). */
+export interface Headline {
+  title: string;
+  sub: string;
+  body: string;
+}
+
+/** Ce que reçoit un intérieur sur mesure (hook `buildInterior`). */
+export interface InteriorContext {
+  scene: THREE.Scene;
+  physics: Physics;
+  mission: MissionDef;
+}
+
+/**
+ * Ce que le moteur demande à un intérieur. L'intérieur standard le fait tout seul depuis les
+ * données ; un intérieur sur mesure (la bijouterie) l'implémente à la main.
+ */
+export interface MissionInterior {
+  readonly serviceDoor: Door;
+  /** Boutique ouverte (lumières fortes, porte d'entrée ouverte) ou fermée (veilleuses). */
+  setOpen(open: boolean): void;
+  /** Butin déjà pris ? */
+  isTaken(id: string): boolean;
+  take(id: string): void;
+  /** Coffre ouvert ? */
+  isUnlocked(id: string): boolean;
+  unlock(id: string): void;
+  /** Voyant du boîtier d'alarme. */
+  setAlarmCut(cut: boolean): void;
+  /** Tout remettre en place (nouvelle tentative). */
+  reset(): void;
+  update(dt: number): void;
+}
+
+export interface MissionDef {
+  /** Identifiant unique (sauvegarde, zone de discrétion). */
+  id: string;
+  /** Pour le tableau des plans et le bilan. */
+  title: string;
+  district: string;
+  /** Le lieu, tel que Tony le nomme (« Diamond Row »). */
+  place: string;
+  /** Le butin annoncé sur la fiche (« Le Cœur de Sunset »). */
+  prize: string;
+  /** Réputation nécessaire pour que Tony propose ce coup. */
+  rep: number;
+  /** Icône de la cible sur la mini-carte. */
+  icon: string;
+  /** Les manières possibles (sans heures d'ouverture, pas de « jour, déguisé »). */
+  approaches?: Approach[];
+
+  /** Le bâtiment de `data/downtown.ts` (il doit avoir `interior`) : il donne l'emprise et la façade. */
+  building: string;
+  shell: ShellDef;
+  /** Heures d'ouverture. Sans elles, c'est toujours fermé (on ne vient que de nuit, en douce). */
+  hours?: { opens: number; closes: number };
+  /** Boutique ouverte : zones interdites au public (derrière le comptoir…). L'arrière-boutique l'est toujours. */
+  privateAreas?: { x0: number; x1: number; z0: number; z1: number }[];
+
+  /** Boîtier d'alarme, sur le mur extérieur, près de la porte de service. */
+  alarm: { x: number; y: number; z: number };
+  loot: LootDef[];
+  /** Gardes, caméras, veilleuses : une zone de discrétion (voir `data/stealth.ts`). */
+  zone: StealthZoneDef;
+  /** Décor de l'intérieur standard (ignoré avec `buildInterior`). */
+  props?: PropDef[];
+
+  /** Où Tony gare sa camionnette (orientée le long de +X si `rot` = 0) et où il attend. */
+  contact: { van: { x: number; z: number; rot: number }; tony: Spot };
+  /** Où l'inspecteur Harlow fait les cent pas après le coup. */
+  harlow: Spot;
+  /** Diversion de Tony : de jour (devant la vitrine) et la nuit (le point le plus loin de Johnny). */
+  diversion: { day?: Spot; night: Spot[] };
+
+  lines: Partial<MissionLines> & { intro: string[] };
+  /** Unes du journal (les manières manquantes prennent un titre générique). */
+  headlines?: Partial<Record<Approach, Headline>>;
+  repeat?: Partial<Record<Approach, { title: string; sub: string }>>;
+
+  /**
+   * Hook facultatif : un intérieur entièrement sur mesure (la bijouterie). Sans lui, le moteur
+   * construit l'intérieur standard à partir de `shell`, `loot`, `alarm` et `props`.
+   */
+  buildInterior?: (ctx: InteriorContext) => MissionInterior;
+}

@@ -1,4 +1,4 @@
-import { JEWELRY_ZONE } from './jewelry';
+import { MISSIONS } from '../missions';
 
 /**
  * Zones surveillées de la ville (jalon 4 — Discrétion).
@@ -147,8 +147,8 @@ export const STEALTH_ZONES: StealthZoneDef[] = [
   },
 ];
 
-// L'intérieur de la bijouterie (jalon 5) est décrit avec le reste de la mission.
-STEALTH_ZONES.push(JEWELRY_ZONE);
+// L'intérieur de chaque mission (jalon 8) est décrit dans son fichier, `src/missions/`.
+STEALTH_ZONES.push(...MISSIONS.map((m) => m.zone));
 
 /** Réglages de la perception (vision, ouïe, vitesse de détection). */
 export const STEALTH = {

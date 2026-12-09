@@ -43,6 +43,8 @@ export interface SaveData {
   upgrades: string[];
   /** Plan choisi au tableau (ou null). */
   plan: { heist: string; approach: string } | null;
+  /** Coup ciblé au tableau (jalon 8) : Tony gare sa camionnette devant. */
+  target: string;
   /** Jours de jeu écoulés (pour dater les unes). */
   day: number;
   /** Heure du jeu à la dernière sauvegarde. */
@@ -54,7 +56,7 @@ export interface SaveData {
 export function freshSave(startMoney: number): SaveData {
   return {
     version: VERSION, money: startMoney, reputation: 0, suspicion: 0, heists: {}, clippings: [], gear: [], upgrades: [],
-    plan: null, day: 1, hours: 18.5, visited: false,
+    plan: null, target: 'bijouterie', day: 1, hours: 18.5, visited: false,
   };
 }
 
@@ -141,6 +143,7 @@ function sanitize(p: Partial<SaveData>, base: SaveData): Partial<SaveData> {
     gear: strs(p.gear),
     upgrades: strs(p.upgrades),
     plan,
+    target: typeof p.target === 'string' ? p.target : base.target,
     day: Math.max(1, num(p.day, 1)),
     hours: num(p.hours, base.hours) % 24,
     visited: p.visited === true,

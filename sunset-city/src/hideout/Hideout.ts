@@ -13,6 +13,7 @@ import { headline, type Approach } from '../ui/Newspaper';
 import { CLUB, SPOTS, STAKEOUT } from '../data/hideout';
 import { GEAR, HARLOW_RUMORS, HEISTS, HIDEOUT_LINES, RANKS, UPGRADES } from '../data/progress';
 import { HideoutInterior } from './HideoutInterior';
+import { findMission } from '../missions';
 import { money, type Progress } from './Progress';
 
 /**
@@ -40,7 +41,8 @@ export interface HideoutHost {
   /** Ouvre le carrousel des styles (la garde-robe). */
   openWardrobe: () => void;
   /** Ce qui a été repéré pour le coup de la bijouterie (pour le plan du tableau). */
-  intel: () => IntelPin[];
+  /** Ce qui a été photographié sur les lieux d'une mission. */
+  intel: (mission: string) => IntelPin[];
   /** Étoiles de recherche actuelles. */
   wanted: () => number;
 }
@@ -69,6 +71,7 @@ export class Hideout {
     this.board = new PlanBoard(host.hud.root, {
       model: () => this.model(),
       setPlan: (heist, a) => this.setPlan(heist, a),
+      setTarget: (heist) => this.setTarget(heist),
       toggleGear: (id) => {
         const r = host.progress.toggleGear(id);
         const g = GEAR.find((x) => x.id === id)!;
@@ -151,7 +154,7 @@ export class Hideout {
         return { title: h.title, district: h.district, state, count: done, note };
       }),
       clippings: p.data.clippings.map((c, i, all) => ({
-        title: headline(c.approach as Approach, all.slice(0, i + 1).filter((x) => x.heist === c.heist).length),
+        title: headline(c.heist, c.approach as Approach, all.slice(0, i + 1).filter((x) => x.heist === c.heist).length),
         day: c.day,
       })),
       plan: p.data.plan ? APPROACH_NAMES[p.data.plan.approach as Approach] ?? null : null,
@@ -177,8 +180,9 @@ export class Hideout {
         state: p.reputation < card.rep ? 'locked' : p.timesDone(card.id) > 0 ? 'done' : 'open',
         count: p.timesDone(card.id),
       })),
-      intel: this.host.intel(),
-      plan: (p.data.plan?.approach as Approach | undefined) ?? null,
+      intel: (id) => this.host.intel(id),
+      plan: p.data.plan ? { heist: p.data.plan.heist, approach: p.data.plan.approach as Approach } : null,
+      target: p.data.target,
       gear: GEAR.map((g) => ({ ...g, owned: p.hasGear(g.id) })),
       upgrades: UPGRADES.map((u) => ({ ...u, owned: p.hasUpgrade(u.id) })),
       money: p.money,
@@ -194,9 +198,22 @@ export class Hideout {
   }
 
   private setPlan(heist: string, a: Approach | null): [string, boolean] {
-    this.host.progress.setPlan(heist, a);
+    const p = this.host.progress;
+    p.setPlan(heist, a);
     if (!a) return ['Plan effacé : on improvisera.', true];
-    return [`📌 Plan : ${APPROACH_NAMES[a]}. ${HIDEOUT_LINES.planSet[0]}`, true];
+    // Planifier un coup, c'est aussi le cibler.
+    p.setTarget(heist);
+    return [`📌 Plan : ${APPROACH_NAMES[a]}. ${this.place(HIDEOUT_LINES.planSet[0], heist)}`, true];
+  }
+
+  /** Cibler un coup du tableau : Tony va garer sa camionnette devant (jalon 8). */
+  private setTarget(heist: string): [string, boolean] {
+    this.host.progress.setTarget(heist);
+    return [`📻 ${this.place(HIDEOUT_LINES.target[0], heist)}`, true];
+  }
+
+  private place(line: string, heist: string): string {
+    return line.replace('{lieu}', findMission(heist)?.place ?? 'la cible');
   }
 
   /* ------------------------------------------------------------------ */

@@ -68,7 +68,7 @@ export const BUILDINGS: BuildingDef[] = [
   // ---------------- Rangée nord du pâté central (façades vers le nord) ----------------
   { id: 'hotel', x0: -30, x1: -12, z0: -18, z1: -2.5, height: 26, color: P.flamingo, trim: P.cream, facing: 'N', style: 'deco',
     sign: { text: 'HOTEL CORAL', fg: '#ffffff', bg: '#2ec4b6', border: '#ffffff' }, awning: [P.turquoise, P.cream] },
-  { id: 'records', x0: -12, x1: -3, z0: -18, z1: -2.5, height: 8, color: P.lavender, trim: P.cream, facing: 'N',
+  { id: 'records', x0: -12, x1: -3, z0: -18, z1: -2.5, height: 8, color: P.lavender, trim: P.cream, facing: 'N', interior: 4.8,
     sign: { text: 'HI-FI RECORDS', fg: '#ffe08a', bg: '#2d2366', border: '#ff4f9a' }, awning: [P.mustard, P.cream] },
   { id: 'laundromat', x0: -3, x1: 8, z0: -18, z1: -2.5, height: 10, color: P.mint, trim: P.cream, facing: 'N',
     sign: { text: 'LAUNDROMAT', fg: '#2ec4b6', bg: '#ffffff', border: '#2ec4b6' }, awning: [P.turquoise, '#ffffff'] },

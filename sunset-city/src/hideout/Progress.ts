@@ -166,6 +166,18 @@ export class Progress {
     this.save();
   }
 
+  /** Le coup ciblé au tableau (Tony gare sa camionnette devant). */
+  setTarget(heist: string): void {
+    this.data.target = heist;
+    this.save();
+  }
+
+  /** Le dernier coup réussi (Harlow fait les cent pas sur les lieux), ou null. */
+  get lastHeist(): string | null {
+    const last = this.data.clippings[this.data.clippings.length - 1]?.heist;
+    return last ?? Object.keys(this.data.heists).find((id) => this.timesDone(id) > 0) ?? null;
+  }
+
   /* ------------------------------------------------------------------ */
   /* Temps et soupçon                                                    */
   /* ------------------------------------------------------------------ */

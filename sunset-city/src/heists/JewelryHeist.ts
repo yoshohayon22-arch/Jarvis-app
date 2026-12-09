@@ -18,6 +18,8 @@ import { JewelryInterior } from './JewelryInterior';
 import { TonyVan } from './TonyVan';
 import { Minigames } from './Minigames';
 import { hint, key, pad } from '../ui/Glyphs';
+import { HIDEOUT_ARRIVAL } from '../data/hideout';
+import type { HeistOutcome } from '../hideout/Progress';
 
 /**
  * Le Coup de la Bijouterie (jalon 5) : la première vraie mission.
@@ -40,7 +42,6 @@ import { hint, key, pad } from '../ui/Glyphs';
 
 const ZONE_ID = 'bijouterie';
 const SHOP_CENTER = new THREE.Vector3(-2, 2, 10);
-const SAVE_KEY = 'sunset-city.bijouterie';
 /** Au-delà de cette « vigilance », Johnny est surpris : mini-jeu ou action interrompus. */
 const SURPRISED = 0.6;
 /** Où l'inspecteur Harlow fait les cent pas, après le coup. */
@@ -64,6 +65,18 @@ export interface HeistHost {
   placeJohnny: (x: number, z: number, facing: number) => void;
   /** Étoiles de recherche de la police (0 = tranquille). */
   wanted: () => number;
+  /** Combien de fois le coup a déjà été réussi (sauvegarde, jalon 7). */
+  timesDone: () => number;
+  /** Matériel acheté au tableau des plans. */
+  hasGear: (id: 'stetho' | 'schema' | 'brouilleur' | 'plaques') => boolean;
+  /** Approche choisie au tableau des plans (ou null). */
+  plan: () => Approach | null;
+  /** Harlow planque devant le club : il n'est pas devant la bijouterie. */
+  harlowAway: () => boolean;
+  /** Coup réussi : la progression fait les comptes (une du journal et bilan ensuite). */
+  complete: (o: HeistOutcome, time: string) => Promise<void>;
+  /** Coup raté. */
+  failed: (why: 'busted' | 'caught') => void;
 }
 
 type Order = 'cameras' | 'diversion' | 'door' | 'scan';
@@ -104,6 +117,10 @@ export class JewelryHeist {
 
   private alarmEver = false;
   private heartByDay = false;
+  /** Plus haut niveau de recherche pendant la tentative. */
+  private maxStars = 0;
+  /** Une caméra allumée a repéré Johnny pendant la tentative. */
+  private seenByCamera = false;
   private wheelOpen = false;
   private wheelFlash = 0;
   private cooldowns: Record<Order, number> = { cameras: 0, diversion: 0, door: 0, scan: 0 };
@@ -149,18 +166,19 @@ export class JewelryHeist {
       return this.active && !this.disguised;
     };
 
-    try {
-      this.completed = JSON.parse(localStorage.getItem(SAVE_KEY) ?? '{}').done === true;
-    } catch {
-      this.completed = false;
-    }
-    this.harlow.root.visible = this.completed;
+    this.completed = host.timesDone() > 0;
+    this.harlow.root.visible = this.harlowHere();
     this.applyOpen(this.isOpenHour(), true);
   }
 
   /* ------------------------------------------------------------------ */
   /* État                                                                */
   /* ------------------------------------------------------------------ */
+
+  /** Harlow fait les cent pas devant la boutique (après un premier coup, sauf s'il planque au club). */
+  private harlowHere(): boolean {
+    return this.completed && !this.active && !this.host.harlowAway();
+  }
 
   private isOpenHour(): boolean {
     const h = this.host.time.hours;
@@ -214,6 +232,11 @@ export class JewelryHeist {
   }
 
   /** Johnny est arrêté par la police. Pendant la mission : échec (renvoie vrai). */
+  /** Une caméra (allumée) a repéré Johnny : indice pour Harlow. */
+  noteCamera(): void {
+    if (this.active) this.seenByCamera = true;
+  }
+
   onBusted(): boolean {
     if (!this.active) return false;
     this.fail('busted');
@@ -254,6 +277,8 @@ export class JewelryHeist {
     ui.update(dt);
     this.interior.update(dt);
     this.van.update(dt, johnny);
+    if (this.active) this.maxStars = Math.max(this.maxStars, this.host.wanted());
+    else if (this.fadeTimer <= 0 && !this.newspaper.isOpen) this.harlow.root.visible = this.harlowHere();
     this.updateHarlow(dt, johnny);
 
     // Fondu (échec, fin) : on attend le noir pour déplacer Johnny.
@@ -401,6 +426,7 @@ export class JewelryHeist {
   /** On parle à Tony : il donne le plan (ou propose de rejouer). */
   private start(): void {
     const { ui } = this.host;
+    this.completed = this.host.timesDone() > 0;
     if (this.completed) {
       this.interior.reset();
       ui.radio('Tony', LINES.replay, true);
@@ -417,6 +443,15 @@ export class JewelryHeist {
     } else {
       ui.radio('Tony', LINES.nightClosed);
     }
+    // Le matériel acheté au tableau des plans, et le plan affiché.
+    const gear = (['stetho', 'schema', 'brouilleur', 'plaques'] as const).filter((g) => this.host.hasGear(g));
+    this.minigames.gear = { stetho: gear.includes('stetho'), schema: gear.includes('schema') };
+    if (gear.length) {
+      const names = { stetho: 'le stéthoscope pro', schema: 'le schéma du boîtier', brouilleur: 'le brouilleur radio', plaques: 'les plaques maquillées' };
+      ui.radio('Tony', [`J'ai pris ${gear.map((g) => names[g]).join(', ')}. Ça va nous servir.`]);
+    }
+    const plan = this.host.plan();
+    if (plan) ui.radio('Tony', [PLAN_LINES[plan]]);
     // Tony monte à l'arrière de la camionnette avec son matériel.
     this.tonyHide = 2.5;
     this.host.audio.uiTick(true);
@@ -568,7 +603,8 @@ export class JewelryHeist {
     audio.radioBlip();
     ui.radio('Tony', [['Je m\'occupe des caméras.', 'Je prépare une diversion.', 'J\'arrive pour la porte.', 'J\'écoute leurs radios…'][['cameras', 'diversion', 'door', 'scan'].indexOf(order)]], true);
     this.pending.push({ order, t: CREW[order].delay });
-    this.cooldowns[order] = CREW[order].delay + CREW[order].cooldown;
+    // Le brouilleur radio : Tony recharge deux fois plus vite.
+    this.cooldowns[order] = CREW[order].delay + CREW[order].cooldown * (this.host.hasGear('brouilleur') ? 0.5 : 1);
   }
 
   /** Un ordre de Tony prend effet (après son temps de préparation). */
@@ -678,6 +714,8 @@ export class JewelryHeist {
     this.heartByDay = false;
     this.loot = 0;
     this.alarmEver = false;
+    this.maxStars = 0;
+    this.seenByCamera = false;
     this.pending.length = 0;
     this.camerasBack = 0;
     for (const o of Object.keys(this.cooldowns) as Order[]) this.cooldowns[o] = 0;
@@ -702,19 +740,27 @@ export class JewelryHeist {
       this.interior.reset();
       this.setDisguise(false);
       this.van.setTonyVisible(true);
-      this.harlow.root.visible = this.completed;
+      this.harlow.root.visible = this.harlowHere();
       this.host.placeJohnny(TONY_SPOT.x - 1.2, TONY_SPOT.z + 1.4, Math.PI * 0.85);
       hud.setFade(false);
       ui.radio('Tony', why === 'busted' ? LINES.busted : LINES.caught, true);
       hud.toast(why === 'busted' ? '🚓 <b>Arrêté</b> — mission ratée' : '<b>Pris</b> avec le butin — mission ratée', 4000);
+      this.host.failed(why);
     };
   }
 
-  /** Le butin est à la planque : une du journal, puis Harlow vient renifler la boutique. */
+  /** Le butin est à la planque : la progression fait les comptes (une du journal, bilan). */
   private finish(): void {
-    const { hud, ui, audio, stealth } = this.host;
-    const approach: Approach = this.alarmEver ? 'force' : this.heartByDay ? 'deguise' : 'discret';
-    const loot = this.loot;
+    const { hud, ui, stealth } = this.host;
+    const outcome: HeistOutcome = {
+      heist: ZONE_ID,
+      approach: this.alarmEver ? 'force' : this.heartByDay ? 'deguise' : 'discret',
+      loot: this.loot,
+      maxStars: this.maxStars,
+      alarm: this.alarmEver,
+      seenByCamera: this.seenByCamera,
+      byDay: this.heartByDay,
+    };
     const when = this.host.time.label;
     this.active = false;
     this.wheelOpen = false;
@@ -725,24 +771,20 @@ export class JewelryHeist {
     hud.setFade(true);
     this.fadeTimer = 1.0;
     this.fadeAction = () => {
-      this.host.placeJohnny(HIDEOUT.x, HIDEOUT.z + 1.5, 0);
+      // Johnny se retrouve dans la planque, devant le tableau des plans.
+      this.host.placeJohnny(HIDEOUT_ARRIVAL.x, HIDEOUT_ARRIVAL.z, HIDEOUT_ARRIVAL.facing);
       stealth.calmAll();
       this.setDisguise(false);
       hud.setFade(false);
-      audio.fanfare();
       this.completed = true;
-      try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify({ done: true, loot, approach }));
-      } catch {
-        // Stockage indisponible (navigation privée) : tant pis pour la sauvegarde.
-      }
-      this.newspaper.show({ approach, loot, time: when }).then(() => {
+      this.host.complete(outcome, when).then(() => {
         this.van.setTonyVisible(true);
-        this.harlow.root.visible = true;
+        this.harlow.root.visible = this.harlowHere();
         this.harlowNear = false;
         ui.radio('Tony', LINES.home, true);
-        ui.radio('Tony', ['L\'inspecteur Harlow traîne devant la bijouterie… Va donc lui dire bonjour, l\'air de rien.']);
-        hud.toast(`Coup réussi : <b>${loot.toLocaleString('fr-FR')} $</b>`, 4500);
+        if (this.harlowHere()) {
+          ui.radio('Tony', ['L\'inspecteur Harlow traîne devant la bijouterie… Va donc lui dire bonjour, l\'air de rien.']);
+        }
       });
     };
   }
@@ -765,6 +807,13 @@ export class JewelryHeist {
     }
   }
 }
+
+/** Ce que dit Tony au départ, selon le plan punaisé au tableau. */
+const PLAN_LINES: Record<Approach, string> = {
+  discret: 'Le plan du tableau : de nuit, en douceur. On coupe l\'alarme et personne ne nous voit.',
+  deguise: 'Le plan du tableau : de jour, déguisé. Tu entres en client, je fais diversion.',
+  force: 'Le plan du tableau : en force. On casse, on rafle, et on sème les flics.',
+};
 
 /* ------------------------------------------------------------------ */
 /* Déguisement                                                          */

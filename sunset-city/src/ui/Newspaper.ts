@@ -4,7 +4,8 @@ import { dollars } from './HeistHUD';
 
 /**
  * La une du journal qui tournoie à l'écran à la fin d'un coup (jalon 5), façon film noir.
- * Le titre dépend de la manière : discrète, déguisée ou en force.
+ * Le titre dépend de la manière : discrète, déguisée ou en force ; il change quand on rejoue
+ * le coup (jalon 7), et la citation de Harlow suit son soupçon.
  */
 
 export type Approach = 'discret' | 'deguise' | 'force';
@@ -15,6 +16,40 @@ export interface FrontPage {
   loot: number;
   /** Heure du coup (« 3 h 12 »). */
   time: string;
+  /** Combien de fois ce coup a été réussi (1 = la première). */
+  count?: number;
+  /** Jour de jeu (date du journal). */
+  day?: number;
+  /** Soupçon de Harlow (0 à 100) : sa citation change. */
+  suspicion?: number;
+}
+
+/** Titre de la une (pour les coupures de presse du tableau des plans). */
+export function headline(approach: Approach, count = 1): string {
+  return count > 1 ? REPEAT[approach].title : HEADLINES[approach].title;
+}
+
+/** Quand le même coup est rejoué : la presse s'agace. */
+const REPEAT: Record<Approach, { title: string; sub: string }> = {
+  discret: { title: 'LE FANTÔME A ENCORE FRAPPÉ', sub: 'Diamond Row dévalisée pour la {n}e fois… toujours sans une trace' },
+  deguise: { title: 'LE MOUSTACHU EST REVENU !', sub: 'Pour la {n}e fois, un « client charmant » vide la joaillerie' },
+  force: { title: 'DIAMOND ROW ENCORE PILLÉE', sub: '{n}e attaque : les assureurs ne répondent plus au téléphone' },
+};
+
+/** La citation de Harlow, selon ce qu'il soupçonne. */
+const QUOTES = [
+  'Un jour, je l\'attraperai. Le fantôme du centre-ville.',
+  'Je connais ses habitudes, maintenant. Il aime le jazz, ce voyou.',
+  'Je sais où il boit son café. Ses jours sont comptés.',
+];
+
+const MONTHS = ['août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+
+/** Date du journal : le jour 1 est le mardi 14 août 1962. */
+function dateOf(day: number): string {
+  const d = new Date(1962, 7, 14 + (day - 1));
+  return `${DAYS[(d.getDay() + 6) % 7]} ${d.getDate()} ${MONTHS[d.getMonth() - 7] ?? 'août'} 1962`;
 }
 
 const HEADLINES: Record<Approach, { title: string; sub: string; body: string }> = {
@@ -56,12 +91,17 @@ export class Newspaper {
 
   /** Affiche la une ; la promesse se résout quand le joueur la ferme. */
   show(page: FrontPage): Promise<void> {
-    const h = HEADLINES[page.approach];
+    const count = page.count ?? 1;
+    const base = HEADLINES[page.approach];
+    const rep = REPEAT[page.approach];
+    const h = count > 1 ? { ...base, title: rep.title, sub: rep.sub.replace('{n}', String(count)) } : base;
+    const sus = page.suspicion ?? 0;
+    const quote = QUOTES[sus >= 60 ? 2 : sus >= 30 ? 1 : 0];
     this.wrap.innerHTML = `
       <div class="newspaper">
         <div class="np-mast">
           <div class="np-name">LA GAZETTE DE SUNSET CITY</div>
-          <div class="np-meta"><span>Édition spéciale</span><span>Mardi 14 août 1962</span><span>10 cents</span></div>
+          <div class="np-meta"><span>Édition spéciale</span><span>${dateOf(page.day ?? 1)}</span><span>10 cents</span></div>
         </div>
         <div class="np-headline">${h.title}</div>
         <div class="np-sub">${h.sub}</div>
@@ -73,7 +113,7 @@ export class Newspaper {
           <div class="np-text">
             <p>${h.body}</p>
             <p>Le préjudice est estimé à <span class="np-loot">${dollars(page.loot)}</span>. Les faits remontent à ${page.time}.</p>
-            <div class="np-quote">« Un jour, je l'attraperai. Le fantôme du centre-ville. »<br>— Inspecteur Frank Harlow, 1<sup>er</sup> district</div>
+            <div class="np-quote">« ${quote} »<br>— Inspecteur Frank Harlow, 1<sup>er</sup> district</div>
           </div>
         </div>
         <div class="np-continue">${hint(key('Entrée') + ' ou clic', pad('cross'))} Continuer</div>

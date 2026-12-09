@@ -36,6 +36,10 @@ export interface PauseCallbacks {
   /** Nom du style de personnage actuel, et ouverture du carrousel « Apparence ». */
   styleName: () => string;
   appearance: () => void;
+  /** Argent et titre de la partie (jalon 7), affichés en tête du menu. */
+  career: () => string;
+  /** Efface la sauvegarde et recommence (après confirmation). */
+  newGame: () => void;
 }
 
 const pct = (v: number) => `${Math.round(v * 100)} %`;
@@ -49,6 +53,8 @@ export class PauseMenu {
   open = false;
   /** Moment d'ouverture : évite qu'un même appui sur Échap ouvre puis referme le menu. */
   private openedAt = 0;
+  /** « Nouvelle partie » demande un second appui pour confirmer. */
+  private confirmNew = false;
 
   constructor(root: HTMLElement, private readonly settings: Settings, private readonly cb: PauseCallbacks) {
     this.items = this.buildItems();
@@ -81,6 +87,7 @@ export class PauseMenu {
     const vol = (v: number, dir: -1 | 1) => Math.min(1, Math.max(0, Math.round((v + dir * 0.1) * 10) / 10));
     return [
       { label: 'Reprendre', activate: () => this.cb.resume() },
+      { label: 'Partie', value: () => this.cb.career(), activate: () => undefined },
       { label: 'Apparence (style)', value: () => this.cb.styleName(), activate: () => this.cb.appearance(), adjust: () => this.cb.appearance() },
       {
         label: 'Heure',
@@ -168,7 +175,23 @@ export class PauseMenu {
           changed();
         },
       },
+      {
+        label: 'Nouvelle partie',
+        value: () => (this.confirmNew ? '⚠ Valider encore pour tout effacer' : 'Effacer la sauvegarde'),
+        activate: () => this.newGame(),
+      },
     ];
+  }
+
+  private newGame(): void {
+    if (!this.confirmNew) {
+      this.confirmNew = true;
+      this.cb.tick(false);
+      this.render();
+      return;
+    }
+    this.confirmNew = false;
+    this.cb.newGame();
   }
 
   private render(): void {
@@ -228,6 +251,7 @@ export class PauseMenu {
     this.open = true;
     this.openedAt = performance.now();
     if (!keepSelection) this.selected = 0;
+    this.confirmNew = false;
     this.render();
     this.el.classList.remove('hidden');
   }

@@ -36,6 +36,8 @@ export class Minigames {
   private combo: number[] = [];
   private found: number[] = [];
   private dial = 0;
+  /** Matériel acheté au tableau des plans (jalon 7) : il facilite les mini-jeux. */
+  gear = { stetho: false, schema: false };
 
   constructor(root: HTMLElement, private readonly audio: AudioSystem) {
     this.el = document.createElement('div');
@@ -62,7 +64,7 @@ export class Minigames {
     this.wiresStep = 0;
     this.el.innerHTML = `
       <div class="mg-title">Boîtier d'alarme</div>
-      <div class="mg-sub">Suis chaque fil jusqu'à son étiquette. Coupe la <b>LIGNE COMMISSARIAT</b>, puis la <b>SIRÈNE</b>.</div>
+      <div class="mg-sub">Suis chaque fil jusqu'à son étiquette. Coupe la <b>LIGNE COMMISSARIAT</b>, puis la <b>SIRÈNE</b>.${this.gear.schema ? ' 📐 Schéma : borne dorée, puis orange.' : ''}</div>
       <svg class="mg-svg" viewBox="0 0 520 260"></svg>
       <div class="mg-status"></div>
       <div class="mg-help">
@@ -80,7 +82,10 @@ export class Minigames {
     let out = '';
     // Bornes et étiquettes.
     for (let i = 0; i < 5; i++) {
-      out += `<rect x="18" y="${y(i) - 12}" width="34" height="24" rx="5" fill="#9aa3a8" stroke="#1c1630" stroke-width="3"/>`;
+      // Avec le schéma du boîtier, les deux bons fils sont repérés (or = d'abord, orange = ensuite).
+      const order = this.gear.schema ? [1, 0].indexOf(this.perm[i]) : -1;
+      const fill = order === 0 ? '#ffd23f' : order === 1 ? '#ff8c42' : '#9aa3a8';
+      out += `<rect x="18" y="${y(i) - 12}" width="34" height="24" rx="5" fill="${fill}" stroke="#1c1630" stroke-width="3"/>`;
       out += `<text x="35" y="${y(i) + 6}" text-anchor="middle" font-size="15" fill="#1c1630">${i + 1}</text>`;
       out += `<rect x="352" y="${y(i) - 15}" width="152" height="30" rx="6" fill="#f6e7c8" stroke="#1c1630" stroke-width="3"/>`;
       out += `<text x="428" y="${y(i) + 5}" text-anchor="middle" font-size="13" fill="#1c1630">${WIRE_LABELS[i]}</text>`;
@@ -158,7 +163,7 @@ export class Minigames {
     this.dial = 0;
     this.el.innerHTML = `
       <div class="mg-title">Coffre Mosler</div>
-      <div class="mg-sub">Tourne doucement. Le stéthoscope chauffe près du bon chiffre, qui fait <b>« clac »</b>. Valide-le.</div>
+      <div class="mg-sub">Tourne doucement. Le stéthoscope chauffe près du bon chiffre, qui fait <b>« clac »</b>. Valide-le.${this.gear.stetho ? ' 🩺 Stéthoscope pro : une erreur ne remet plus à zéro.' : ''}</div>
       <svg class="mg-svg" viewBox="0 0 520 250"></svg>
       <div class="mg-slots"><div class="mg-slot"></div><div class="mg-slot"></div><div class="mg-slot"></div></div>
       <div class="mg-meter">🩺 <div class="mg-meter-track"><div class="mg-meter-bar"></div></div></div>
@@ -217,7 +222,8 @@ export class Minigames {
     });
     // Stéthoscope : plus on est près du chiffre cherché, plus ça chauffe.
     const target = this.combo[this.found.length];
-    const heat = target === undefined ? 0 : Math.max(0, 1 - circDist(this.dial, target) / 9);
+    const range = this.gear.stetho ? 14 : 9;
+    const heat = target === undefined ? 0 : Math.max(0, 1 - circDist(this.dial, target) / range);
     this.el.querySelector<HTMLElement>('.mg-meter-bar')!.style.width = `${Math.round(heat * heat * 100)}%`;
   }
 
@@ -246,6 +252,10 @@ export class Minigames {
         } else {
           this.status(`${target} : bon chiffre ! Au suivant.`);
         }
+      } else if (this.gear.stetho) {
+        // Le stéthoscope pro garde les chiffres déjà trouvés.
+        this.status('Pas ce chiffre… le stéthoscope pro garde les autres.', true);
+        this.audio.uiTick(false);
       } else {
         this.found = [];
         this.status('Raté… la molette revient à zéro.', true);

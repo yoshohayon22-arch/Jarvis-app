@@ -110,6 +110,13 @@ export class Police {
   loseProgress = 0;
   /** Une arrestation est en cours (fondu) : tout est figé jusqu'à `reset`. */
   arresting = false;
+  /**
+   * Réglages venus de la progression (jalon 7) : patrouilles en plus quand Harlow enquête,
+   * Harlow qui arrive plus tôt quand il planque, plaques maquillées (on se fait oublier plus vite).
+   */
+  readonly tuning = { extraPatrols: 0, harlowStars: POLICE.harlowStars, loseFactor: 1 };
+  /** Appelé quand Johnny vole une voiture de police (indice pour Harlow). */
+  onPoliceCarStolen: (() => void) | null = null;
 
   private units: Unit[] = [];
   /** Agents sans voiture (on la leur a volée). */
@@ -221,6 +228,7 @@ export class Police {
       }
       this.orphans.push(u.officer);
       this.report(2, POLICE.heat.stealPolice, v.renderPos.x, v.renderPos.z);
+      this.onPoliceCarStolen?.();
       return;
     }
     if (this.kits.has(v)) {
@@ -481,7 +489,7 @@ export class Police {
         const outside = Math.hypot(j.pos.x - this.lastKnown.x, j.pos.z - this.lastKnown.z) > POLICE.searchRadius[stars];
         this.loseTimer += dt * (outside ? 2 : 1);
       }
-      const need = POLICE.loseBase + POLICE.losePerStar * stars;
+      const need = (POLICE.loseBase + POLICE.losePerStar * stars) / this.tuning.loseFactor;
       this.loseProgress = Math.min(1, this.loseTimer / need);
       if (this.loseTimer >= need) this.lost();
     } else {
@@ -555,7 +563,7 @@ export class Police {
     // Sinon un renfort, un par un (on entend la sirène avant de le voir).
     this.dispatch -= dt;
     if (this.dispatch > 0) return;
-    const wantHarlow = stars >= POLICE.harlowStars && !this.units.some((u) => u.harlow);
+    const wantHarlow = stars >= this.tuning.harlowStars && !this.units.some((u) => u.harlow);
     if (this.spawnReinforcement(wantHarlow)) {
       this.dispatch = POLICE.dispatchDelay;
       if (wantHarlow && !this.harlowWarned) {
@@ -571,7 +579,7 @@ export class Police {
   /** Hors poursuite : on garde le bon nombre de patrouilles dans le trafic. */
   private replenishPatrols(dt: number, j: PoliceTarget): void {
     const patrols = this.units.filter((u) => u.patrol).length;
-    if (patrols >= POLICE.patrols) return;
+    if (patrols >= POLICE.patrols + this.tuning.extraPatrols) return;
     this.patrolTimer -= dt;
     if (this.patrolTimer > 0) return;
     this.patrolTimer = 20;

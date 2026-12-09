@@ -63,6 +63,11 @@ export class PlayerCamera {
     this.exclude = c;
   }
 
+  /** Distance réelle caméra – tête à la 3e personne (raccourcie par les murs). */
+  get thirdDistance(): number {
+    return this.currentDistance;
+  }
+
   setMode(mode: ViewMode): void {
     this.mode = mode;
     if (mode === 'third') this.pitch = THREE.MathUtils.clamp(this.pitch, -0.35, 1.25);

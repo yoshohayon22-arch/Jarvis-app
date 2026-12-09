@@ -114,18 +114,33 @@ src/
                           (Indicators), chef d'orchestre (Stealth)
   police/                 police : gestionnaire et niveau de recherche (Police), agents à pied
                           (Officer), habillage des voitures de police (PoliceCarKit)
+  hideout/                planque et progression : argent, réputation, soupçon (Progress), club et
+                          arrière-salle en 3D (HideoutInterior), interactions, sieste, Harlow en
+                          planque (Hideout)
   heists/                 casses : intérieur de la bijouterie (JewelryInterior), camionnette de
                           Tony (TonyVan), mini-jeux (Minigames), mission (JewelryHeist)
   ui/                     interface HTML/CSS (chargement, affiche, HUD, menu pause, mini-carte,
-                          choix du style, icônes PS, radio et roue de Tony (HeistHUD), une du journal)
+                          choix du style, icônes PS, radio et roue de Tony (HeistHUD), une du journal,
+                          tableau des plans (PlanBoard), argent et bilan (ProgressHUD))
   data/                   palette, réglages, plan du centre-ville, zones privées (stealth.ts),
                           mission de la bijouterie (jewelry.ts : plan, butin, gardes, répliques),
-                          police (police.ts : réglages et répliques)
+                          police (police.ts : réglages et répliques), progression (progress.ts :
+                          prix, titres, soupçon), plan du club (hideout.ts)
 ```
 
 Les dossiers `missions/` et `crew/` prévus par le game design seront créés aux jalons concernés.
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
+
+### La planque et la progression (jalon 7)
+
+- **Le Moonlight Jazz** (🎷 sur la mini-carte, à l'ouest du centre) se visite : entrez par la porte, le trio joue sur scène. La porte **PRIVÉ** au bout du bar mène à la planque. Johnny y arrive aussi tout seul après un coup réussi.
+- **Dans la planque** (E / □ près de chaque élément) : **tableau des plans**, **garde-robe** (changer de style), **canapé** (sieste jusqu'au matin ou au soir), **magot** (compter l'argent), **radio de la police** (rumeurs sur Harlow).
+- **Le tableau des plans** (↑ ↓ ← → / croix, Entrée / ✕, Échap / ○, ou la souris) : choisir le coup (les autres se débloquent avec la réputation), voir le plan de la cible avec ce que vous avez photographié, fixer l'approche (respectée : réputation × 1,5), acheter du matériel pour le prochain coup, payer pour effacer des indices, acheter le juke-box, le billard et le néon.
+- **Argent, titre et soupçon** : badge en bas à gauche (toujours affiché au club, quelques secondes ailleurs quand l'argent change). Tony prend 25 % du butin.
+- **Harlow entre les coups** : la jauge 🕵️ monte avec les indices (alarme, étoiles, caméras, coup de jour, arrestation). À 30 % une patrouille de plus ; à 60 % il planque devant le club et arrive dès 2 étoiles. Elle redescend avec le temps, les siestes, ou en payant.
+- **Après un coup** : une du journal, puis le bilan.
+- **Sauvegarde automatique**. Menu pause : « Partie » (argent, titre) et « Nouvelle partie » (valider deux fois).
 
 ### La police (jalon 6)
 
@@ -145,9 +160,9 @@ Les dossiers `missions/` et `crew/` prévus par le game design seront créés au
   - *Nuit, discrète* : ruelle → boîtier d'alarme (mini-jeu des fils : couper la LIGNE COMMISSARIAT puis la SIRÈNE) → Tony ouvre la porte de service → éviter Bruno et la caméra de la réserve → crocheter le coffre.
   - *Jour, déguisé* : on entre en client. Derrière le comptoir et dans la réserve, c'est interdit : diversion de Tony (tout le monde regarde dehors) et caméras coupées.
   - *En force* : forcer la porte, découper les vitrines sous leur nez… l'alarme part au commissariat : 2 étoiles, la police arrive (voir plus bas). Il faut la semer avant que Tony accepte le butin à la planque.
-- **Mini-jeu du coffre** : tourner la molette (← → / souris / stick, Maj ou L1 pour aller lentement), écouter le « clac » et la jauge du stéthoscope, valider chaque chiffre (E / ✕). Une erreur remet la molette à zéro.
+- **Mini-jeu du coffre** : tourner la molette (← → / souris / stick, Maj ou L1 pour aller lentement), écouter le « clac » et la jauge du stéthoscope, valider chaque chiffre (E / ✕). Une erreur remet la molette à zéro (sauf avec le stéthoscope pro, acheté au tableau des plans).
 - **Vitrines** (bonus) : maintenir E près d'une vitrine pour découper le verre.
-- **Fin** : apportez le Cœur de Sunset au Moonlight Jazz (la planque) → une du journal selon votre approche, sauvegarde, puis l'inspecteur Harlow vient rôder devant la boutique. Tony propose de rejouer le coup.
+- **Fin** : apportez le Cœur de Sunset au Moonlight Jazz (la planque) → une du journal selon votre approche, bilan (argent, réputation, soupçon), puis l'inspecteur Harlow vient rôder devant la boutique. Tony propose de rejouer le coup.
 - **Échec** (arrêté, ou pris par un garde avec le butin) : retour à la camionnette, tout est remis en place.
 
 ### Discrétion (jalon 4)

@@ -31,7 +31,13 @@ import { HeistHUD } from '../ui/HeistHUD';
 import { LINES } from '../data/jewelry';
 import { Police, type PoliceTarget } from '../police/Police';
 import { PoliceHUD } from '../ui/PoliceHUD';
-import { POLICE_LINES, PRECINCT } from '../data/police';
+import { POLICE, POLICE_LINES, PRECINCT } from '../data/police';
+import { Progress, money, type HeistOutcome } from '../hideout/Progress';
+import { Hideout } from '../hideout/Hideout';
+import { ProgressHUD } from '../ui/ProgressHUD';
+import type { IntelPin } from '../ui/PlanBoard';
+import { HIDEOUT } from '../data/jewelry';
+import { HEISTS } from '../data/progress';
 
 /** Forme de test « Johnny tient-il ici ? » pour la sortie de voiture. */
 const EXIT_SHAPE = new RAPIER.Capsule(0.55, 0.3);
@@ -47,7 +53,8 @@ const EXIT_GROUPS = 0xfffffffd;
  *  - voitures : monter / descendre, conduite arcade, trafic, chocs et dégâts (jalon 3) ;
  *  - discrétion : gardes, caméras, détection, alarme et appareil photo de repérage (jalon 4) ;
  *  - le coup de la bijouterie : mission, roue de Tony, mini-jeux, une du journal (jalon 5) ;
- *  - la police : étoiles de recherche, poursuites, agents à pied, Harlow, arrestation (jalon 6).
+ *  - la police : étoiles de recherche, poursuites, agents à pied, Harlow, arrestation (jalon 6) ;
+ *  - la planque et la progression : argent, réputation, soupçon de Harlow, sauvegarde (jalon 7).
  */
 export class Game {
   readonly scene = new THREE.Scene();
@@ -70,6 +77,10 @@ export class Game {
   /** La police (jalon 6) et son affichage. */
   readonly police: Police;
   readonly policeUI: PoliceHUD;
+  /** Progression sauvegardée, planque du Moonlight Jazz et leur affichage (jalon 7). */
+  readonly progress: Progress;
+  readonly progressUI: ProgressHUD;
+  readonly hideout: Hideout;
   /** Écran « Choisis ton style » (premier lancement, puis menu pause › Apparence). */
   readonly styleSelect: StyleSelect;
   private sky: Sky;
@@ -126,6 +137,7 @@ export class Game {
       onSpotted: (x, z, byCamera) => {
         this.soundAt(x, z, 60, (d, p) => this.audio.whistle(d, p));
         this.input.rumble(0.5, 0.7, 220);
+        if (byCamera) this.heist.noteCamera();
         if (byCamera) this.tip('camera', '📻 <b>Tony</b> : Une caméra t\'a vu ! Sors de son champ, les gardes arrivent.');
       },
       onAlarm: (on, zone) => {
@@ -152,11 +164,18 @@ export class Game {
     // Les styles en aplats (low-poly, cubique…) se dessinent sans contour cartoon.
     this.player.model.onStyleChange = () => {
       this.heist?.refreshStyle();
+      this.hideout?.refreshStyle();
       const id = this.settings.data.characterStyle;
       if (id) for (const h of this.police?.harlowModels ?? []) h.setStyle(id);
       this.syncOutlines();
     };
     this.styleSelect = new StyleSelect(hud.root, (confirm) => this.audio.uiTick(confirm));
+
+    // --- Progression (jalon 7) : chargée avant la mission, qui en dépend -------------
+    this.progress = new Progress();
+    this.progressUI = new ProgressHUD(hud.root);
+    // On reprend l'heure de la partie sauvegardée.
+    if (!this.progress.isNew) this.time.addHours(this.progress.data.hours - this.time.hours);
 
     // --- Le coup de la bijouterie (jalon 5) ---------------------------------------
     this.heistUI = new HeistHUD(hud.root);
@@ -166,6 +185,25 @@ export class Game {
       johnnyModel: () => this.player.model,
       styleId: () => this.settings.data.characterStyle,
       placeJohnny: (x, z, facing) => this.placeJohnny(x, z, facing),
+      wanted: () => this.police.stars,
+      timesDone: () => this.progress.timesDone('bijouterie'),
+      hasGear: (id) => this.progress.hasGear(id),
+      plan: () => (this.progress.data.plan?.heist === 'bijouterie' ? this.progress.data.plan.approach as 'discret' | 'deguise' | 'force' : null),
+      harlowAway: () => this.hideout?.stakeout ?? false,
+      complete: (o, time) => this.heistComplete(o, time),
+      failed: (why) => {
+        const gain = this.progress.failHeist(why);
+        this.hud.toast(`🕵️ Soupçon de Harlow <b>+${gain}</b> — le matériel est perdu`, 4000);
+      },
+    });
+
+    // --- La planque (jalon 7) -------------------------------------------------------
+    this.hideout = new Hideout({
+      scene: this.scene, physics, input: this.input, audio: this.audio, hud, radio: this.heistUI, time: this.time,
+      progress: this.progress, progressUI: this.progressUI,
+      styleId: () => this.settings.data.characterStyle,
+      openWardrobe: () => this.openWardrobe(),
+      intel: () => this.intel(),
       wanted: () => this.police.stars,
     });
 
@@ -178,6 +216,8 @@ export class Game {
       radio: (speaker, lines) => this.heistUI.radio(speaker, lines, true),
       onBusted: (byHarlow) => this.busted(byHarlow),
     }, new THREE.Vector3(SPAWN.x, 0, SPAWN.z));
+    // Voler une voiture de police : un indice de plus pour Harlow.
+    this.police.onPoliceCarStolen = () => this.progress.addSuspicion(3);
     this.syncOutlines();
 
     this.camera = new PlayerCamera(physics, window.innerWidth / window.innerHeight);
@@ -198,6 +238,8 @@ export class Game {
       tick: (confirm) => this.audio.uiTick(confirm),
       styleName: () => findStyle(this.player.model.styleId)?.name ?? '',
       appearance: () => this.openAppearance(),
+      career: () => `${money(this.progress.money)} · ${this.progress.rank().title}`,
+      newGame: () => this.newGame(),
     });
     this.applySettings();
 
@@ -231,6 +273,7 @@ export class Game {
       // Le joueur a libéré la souris (Échap) : on ouvre le menu pause.
       // (Sauf si c'est nous qui l'avons libérée pour afficher le plan de la ville.)
       if (!this.input.pointerLocked && this.running && !this.paused && !this.minimap.isOpen
+        && !this.hideout.board.isOpen && !this.styleSelect.isOpen && !this.heist.minigameActive
         && this.input.lastDevice === 'keyboard') {
         this.setPaused(true);
       }
@@ -278,7 +321,7 @@ export class Game {
 
   /** Indique au rendu quels objets dessiner sans contour. */
   private syncOutlines(): void {
-    const list = [this.player.model, this.heist.van.tony, this.heist.harlow, ...this.police.harlowModels]
+    const list = [this.player.model, this.heist.van.tony, this.heist.harlow, this.hideout.harlow, ...this.police.harlowModels]
       .filter((m) => m.noOutline);
     this.renderer.noOutline = list.map((m) => m.root);
   }
@@ -324,6 +367,62 @@ export class Game {
       this.pause.show(true);
       this.renderOnce();
     });
+  }
+
+  /** Garde-robe de la planque : le carrousel des styles, sans passer par le menu pause. */
+  private openWardrobe(): void {
+    this.silenceCar();
+    this.audio.uiTick(true);
+    this.styleSelect.open(this.player.model.styleId, true).then((id) => {
+      if (id && id !== this.player.model.styleId) {
+        this.applyStyle(id);
+        this.hud.toast(`Nouveau style : « <b>${findStyle(id)?.name ?? id}</b> »`);
+      }
+      if (this.input.lastDevice === 'keyboard') this.input.requestPointerLock();
+      this.timer.reset();
+    });
+    this.input.releasePointerLock();
+  }
+
+  /** Ce qui a été photographié à Diamond Row, pour le plan punaisé au tableau. */
+  private intel(): IntelPin[] {
+    const inShop = (p: THREE.Vector3) => p.x > -14 && p.x < 10 && p.z > -4 && p.z < 24;
+    const pins: IntelPin[] = [];
+    for (const g of this.stealth.guards) if (inShop(g.pos)) pins.push({ label: 'Garde', kind: 'guard', x: g.pos.x, z: g.pos.z, marked: g.marked });
+    for (const c of this.stealth.cameras) if (inShop(c.pos)) pins.push({ label: 'Caméra', kind: 'camera', x: c.pos.x, z: c.pos.z, marked: c.marked });
+    for (const m of this.stealth.markables) if (inShop(m.pos)) pins.push({ label: m.name, kind: 'item', x: m.pos.x, z: m.pos.z, marked: m.marked });
+    return pins;
+  }
+
+  /**
+   * Coup réussi, Johnny est à la planque : les comptes (progression), la une du journal,
+   * puis le bilan. La promesse se résout quand le joueur ferme le bilan.
+   */
+  private async heistComplete(o: HeistOutcome, time: string): Promise<void> {
+    this.audio.fanfare();
+    const before = this.progress.suspicion;
+    const p = this.progress.completeHeist(o);
+    await this.heist.newspaper.show({
+      approach: o.approach, loot: o.loot, time, count: p.count, day: p.clipping.day, suspicion: this.progress.suspicion,
+    });
+    const card = HEISTS.find((h) => h.id === o.heist);
+    await this.progressUI.showPayout(p, card?.title ?? o.heist, this.progress.rank().title, this.progress.suspicion);
+    this.hideout.refresh();
+    this.hud.toast(`Coup réussi : <b>+${money(p.earned)}</b> pour toi`, 4500);
+    if (before < 60 && this.progress.suspicion >= 60) {
+      this.heistUI.radio('Tony', ['Harlow a trop d\'indices… Il va planquer devant le club. Fais-toi oublier : sieste, ou paie pour effacer les traces.'], true);
+    } else if (before < 30 && this.progress.suspicion >= 30) {
+      this.heistUI.radio('Tony', ['Harlow a ouvert un dossier sur nous. Il y aura une patrouille de plus en ville.'], true);
+    }
+  }
+
+  /** Menu pause › Nouvelle partie : la sauvegarde est effacée, Johnny repart de zéro. */
+  private newGame(): void {
+    this.progress.reset();
+    this.hideout.refresh();
+    this.setPaused(false);
+    this.placeJohnny(SPAWN.x, SPAWN.z, 0);
+    this.hud.toast('🎬 <b>Nouvelle partie</b> — la sauvegarde a été effacée', 4000);
   }
 
   /** Plan de la ville en plein écran : la simulation est figée tant qu'il est ouvert. */
@@ -372,7 +471,7 @@ export class Game {
     // La roue de Tony n'existe que pendant la mission (sinon : « va le voir »).
     if (i.pressed('crewWheel') && !this.heist.active) this.heistUI.radio('Tony', LINES.notOnline, true);
     if (i.pressed('weaponPrev') || i.pressed('weaponNext')) {
-      this.hud.toast('Armes : Johnny les prendra au mur d\'armes de la planque (<b>jalon 7</b>)');
+      this.hud.toast('Armes : pas encore… Johnny est un gentleman, il préfère la ruse (les armes viendront plus tard)');
     }
   }
 
@@ -452,6 +551,18 @@ export class Game {
     this.bustedByHarlow = byHarlow;
     this.pendingExit = { x: PRECINCT.x, z: PRECINCT.z, facing: PRECINCT.facing };
     this.hud.setFade(true);
+  }
+
+  /**
+   * La police suit l'enquête de Harlow : une patrouille de plus dès 30 % de soupçon, Harlow
+   * dès 2 étoiles à 60 %, et les plaques maquillées font oublier Johnny deux fois plus vite.
+   */
+  private tunePolice(): void {
+    const lvl = this.progress.suspicionLevel;
+    const t = this.police.tuning;
+    t.extraPatrols = lvl >= 1 ? 1 : 0;
+    t.harlowStars = lvl >= 2 ? 2 : POLICE.harlowStars;
+    t.loseFactor = this.heist.active && this.progress.hasGear('plaques') ? 2 : 1;
   }
 
   /** Commandes de conduite lues à la manette ou au clavier. */
@@ -719,7 +830,16 @@ export class Game {
       input.endFrame();
       return;
     }
-    if (input.pressed('pause')) {
+    // --- Bilan du coup, tableau des plans : idem ------------------------------------
+    if (this.progressUI.isOpen || this.hideout.board.isOpen) {
+      if (this.progressUI.isOpen) this.progressUI.updateSheet(input);
+      else this.hideout.board.update(input);
+      this.renderer.render(this.scene, this.camera.camera);
+      input.endFrame();
+      return;
+    }
+    // Échap / Options ferme le mini-jeu en cours (sans ouvrir le menu pause).
+    if (input.pressed('pause') && !this.heist.minigameActive) {
       this.setPaused(true);
       input.endFrame();
       return;
@@ -731,7 +851,12 @@ export class Game {
     }
 
     this.elapsed += dt;
+    const clock = this.time.hours;
     this.time.update(dt, this.settings.data.timeSpeed);
+    // Le temps passe pour Harlow aussi : le soupçon retombe doucement.
+    this.progress.passHours((this.time.hours - clock + 24) % 24, this.time.hours);
+    this.progressUI.update(dt);
+    this.tunePolice();
     if (input.pressed('help')) {
       this.settings.data.showHelp = !this.settings.data.showHelp;
       this.settings.save();
@@ -754,11 +879,15 @@ export class Game {
     // La mission passe en premier (parler à Tony, crocheter le coffre…).
     const heistPrompt = this.heist.update(dt, this.driving ? this.vehicles.driven!.renderPos : this.player.position,
       this.driving, !escorting && !this.photoMode, mouseTurn);
-    const locked = this.heist.locksPlayer;
+    // Puis la planque (tableau, garde-robe, canapé…).
+    const hideoutPrompt = this.hideout.update(dt, this.driving ? this.vehicles.driven!.renderPos : this.player.position,
+      this.driving, !escorting && !this.photoMode && !this.heist.locksPlayer && !this.heist.consumedInteract);
+    const locked = this.heist.locksPlayer || this.hideout.locksPlayer;
     this.player.locked = locked;
 
     // Monter / descendre (□ / E).
-    if (!escorting && !this.photoMode && !locked && !this.heist.consumedInteract && input.pressed('interact')) {
+    if (!escorting && !this.photoMode && !locked && !this.heist.consumedInteract && !this.hideout.consumedInteract
+      && input.pressed('interact')) {
       if (this.driving) this.exitCar();
       else if (this.enterable) this.enterCar(this.enterable);
     }
@@ -832,14 +961,15 @@ export class Game {
 
       this.player.update(dt, alpha);
       this.camera.update(dt, this.player.position, this.player.model.cameraHeights(), look);
-      // En vue subjective, on cache Johnny (sinon la caméra est dans sa tête).
-      this.player.model.root.visible = this.camera.firstPersonBlend < 0.6;
+      // En vue subjective, on cache Johnny (sinon la caméra est dans sa tête). Idem quand un mur
+      // plaque la caméra contre lui (petites pièces : planque, arrière-boutique).
+      this.player.model.root.visible = this.camera.firstPersonBlend < 0.6 && this.camera.thirdDistance > 1.1;
       this.vehicles.update(dt, alpha, this.camera.camera.position);
       this.footsteps(dt);
       facing = this.player.facing;
       this.enterable = this.vehicles.nearestEnterable(this.player.position);
     }
-    this.updatePrompt(heistPrompt);
+    this.updatePrompt(heistPrompt || hideoutPrompt);
     this.sky.follow(this.camera.camera);
     this.lighting.follow(this.player.position);
     this.city.update(dt, this.elapsed);
@@ -855,6 +985,8 @@ export class Game {
     this.updateMapCars();
     const wp = this.heist.waypoint();
     if (wp) this.minimap.markers.push(wp);
+    // La planque est toujours sur la carte (hors mission, la mission la montre quand il faut).
+    if (!this.heist.active) this.minimap.markers.push({ x: HIDEOUT.x, z: HIDEOUT.z, icon: '🎷', color: '#ff4f9a', label: 'Planque' });
     this.stealth.update(dt, alpha, this.player.position);
     this.updateStealthHud();
     this.minimap.threats = this.stealth.markedOnMap();

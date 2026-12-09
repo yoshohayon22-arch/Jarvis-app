@@ -96,7 +96,7 @@ export const BUILDINGS: BuildingDef[] = [
     sign: { text: 'HARDWARE & TOOLS', fg: '#ffe08a', bg: '#2c3a46', border: '#ffe08a' }, awning: [P.mustard, P.brick] },
 
   // ---------------- En face, à l'ouest (façades vers l'est) ----------------
-  { id: 'jazz', x0: -70, x1: -52, z0: -18, z1: -4, height: 10, color: '#3b3f8f', trim: P.mustard, facing: 'E',
+  { id: 'jazz', x0: -70, x1: -52, z0: -18, z1: -4, height: 10, color: '#3b3f8f', trim: P.mustard, facing: 'E', interior: 4.8,
     sign: { text: 'MOONLIGHT JAZZ', fg: '#6fc3e8', bg: '#1c1630', border: '#e8b931' }, awning: ['#1c1630', P.mustard] },
   { id: 'west-tower', x0: -70, x1: -52, z0: -4, z1: 6, height: 22, color: P.mint, trim: P.cream, facing: 'E', style: 'deco', noStorefront: true },
   { id: 'shoes', x0: -70, x1: -52, z0: 6, z1: 18, height: 8, color: P.flamingo, trim: P.cream, facing: 'E',

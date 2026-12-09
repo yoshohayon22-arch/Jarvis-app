@@ -38,7 +38,8 @@ Le jeu se joue entièrement au clavier-souris **ou** à la manette PS5 (DualSens
 | Images par seconde | F3 | — |
 | Monter / descendre de voiture | E | □ |
 | Plan de la ville (ouvrir / fermer) | M (ou Échap pour fermer) | Pavé tactile (ou ○ pour fermer) |
-| Viser · tirer · changer d'arme | clic droit · clic gauche · 1 / 2 | L2 · R2 · L1 / R1 — *jalon 7* |
+| Appareil photo (repérage) : viser · photographier | clic droit (maintenu) · clic gauche | L2 (maintenu) · R2 |
+| Changer d'arme | 1 / 2 | L1 / R1 — *jalon 7* |
 | Roue de commandes de Tony | Tab | Croix directionnelle — *jalon 5* |
 
 **En voiture**
@@ -108,14 +109,28 @@ src/
   vehicles/               voitures : modèle vintage (VintageCarModel), conduite et dégâts
                           (Vehicle), trafic (Traffic), fumée et faisceaux des phares
                           (CarEffects), gestionnaire (Vehicles)
+  stealth/                discrétion : gardes (Guard, GuardModel), caméras de surveillance
+                          (SecurityCamera), cônes de vision (VisionCone), bulles « ? » / « ! »
+                          (Indicators), chef d'orchestre (Stealth)
   ui/                     interface HTML/CSS (chargement, affiche, HUD, menu pause, mini-carte,
                           choix du style, icônes PS)
-  data/                   palette, réglages, plan du centre-ville
+  data/                   palette, réglages, plan du centre-ville, zones privées (stealth.ts)
 ```
 
 Les dossiers `police/`, `heists/`, `missions/` et `crew/` prévus par le game design seront créés aux jalons concernés.
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
+
+### Discrétion (jalon 4)
+
+- **Zone privée** : la ruelle de Diamond Row (entre la bijouterie et la banque) est gardée. Panneaux « PRIVÉ », bande jaune et noire au sol, badge en haut de l'écran quand on y entre, hachures rouges sur la carte.
+- **2 gardes en ronde** (Vince, moustachu, et Lou) : ils marchent, s'arrêtent, regardent autour d'eux, contournent les caisses. **3 caméras** au mur balaient la ruelle avec une LED qui clignote.
+- **Cônes de vision** dessinés au sol, coupés par les murs et les caisses : jaune au calme, orange quand ils doutent, rouge en alerte. Ils n'apparaissent que près de la zone.
+- **Indicateur de détection** : une bulle « ? » au-dessus de la tête se remplit ; pleine, elle devient « ! », l'alarme sonne et les gardes foncent. Badge d'état en haut de l'écran : *Personne ne te voit*, *Dans l'ombre*, *À découvert*, *On te regarde…*, *Repéré !*.
+- **Se cacher** : s'accroupir (moins visible, plus silencieux), rester derrière les caisses et bennes, la nuit rester dans l'ombre loin des lampes murales. Courir près d'un garde le fait se retourner.
+- **Attrapé** : fondu au noir, Johnny est raccompagné dehors, sans autre pénalité.
+- **Appareil photo de repérage** : viseur, nom de la cible au centre, déclic et flash ; ce qui est marqué se voit à travers les murs et sur la mini-carte.
+- **Sons synthétisés** : « hein ? » du garde, coup de sifflet, sonnerie d'alarme, déclencheur de l'appareil. Tony donne quelques conseils par radio la première fois.
 
 ### Voitures (jalon 3)
 

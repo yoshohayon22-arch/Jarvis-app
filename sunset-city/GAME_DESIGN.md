@@ -318,7 +318,7 @@ Commence par le jalon 1 :
 | 1 — Johnny dans la ville | ✅ livré (v2 : manette PS5, « Formes fortes », vue 1re/3e personne) | Voir `README.md` (« Ce qui existe ») |
 | 2 — Ville vivante | ✅ livré | 9 pâtés + ceinture, cycle jour/nuit, néons, 48 piétons, mini-carte et plan, jazz procédural |
 | 3 — Voitures | ✅ livré | Voiture de Johnny + 39 voitures garées + 14 dans le trafic ; conduite arcade, dérapages, chocs et dégâts, vol de voiture |
-| 4 — Discrétion | à faire | |
+| 4 — Discrétion | ✅ livré | Ruelle de Diamond Row en zone privée : 2 gardes en ronde, 3 caméras qui balaient ; cônes de vision coupés par les murs, « ? » puis « ! », alarme, appareil photo de repérage |
 | 5 — La bijouterie | à faire | |
 | 6 — Police | à faire | |
 | 7 — Planque et progression | à faire | |
@@ -336,4 +336,8 @@ Commence par le jalon 1 :
 - Jalon 3 : **trafic sans IA lourde** : les voitures suivent des courbes sur le quadrillage des rues (conduite à droite), ralentissent derrière un obstacle, attendent aux carrefours occupés et klaxonnent si Johnny reste devant elles. Les piétons s'écartent d'un bond devant une voiture qui arrive.
 - Jalon 3 : **R3 / T klaxonne en voiture** (à pied, ces touches font ajuster le chapeau) ; **✕ / Espace = frein à main**.
 - Jalon 3 : on ne peut voler une voiture du trafic que si elle roule au pas (moins de 15 km/h).
+- Jalon 4 : **la discrétion ne compte que dans les zones privées**, signalées par des panneaux « PRIVÉ » et une bande jaune et noire au sol. Ailleurs, la ville reste libre (la police arrive au jalon 6). Première zone : la ruelle de Diamond Row, qui servira à la bijouterie.
+- Jalon 4 : **se faire attraper n'est pas punitif** : fondu au noir, le garde raccompagne Johnny à la sortie la plus proche et tout le monde se calme. Sortir de la zone pendant l'alarme, c'est s'échapper.
+- Jalon 4 : **détection progressive et lisible** : la jauge d'un garde se remplit selon la distance, la lumière (la nuit, loin des lampes, Johnny est presque invisible ; la lampe torche l'éclaire de près), la posture (accroupi, immobile, en courant, en voiture) et seulement si la ligne de vue vers sa tête ou ses épaules est dégagée (accroupi derrière une caisse, il disparaît). Les gardes entendent aussi Johnny courir près d'eux. Bulle « ? » qui se remplit, puis « ! » et alarme.
+- Jalon 4 : **mode repérage = appareil photo** : L2 / clic droit passe en vue subjective zoomée avec un viseur, R2 / clic gauche prend la photo. Ce qui est photographié est marqué : visible à travers les murs (losange), cône toujours affiché, et point sur la mini-carte. Coffres et sorties seront marquables avec la bijouterie (jalon 5). Les armes passeront sur d'autres touches au jalon 7.
 - Personnages : l'ancien modèle unique de Johnny (« Formes fortes » du jalon 1) est remplacé par les styles de la section 5 bis.

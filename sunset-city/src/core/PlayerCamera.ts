@@ -2,8 +2,11 @@ import * as THREE from 'three';
 import { RAPIER, Physics } from './Physics';
 import type { ViewMode } from './Settings';
 
-/** La caméra ignore les piétons (groupe 0x0002) : elle ne « saute » pas quand l'un d'eux passe derrière Johnny. */
-const CAMERA_QUERY_GROUPS = 0xfffffffd;
+/**
+ * La caméra ignore les piétons (groupe 0x0002) et les gardes (0x0008) : elle ne « saute » pas
+ * quand l'un d'eux passe derrière Johnny.
+ */
+const CAMERA_QUERY_GROUPS = 0xfffffff5;
 
 const damp = (current: number, target: number, rate: number, dt: number) =>
   THREE.MathUtils.lerp(current, target, 1 - Math.exp(-rate * dt));
@@ -207,6 +210,18 @@ export class PlayerCamera {
     pos.y = Math.max(pos.y, 0.5);
     this.camera.position.copy(pos);
     this.camera.lookAt(this.pivot.x, this.pivot.y + 0.2, this.pivot.z);
+  }
+
+  /**
+   * Zoom de l'appareil photo (jalon 4) : `amount` de 0 (normal) à 1 (téléobjectif).
+   * À appeler à chaque image à pied.
+   */
+  setPhotoZoom(amount: number, dt: number): void {
+    this.fov = damp(this.fov, 62 - amount * 26, 10, dt);
+    if (Math.abs(this.camera.fov - this.fov) > 0.05) {
+      this.camera.fov = this.fov;
+      this.camera.updateProjectionMatrix();
+    }
   }
 
   /** Retour à pied : angle de vue normal. */

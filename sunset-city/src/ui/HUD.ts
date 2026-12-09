@@ -18,7 +18,9 @@ const HELP_ROWS: [string, string, string][] = [
   ['Caméra', key('Souris'), pad('rstick')],
   ['Courir', key('Maj'), pad('L3') + ' <small>(clic)</small>'],
   ['Sauter', key('Espace'), pad('cross')],
-  ["S'accroupir", key('C'), pad('circle')],
+  ["S'accroupir (discrétion)", key('C'), pad('circle')],
+  ['Appareil photo (repérage)', key('Clic droit'), pad('L2')],
+  ['Photo : marquer', key('Clic gauche'), pad('R2')],
   ['Vue 1re / 3e pers.', key('V'), pad('triangle')],
   ['Ajuster le chapeau', key('T'), pad('R3')],
   ['Plan de la ville', key('M'), pad('touchpad')],
@@ -82,7 +84,7 @@ export class HUD {
           <div class="poster-tag">Le braquage, c'est un art.</div>
           <button class="play" id="play">Jouer</button>
           <div class="poster-press">${hint('Cliquer ou ' + key('Entrée'), 'Appuyer sur ' + pad('cross'))}</div>
-          <div class="poster-note">Jalon 3 · Voitures · Clavier-souris ou manette PS5 · Avec le son 🎷</div>
+          <div class="poster-note">Jalon 4 · Discrétion · Clavier-souris ou manette PS5 · Avec le son 🎷</div>
         </div>
       </div>
       <div class="hud hidden" id="hud">
@@ -94,11 +96,25 @@ export class HUD {
           <div class="speedo-needle"></div><div class="speedo-hub"></div>
         </div>
         <div class="prompt hidden" id="prompt"></div>
+        <div class="stealth hidden" id="stealth">
+          <div class="stealth-zone">🔒 Zone privée · <span class="stealth-name"></span></div>
+          <div class="stealth-state"><span class="stealth-icon"></span><span class="stealth-text"></span></div>
+        </div>
+        <div class="alarm hidden" id="alarm"><span>ALARME</span></div>
+        <div class="viewfinder hidden" id="viewfinder">
+          <div class="vf-corner tl"></div><div class="vf-corner tr"></div><div class="vf-corner bl"></div><div class="vf-corner br"></div>
+          <div class="vf-reticle"></div>
+          <div class="vf-label"></div>
+          <div class="vf-rec">● REPÉRAGE</div>
+          <div class="vf-hint">${hint(key('Clic gauche') + ' Photo', pad('R2') + ' Photo')}</div>
+        </div>
+        <div class="flash" id="flash"></div>
         <div class="fps hidden" id="fps"></div>
         <div class="crosshint hidden" id="lockhint">Cliquer pour reprendre le contrôle de la caméra</div>
       </div>
       <div class="pad-badge hidden" id="pad-badge"></div>
       <div class="toasts" id="toasts"></div>
+      <div class="fade" id="fade"></div>
     `;
     this.loading = this.root.querySelector('#loading')!;
     this.title = this.root.querySelector('#title-card')!;
@@ -130,6 +146,60 @@ export class HUD {
     this.speedoNum.textContent = String(v);
     const a = -90 + Math.min(1, v / 120) * 180;
     this.needle.style.transform = `rotate(${a}deg)`;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Discrétion (jalon 4)                                                */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * Badge « Zone privée » : `zone` = nom (ou null hors zone) ; `state` = ce que risque Johnny.
+   */
+  setStealth(zone: string | null, state: 'hidden' | 'shadow' | 'exposed' | 'watched' | 'spotted'): void {
+    const el = this.root.querySelector<HTMLElement>('#stealth')!;
+    el.classList.toggle('hidden', !zone);
+    if (!zone) return;
+    const key = `${zone}|${state}`;
+    if (el.dataset.key === key) return;
+    el.dataset.key = key;
+    el.querySelector('.stealth-name')!.textContent = zone;
+    const [icon, text] = {
+      hidden: ['🕶', 'Personne ne te voit'],
+      shadow: ['🌙', "Dans l'ombre"],
+      exposed: ['☀', 'À découvert'],
+      watched: ['👁', 'On te regarde…'],
+      spotted: ['❗', 'Repéré !'],
+    }[state];
+    el.querySelector('.stealth-icon')!.textContent = icon;
+    el.querySelector('.stealth-text')!.textContent = text;
+    el.className = `stealth state-${state}`;
+  }
+
+  setAlarm(on: boolean): void {
+    this.root.querySelector('#alarm')!.classList.toggle('hidden', !on);
+  }
+
+  /** Viseur de l'appareil photo ; `label` = ce qui est visé (« Garde Vince », « Caméra »…). */
+  setViewfinder(on: boolean, label = '', marked = false): void {
+    const vf = this.root.querySelector<HTMLElement>('#viewfinder')!;
+    vf.classList.toggle('hidden', !on);
+    vf.classList.toggle('on-target', !!label);
+    const l = vf.querySelector<HTMLElement>('.vf-label')!;
+    const text = label ? (marked ? `${label} · déjà marqué` : label) : '';
+    if (l.textContent !== text) l.textContent = text;
+  }
+
+  /** Éclair blanc de la photo. */
+  flash(): void {
+    const f = this.root.querySelector<HTMLElement>('#flash')!;
+    f.classList.remove('go');
+    void f.offsetWidth; // relance l'animation CSS
+    f.classList.add('go');
+  }
+
+  /** Fondu au noir (`on`) ou retour à l'image. */
+  setFade(on: boolean): void {
+    this.root.querySelector('#fade')!.classList.toggle('on', on);
   }
 
   /** Invitation contextuelle (« □ Monter dans la voiture »), ou rien si `html` est vide. */

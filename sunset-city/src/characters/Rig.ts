@@ -72,6 +72,8 @@ export interface AnimTraits {
   hat: boolean;
   /** Tient une tasse de café dans la main droite (avant-bras à l'horizontale). */
   holdCup: boolean;
+  /** Pas de « pose de référence » à l'arrêt (gardes : ils restent droits, au garde-à-vous). */
+  noReferencePose: boolean;
 }
 
 export interface CharacterRig {
@@ -136,7 +138,7 @@ export function createRig(
     root, body, hips, torso, head, hat, armL, armR, elbowL, elbowR, handL, handR,
     legL, legR, kneeL, kneeR, footL, footR,
     dims, eyes: [], outline,
-    traits: { pocketHand: true, swagger: 1, pocketSide: 'L', alwaysPocket: false, hat: true, holdCup: false, ...traits },
+    traits: { pocketHand: true, swagger: 1, pocketSide: 'L', alwaysPocket: false, hat: true, holdCup: false, noReferencePose: false, ...traits },
   };
 }
 

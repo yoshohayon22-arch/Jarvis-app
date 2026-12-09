@@ -140,7 +140,7 @@ export class Animator {
     // Temps passé immobile → la pose de référence arrive après 2,5 s.
     if (moving || !s.grounded || s.crouching) this.idleTime = 0;
     else this.idleTime += dt;
-    const refTarget = this.idleTime > 2.5 && this.hatGesture < 0 ? 1 : 0;
+    const refTarget = this.idleTime > 2.5 && this.hatGesture < 0 && !traits.noReferencePose ? 1 : 0;
     this.refWeight = THREE.MathUtils.lerp(this.refWeight, refTarget, k(refTarget ? 3 : 9));
     const pocketTarget = traits.pocketHand && (moving || traits.alwaysPocket) && !s.crouching && s.grounded ? 1 - runAmount : 0;
     this.pocketWeight = THREE.MathUtils.lerp(this.pocketWeight, pocketTarget, k(6));

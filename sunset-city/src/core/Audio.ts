@@ -9,6 +9,8 @@
  *  - Bruitages : talons de Johnny sur le trottoir, réception de saut, clics du menu.
  *  - Voitures (jalon 3) : moteur avec passages de vitesses, crissement des pneus, chocs de tôle,
  *    klaxon de Johnny, klaxons du trafic (plus faibles avec la distance), portière.
+ *  - Discrétion (jalon 4) : sonnerie d'alarme, déclic de l'appareil photo, « hein ? » d'un garde
+ *    intrigué, coup de sifflet quand il repère Johnny.
  *
  * Les navigateurs interdisent de jouer du son avant une action du joueur (clic ou touche) :
  * le moteur audio ne démarre qu'à ce moment-là (`unlock`).
@@ -107,6 +109,7 @@ export class AudioSystem {
   private engine: { oscA: OscillatorNode; oscB: OscillatorNode; filter: BiquadFilterNode; gain: GainNode } | null = null;
   private skid: { filter: BiquadFilterNode; gain: GainNode } | null = null;
   private hornVoice: { gain: GainNode } | null = null;
+  private alarmVoice: { gain: GainNode } | null = null;
 
   /** Vrai une fois le son démarré. */
   get running(): boolean {
@@ -389,6 +392,124 @@ export class AudioSystem {
     lp.type = 'lowpass';
     lp.frequency.value = 2500;
     n.connect(lp).connect(this.env(t, 0.12, 0.001, 0.05)).connect(this.sfxBus);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Discrétion (jalon 4)                                                */
+  /* ------------------------------------------------------------------ */
+
+  /** Sonnerie d'alarme (cloche électrique des années 60) : sonne tant qu'elle est allumée. */
+  setAlarm(on: boolean): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    if (!this.alarmVoice) {
+      if (!on) return;
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      // Le marteau de la cloche : une modulation rapide de l'amplitude.
+      const trem = ctx.createGain();
+      trem.gain.value = 0.5;
+      const lfo = ctx.createOscillator();
+      lfo.type = 'square';
+      lfo.frequency.value = 18;
+      const depth = ctx.createGain();
+      depth.gain.value = 0.5;
+      lfo.connect(depth).connect(trem.gain);
+      lfo.start();
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 2300;
+      bp.Q.value = 1.2;
+      trem.connect(bp).connect(gain).connect(this.sfxBus);
+      for (const f of [1870, 2490, 3150]) {
+        const o = ctx.createOscillator();
+        o.type = 'triangle';
+        o.frequency.value = f;
+        o.connect(trem);
+        o.start();
+      }
+      this.alarmVoice = { gain };
+    }
+    this.alarmVoice.gain.gain.setTargetAtTime(on ? 0.09 : 0, ctx.currentTime, on ? 0.02 : 0.15);
+  }
+
+  /** Déclic de l'appareil photo (obturateur + avance du film). */
+  shutter(): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    for (const [dt, vol, freq] of [[0, 0.22, 3200], [0.07, 0.14, 1800]]) {
+      const n = this.noiseSource(t + dt, 0.04);
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'bandpass';
+      hp.frequency.value = freq;
+      hp.Q.value = 1.5;
+      n.connect(hp).connect(this.env(t + dt, vol, 0.001, 0.03)).connect(this.sfxBus);
+    }
+    // Petit « zzzt » d'avance du film.
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(140, t + 0.16);
+    o.frequency.linearRampToValueAtTime(190, t + 0.34);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 900;
+    o.connect(lp).connect(this.env(t + 0.16, 0.035, 0.02, 0.16)).connect(this.sfxBus);
+    o.start(t + 0.16);
+    o.stop(t + 0.4);
+  }
+
+  /** « Hein ? » d'un garde intrigué (deux notes qui montent, façon dessin animé). */
+  guardHuh(distance = 0, pan = 0): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const vol = 0.12 / (1 + distance * 0.08);
+    const t = ctx.currentTime;
+    const p = ctx.createStereoPanner();
+    p.pan.value = THREE_clamp(pan, -0.9, 0.9);
+    p.connect(this.sfxBus);
+    const o = ctx.createOscillator();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(210, t);
+    o.frequency.setValueAtTime(210, t + 0.1);
+    o.frequency.exponentialRampToValueAtTime(390, t + 0.32);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1400;
+    o.connect(lp).connect(this.env(t, vol, 0.02, 0.32)).connect(p);
+    o.start(t);
+    o.stop(t + 0.45);
+  }
+
+  /** Coup de sifflet : un garde a repéré Johnny. */
+  whistle(distance = 0, pan = 0): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const vol = 0.1 / (1 + distance * 0.05);
+    const t = ctx.currentTime;
+    const p = ctx.createStereoPanner();
+    p.pan.value = THREE_clamp(pan, -0.9, 0.9);
+    p.connect(this.sfxBus);
+    for (const [s, e] of [[0, 0.16], [0.22, 0.62]]) {
+      const o = ctx.createOscillator();
+      o.frequency.value = 2350;
+      // La « bille » du sifflet : un trille rapide.
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 32;
+      const depth = ctx.createGain();
+      depth.gain.value = 90;
+      lfo.connect(depth).connect(o.frequency);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t + s);
+      g.gain.exponentialRampToValueAtTime(vol, t + s + 0.02);
+      g.gain.setValueAtTime(vol, t + e - 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + e);
+      o.connect(g).connect(p);
+      o.start(t + s);
+      lfo.start(t + s);
+      o.stop(t + e + 0.02);
+      lfo.stop(t + e + 0.02);
+    }
   }
 
   /** Petit « tic » de navigation dans les menus. */

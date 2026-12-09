@@ -24,6 +24,9 @@ import { Vehicles } from '../vehicles/Vehicles';
 import type { Vehicle, DriveInput } from '../vehicles/Vehicle';
 import type { MovingCar } from '../world/Pedestrians';
 import { CAR_MARKER } from '../ui/MiniMap';
+import { Stealth, type JohnnyState } from '../stealth/Stealth';
+import { Guard } from '../stealth/Guard';
+import type { StealthZoneDef } from '../data/stealth';
 
 /** Forme de test « Johnny tient-il ici ? » pour la sortie de voiture. */
 const EXIT_SHAPE = new RAPIER.Capsule(0.55, 0.3);
@@ -36,7 +39,8 @@ const EXIT_GROUPS = 0xfffffffd;
  *  - rendu à chaque image, avec interpolation entre deux pas physiques ;
  *  - menu pause (Options / Échap) et plan de la ville (M / pavé tactile) qui figent la simulation ;
  *  - cycle jour/nuit, piétons, mini-carte, musique et ambiance sonore (jalon 2) ;
- *  - voitures : monter / descendre, conduite arcade, trafic, chocs et dégâts (jalon 3).
+ *  - voitures : monter / descendre, conduite arcade, trafic, chocs et dégâts (jalon 3) ;
+ *  - discrétion : gardes, caméras, détection, alarme et appareil photo de repérage (jalon 4).
  */
 export class Game {
   readonly scene = new THREE.Scene();
@@ -52,6 +56,7 @@ export class Game {
   readonly minimap: MiniMap;
   readonly audio = new AudioSystem();
   readonly vehicles: Vehicles;
+  readonly stealth: Stealth;
   /** Écran « Choisis ton style » (premier lancement, puis menu pause › Apparence). */
   readonly styleSelect: StyleSelect;
   private sky: Sky;
@@ -69,6 +74,19 @@ export class Game {
   private driveInput: DriveInput = { throttle: 0, brake: 0, steer: 0, handbrake: false };
   private movingCars: MovingCar[] = [];
   private lastPrompt = '';
+  /** État de Johnny transmis à la discrétion (réutilisé à chaque pas). */
+  private johnnyState: JohnnyState = {
+    feet: new THREE.Vector3(), crouching: false, running: false, speed: 0, driving: false, grounded: true, colliders: [],
+  };
+  /** Johnny regarde dans l'appareil photo (L2 / clic droit). */
+  private photoMode = false;
+  private lastViewfinder = '';
+  /** Conseils radio de Tony déjà donnés (une fois par partie). */
+  private tips = new Set<string>();
+  /** Fondu au noir en cours (Johnny raccompagné dehors) : commandes figées. */
+  private escortTimer = 0;
+  private pendingExit: { x: number; z: number; facing: number } | null = null;
+  private lastStealthHud = '';
 
   constructor(container: HTMLElement, readonly physics: Physics, private readonly hud: HUD) {
     this.renderer = new ToonRenderer(container);
@@ -84,6 +102,22 @@ export class Game {
     this.pedestrians = new Pedestrians(this.scene, physics, this.city.plan);
     this.minimap = new MiniMap(hud.root, this.city);
     this.vehicles = new Vehicles(this.scene, physics, this.city);
+    this.stealth = new Stealth(this.scene, physics, {
+      onSuspicious: (x, z) => this.soundAt(x, z, 45, (d, p) => this.audio.guardHuh(d, p)),
+      onSpotted: (x, z, byCamera) => {
+        this.soundAt(x, z, 60, (d, p) => this.audio.whistle(d, p));
+        this.input.rumble(0.5, 0.7, 220);
+        if (byCamera) this.tip('camera', '📻 <b>Tony</b> : Une caméra t\'a vu ! Sors de son champ, les gardes arrivent.');
+      },
+      onAlarm: (on) => {
+        this.audio.setAlarm(on);
+        this.hud.setAlarm(on);
+        if (on) this.input.rumble(0.8, 0.9, 400);
+        else this.tip('calme', '📻 <b>Tony</b> : C\'est bon, ils ont lâché l\'affaire. Respire.');
+      },
+      onCaught: (exit) => this.escorted(exit),
+      onEnterZone: (zone, entered) => this.zoneChanged(zone, entered),
+    });
 
     this.player = new PlayerController(physics, new THREE.Vector3(SPAWN.x, 0.15, SPAWN.z), this.settings.data.characterStyle);
     this.scene.add(this.player.model.root);
@@ -172,6 +206,7 @@ export class Game {
   renderOnce(): void {
     this.vehicles.update(0, 1, this.player.position);
     this.pedestrians.update(0, this.player.position, this.time.night);
+    this.stealth.update(0, 1, this.player.position);
     this.camera.update(1 / 60, this.player.position, this.player.model.cameraHeights(), { yaw: 0, pitch: 0, zoom: 0 });
     this.sky.follow(this.camera.camera);
     this.lighting.follow(this.player.position);
@@ -240,6 +275,7 @@ export class Game {
     if (open === this.minimap.isOpen) return;
     if (open) {
       this.silenceCar();
+      this.endPhoto();
       this.minimap.open();
       this.input.releasePointerLock();
     } else {
@@ -255,6 +291,7 @@ export class Game {
     this.paused = paused;
     if (paused) {
       this.silenceCar();
+      this.endPhoto();
       this.pause.show();
       this.input.releasePointerLock();
     } else {
@@ -277,7 +314,7 @@ export class Game {
   private comingSoon(): void {
     const i = this.input;
     if (i.pressed('crewWheel')) this.hud.toast('Roue de commandes de Tony : arrive avec <b>la bijouterie</b> (jalon 5)');
-    if (i.pressed('aim') || i.pressed('shoot') || i.pressed('weaponPrev') || i.pressed('weaponNext')) {
+    if (i.pressed('weaponPrev') || i.pressed('weaponNext')) {
       this.hud.toast('Armes : Johnny les prendra au mur d\'armes de la planque (<b>jalon 7</b>)');
     }
   }
@@ -401,6 +438,132 @@ export class Game {
     }
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Discrétion                                                          */
+  /* ------------------------------------------------------------------ */
+
+  /** Joue un son placé dans l'espace : volume selon la distance, gauche/droite selon la caméra. */
+  private soundAt(x: number, z: number, maxDist: number, play: (distance: number, pan: number) => void): void {
+    const cam = this.camera.camera.position;
+    const dx = x - cam.x;
+    const dz = z - cam.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist > maxDist) return;
+    const f = this.camera.forward();
+    const pan = dist > 0.01 ? THREE.MathUtils.clamp((dx * -f.z + dz * f.x) / dist, -1, 1) : 0;
+    play(dist, pan);
+  }
+
+  /** Conseil radio de Tony, une seule fois par partie. */
+  private tip(id: string, html: string, ms = 6500): void {
+    if (this.tips.has(id)) return;
+    this.tips.add(id);
+    this.hud.toast(html, ms);
+  }
+
+  /** Johnny entre dans une zone privée (ou en sort). */
+  private zoneChanged(zone: StealthZoneDef, entered: boolean): void {
+    if (entered) {
+      this.hud.toast(`Zone privée : <b>${zone.label}</b>`, 2500);
+      const pad = this.input.lastDevice === 'gamepad';
+      this.tip('zone', `📻 <b>Tony</b> : Doucement, gamin. Accroupis-toi (<b class="k">${pad ? '○' : 'C'}</b>), `
+        + 'reste derrière les caisses et dans l\'ombre, loin des lampes.', 8000);
+      setTimeout(() => this.tip('photo', `📻 <b>Tony</b> : Sors l'appareil (<b class="k">${pad ? 'L2' : 'clic droit'}</b>) `
+        + `et photographie gardes et caméras (<b class="k">${pad ? 'R2' : 'clic gauche'}</b>) : tu les verras à travers les murs.`, 8000), 8500);
+    } else if (this.stealth.alarm) {
+      this.hud.toast('Tu as <b>semé</b> les gardes… pour l\'instant');
+    }
+  }
+
+  /** Un garde attrape Johnny : fondu au noir, puis il se retrouve dehors (sans autre punition). */
+  private escorted(exit: { x: number; z: number; facing: number }): void {
+    this.endPhoto();
+    this.escortTimer = 1.4;
+    this.pendingExit = exit;
+    this.hud.setFade(true);
+    this.input.rumble(0.7, 0.6, 300);
+  }
+
+  /** Avance le fondu de « raccompagné dehors ». Renvoie vrai tant que les commandes sont figées. */
+  private updateEscort(dt: number): boolean {
+    if (this.escortTimer <= 0) return false;
+    const before = this.escortTimer;
+    this.escortTimer -= dt;
+    // À mi-fondu (écran noir), on déplace Johnny.
+    if (before > 0.7 && this.escortTimer <= 0.7 && this.pendingExit) {
+      const e = this.pendingExit;
+      this.pendingExit = null;
+      this.player.teleport(e.x, 0.15, e.z, e.facing);
+      this.camera.yaw = e.facing + Math.PI;
+      this.hud.setFade(false);
+      this.hud.toast('Le garde t\'a <b>raccompagné dehors</b>… Recommence plus discrètement.', 4500);
+      this.tip('caught', '📻 <b>Tony</b> : Pas grave. Observe leurs rondes : ils s\'arrêtent, regardent, repartent. Glisse-toi dans les trous.', 8000);
+    }
+    return this.escortTimer > 0;
+  }
+
+  /** Range l'appareil photo (et rend la vue choisie dans les options). */
+  private endPhoto(): void {
+    if (!this.photoMode) return;
+    this.photoMode = false;
+    this.player.aiming = false;
+    this.camera.setMode(this.settings.data.viewMode);
+    this.hud.setViewfinder(false);
+    this.lastViewfinder = '';
+  }
+
+  /** Mode repérage : L2 / clic droit tenu = viseur ; R2 / clic gauche = photo (marque la cible). */
+  private updatePhoto(dt: number): void {
+    const want = !this.driving && this.escortTimer <= 0 && this.input.held('aim');
+    if (want && !this.photoMode) {
+      this.photoMode = true;
+      this.player.aiming = true;
+      // Vue subjective le temps de viser (sans toucher au réglage sauvegardé).
+      this.camera.setMode('first');
+      this.audio.uiTick(true);
+    } else if (!want && this.photoMode) {
+      this.endPhoto();
+    }
+    if (!this.driving) this.camera.setPhotoZoom(this.photoMode ? 1 : 0, dt);
+    if (!this.photoMode) return;
+    const origin = this.camera.camera.position;
+    const dir = this.camera.camera.getWorldDirection(new THREE.Vector3());
+    const target = this.stealth.aimed(origin, dir);
+    if (this.input.pressed('shoot')) {
+      this.audio.shutter();
+      this.hud.flash();
+      this.input.rumble(0.15, 0.3, 60);
+      const shot = this.stealth.photo(origin, dir);
+      if (shot && !shot.already) {
+        this.hud.toast(`<b>${shot.name}</b> marqué`, 2200);
+        if (this.stealth.observers.every((o) => o.marked)) {
+          this.tip('allMarked', '📻 <b>Tony</b> : Tout est repéré. Joli travail, on saura quoi faire le jour J.');
+        }
+      }
+    }
+    const name = target ? (target instanceof Guard ? `Garde ${target.def.name}` : 'Caméra') : '';
+    const key = `${name}|${target?.marked ?? false}`;
+    if (key !== this.lastViewfinder) {
+      this.lastViewfinder = key;
+      this.hud.setViewfinder(true, name, target?.marked ?? false);
+    }
+  }
+
+  /** Badge de discrétion (en haut de l'écran) dans une zone privée. */
+  private updateStealthHud(): void {
+    const s = this.stealth;
+    let state: 'hidden' | 'shadow' | 'exposed' | 'watched' | 'spotted' = 'hidden';
+    if (s.alarm || s.maxAwareness >= 1) state = 'spotted';
+    else if (s.maxAwareness > 0.04) state = 'watched';
+    else if (s.exposure > 0.05) state = 'exposed';
+    else if (s.inShadow) state = 'shadow';
+    const zone = s.zone ? s.zone.label : null;
+    const key = `${zone}|${state}`;
+    if (key === this.lastStealthHud) return;
+    this.lastStealthHud = key;
+    this.hud.setStealth(zone, state);
+  }
+
   /** Un bruit de talon à chaque foulée (plus longue en courant). */
   private footsteps(dt: number): void {
     const speed = this.player.groundSpeed;
@@ -466,15 +629,18 @@ export class Game {
     if (input.pressed('toggleView')) this.toggleView();
     this.comingSoon();
 
+    const escorting = this.updateEscort(dt);
+    this.updatePhoto(dt);
+
     // Monter / descendre (□ / E).
-    if (input.pressed('interact')) {
+    if (!escorting && !this.photoMode && input.pressed('interact')) {
       if (this.driving) this.exitCar();
       else if (this.enterable) this.enterCar(this.enterable);
     }
     const car = this.vehicles.driven;
     if (!car) {
-      if (input.pressed('hatTip')) this.player.model.tipHat();
-      this.player.handleInput(input);
+      if (input.pressed('hatTip') && !this.photoMode) this.player.model.tipHat();
+      if (!escorting) this.player.handleInput(input);
     } else {
       // En voiture, ▲ / H klaxonne.
       this.audio.setHorn(input.held('hatTip'));
@@ -488,9 +654,19 @@ export class Game {
     this.accumulator += dt;
     const step = CONFIG.fixedStep;
     let steps = 0;
+    const js = this.johnnyState;
+    js.colliders.length = 0;
+    js.colliders.push(car ? car.collider : this.player.collider);
     while (this.accumulator >= step && steps < 5) {
-      if (!car) this.player.fixedUpdate(step, input, this.camera.forward(), firstPerson ? this.camera.facingYaw() : null);
+      if (!car && !escorting) this.player.fixedUpdate(step, input, this.camera.forward(), firstPerson ? this.camera.facingYaw() : null);
       this.vehicles.fixedUpdate(step, drive, car ? null : this.player.position, peds, honk);
+      js.feet.copy(car ? car.renderPos : this.player.position);
+      js.crouching = !car && this.player.crouching;
+      js.running = !car && this.player.isRunning;
+      js.speed = car ? Math.abs(car.forwardSpeed) : this.player.groundSpeed;
+      js.driving = !!car;
+      js.grounded = car ? true : this.player.isGrounded;
+      if (!escorting) this.stealth.fixedUpdate(step, js);
       this.physics.step(step);
       this.handleImpacts();
       this.accumulator -= step;
@@ -533,6 +709,9 @@ export class Game {
     this.vehicles.forEachMoving((x, z, vx, vz) => moving.push({ x, z, vx, vz }));
     this.pedestrians.update(dt, this.player.position, this.time.night, moving);
     this.updateMapCars();
+    this.stealth.update(dt, alpha, this.player.position);
+    this.updateStealthHud();
+    this.minimap.threats = this.stealth.markedOnMap();
     this.minimap.update(this.player.position, facing, this.camera.forward(), this.time.label, this.time.night);
 
     this.renderer.render(this.scene, this.camera.camera);

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BUILDINGS, LANDMARKS, LAYOUT } from '../data/downtown';
+import { STEALTH_ZONES } from '../data/stealth';
 import type { City } from '../world/City';
 import { hint, key, pad } from './Glyphs';
 
@@ -46,6 +47,8 @@ export class MiniMap {
   markers: Landmark[] = [];
   /** Petits points des voitures qui roulent (trafic), mis à jour par le jeu. */
   carDots: { x: number; z: number }[] = [];
+  /** Gardes et caméras marqués à l'appareil photo (jalon 4), mis à jour par le jeu. */
+  threats: { x: number; z: number; kind: 'guard' | 'camera'; alert: boolean }[] = [];
 
   constructor(root: HTMLElement, city: City) {
     this.landmarks = LANDMARKS.flatMap((l) => {
@@ -70,7 +73,7 @@ export class MiniMap {
       <div class="bigmap-card">
         <div class="bigmap-title">PLAN DE SUNSET CITY</div>
         <canvas></canvas>
-        <div class="bigmap-legend">${this.landmarks.map((l) => `<span><i style="background:${l.color}">${l.icon}</i>${l.label}</span>`).join('')}<span><i style="background:${CAR_MARKER.color}">${CAR_MARKER.icon}</i>${CAR_MARKER.label}</span></div>
+        <div class="bigmap-legend">${this.landmarks.map((l) => `<span><i style="background:${l.color}">${l.icon}</i>${l.label}</span>`).join('')}<span><i style="background:${CAR_MARKER.color}">${CAR_MARKER.icon}</i>${CAR_MARKER.label}</span><span><i class="zone-swatch"></i>Zone privée</span><span><i style="background:#ff3b4f">●</i>Garde / caméra marqués</span></div>
         <div class="bigmap-hint">${hint(key('M') + ' ou ' + key('Échap') + ' fermer', pad('touchpad') + ' ou ' + pad('circle') + ' fermer')}</div>
       </div>`;
     root.appendChild(this.full);
@@ -123,6 +126,24 @@ export class MiniMap {
       g.strokeStyle = '#1c1630';
       g.lineWidth = 1.5;
       g.strokeRect(X(b.x0), Z(b.z0), (b.x1 - b.x0) * PPM, (b.z1 - b.z0) * PPM);
+    }
+    // Zones privées (jalon 4) : hachures rouges.
+    for (const z of STEALTH_ZONES) {
+      g.save();
+      g.beginPath();
+      g.rect(X(z.x0), Z(z.z0), (z.x1 - z.x0) * PPM, (z.z1 - z.z0) * PPM);
+      g.clip();
+      g.fillStyle = 'rgba(255, 59, 79, 0.28)';
+      g.fill();
+      g.strokeStyle = 'rgba(255, 59, 79, 0.85)';
+      g.lineWidth = 2;
+      for (let x = X(z.x0) - 60; x < X(z.x1); x += 7) {
+        g.beginPath();
+        g.moveTo(x, Z(z.z1));
+        g.lineTo(x + (z.z1 - z.z0) * PPM, Z(z.z0));
+        g.stroke();
+      }
+      g.restore();
     }
     // Hors de la ville : voile sombre.
     g.fillStyle = 'rgba(28, 22, 48, 0.55)';
@@ -197,6 +218,15 @@ export class MiniMap {
       const [sx, sy] = place(l.x, l.z, S * 0.07);
       this.icon(g, sx, sy, S * 0.055, l.color, l.icon);
     }
+    // Gardes et caméras marqués : points rouges (carré pour une caméra), seulement dans le cadre.
+    for (const t of this.threats) {
+      const dx = (t.x - player.x) * k;
+      const dz = (t.z - player.z) * k;
+      const sx = dx * cos - dz * sin;
+      const sy = dx * sin + dz * cos;
+      if (Math.hypot(sx, sy) > R - 4) continue;
+      this.threat(g, sx, sy, S * 0.03, t);
+    }
     // Le nord.
     const [nx, ny] = place(player.x, player.z - 10000, S * 0.06);
     g.fillStyle = '#1c1630';
@@ -228,6 +258,21 @@ export class MiniMap {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(glyph, x, y + 1);
+  }
+
+  /** Garde (rond) ou caméra (carré) marqué ; plus gros et clignotant en alerte. */
+  private threat(g: CanvasRenderingContext2D, x: number, y: number, r: number, t: { kind: 'guard' | 'camera'; alert: boolean }): void {
+    const blink = t.alert && Math.floor(performance.now() / 250) % 2 === 0;
+    const size = t.alert ? r * 1.35 : r;
+    g.fillStyle = '#1c1630';
+    g.strokeStyle = '#1c1630';
+    g.lineWidth = 3;
+    g.fillStyle = blink ? '#fff6df' : '#ff3b4f';
+    g.beginPath();
+    if (t.kind === 'camera') g.rect(x - size, y - size, size * 2, size * 2);
+    else g.arc(x, y, size, 0, Math.PI * 2);
+    g.stroke();
+    g.fill();
   }
 
   /** Flèche pointant vers `angle` (radians, repère du canvas). */
@@ -282,6 +327,10 @@ export class MiniMap {
     for (const l of [...this.landmarks, ...this.markers]) {
       const [x, y] = P(l.x, l.z);
       this.icon(g, x, y, r, l.color, l.icon);
+    }
+    for (const t of this.threats) {
+      const [x, y] = P(t.x, t.z);
+      this.threat(g, x, y, r * 0.45, t);
     }
     const [px, py] = P(player.x, player.z);
     // Petit halo qui pulse autour de Johnny pour le repérer d'un coup d'œil.

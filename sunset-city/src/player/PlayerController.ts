@@ -38,6 +38,8 @@ export class PlayerController {
   private running = false;
   /** Accroupi (discrétion) : plus lent, plus bas. Bascule avec ○ / C. */
   crouching = false;
+  /** Johnny regarde dans le viseur de son appareil photo (jalon 4) : il ne court pas. */
+  aiming = false;
   /** Vitesse verticale au dernier atterrissage (lue une fois par le jeu pour les vibrations). */
   private landingImpact = 0;
   private sinceGrounded = 0;
@@ -90,7 +92,8 @@ export class PlayerController {
     const wish = new THREE.Vector3().addScaledVector(forward, axis.y).addScaledVector(right, axis.x);
     if (wish.lengthSq() > 1) wish.normalize();
     // Courir annule l'accroupi.
-    const running = input.sprinting() && wish.lengthSq() > 0.01;
+    // (On ne court pas l'œil collé au viseur de l'appareil photo.)
+    const running = input.sprinting() && wish.lengthSq() > 0.01 && !this.aiming;
     if (running) this.crouching = false;
     const speed = this.crouching ? MOVE.crouchSpeed : running ? MOVE.runSpeed : MOVE.walkSpeed;
     // Au stick, l'amplitude compte : pousser à moitié = marcher lentement.
@@ -210,6 +213,10 @@ export class PlayerController {
   /** Vitesse au sol (m/s), pour les bruits de pas. */
   get groundSpeed(): number {
     return this.grounded ? Math.hypot(this.velocity.x, this.velocity.z) : 0;
+  }
+
+  get isGrounded(): boolean {
+    return this.grounded;
   }
 
   get isRunning(): boolean {

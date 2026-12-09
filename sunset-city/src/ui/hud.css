@@ -255,3 +255,74 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
   white-space: nowrap; animation: toast-in .2s ease-out;
 }
 .prompt b { color: var(--mustard); font-weight: normal; }
+
+/* ------------------------------------------------------------------ */
+/* Discrétion (jalon 4)                                                */
+/* ------------------------------------------------------------------ */
+
+/* Badge « Zone privée » en haut au centre */
+.stealth {
+  position: absolute; left: 50%; top: 18px; transform: translateX(-50%); display: grid; justify-items: center; gap: 6px;
+  animation: toast-in .25s ease-out;
+}
+.stealth-zone {
+  padding: 5px 14px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--ink);
+  background: #ffd23f; border: 3px solid var(--ink); border-radius: 6px; box-shadow: 3px 3px 0 var(--ink);
+}
+.stealth-state {
+  display: flex; align-items: center; gap: 8px; padding: 5px 16px; font-size: 15px; color: var(--cream);
+  background: rgba(28, 22, 48, 0.85); border: 3px solid var(--turquoise); border-radius: 999px; transition: border-color .2s, background .2s;
+}
+.stealth-icon { font-size: 16px; }
+.stealth.state-shadow .stealth-state { border-color: #8b7bd8; }
+.stealth.state-exposed .stealth-state { border-color: #ffd23f; }
+.stealth.state-watched .stealth-state { border-color: #ffd23f; background: rgba(120, 88, 10, 0.88); animation: pulse .5s ease-in-out infinite alternate; }
+.stealth.state-spotted .stealth-state { border-color: #ff3b4f; background: rgba(140, 20, 36, 0.9); }
+@keyframes pulse { to { transform: scale(1.05); } }
+
+/* Alarme : bandeau rouge qui clignote + bords d'écran rouges */
+.alarm {
+  position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 120px 30px rgba(255, 30, 60, 0.55); animation: alarm-blink .5s steps(1) infinite;
+}
+.alarm span {
+  position: absolute; left: 50%; top: 92px; transform: translateX(-50%); padding: 6px 22px;
+  font-family: 'Bungee', sans-serif; font-size: 26px; color: #fff6df; background: #e8243f;
+  border: 4px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 var(--ink); letter-spacing: 3px;
+}
+@keyframes alarm-blink { 50% { box-shadow: inset 0 0 60px 10px rgba(255, 30, 60, 0.25); } }
+.alarm.hidden { display: none; }
+
+/* Viseur de l'appareil photo */
+.viewfinder { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(10, 6, 20, 0.55) 100%); }
+.vf-corner { position: absolute; width: 60px; height: 60px; border: 0 solid var(--cream); filter: drop-shadow(2px 2px 0 var(--ink)); }
+.vf-corner.tl { left: 12%; top: 14%; border-left-width: 5px; border-top-width: 5px; }
+.vf-corner.tr { right: 12%; top: 14%; border-right-width: 5px; border-top-width: 5px; }
+.vf-corner.bl { left: 12%; bottom: 14%; border-left-width: 5px; border-bottom-width: 5px; }
+.vf-corner.br { right: 12%; bottom: 14%; border-right-width: 5px; border-bottom-width: 5px; }
+.vf-reticle {
+  position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; transform: translate(-50%, -50%);
+  border: 3px solid var(--cream); border-radius: 50%; box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink);
+  transition: border-color .12s, transform .12s;
+}
+.vf-reticle::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+  border-radius: 50%; background: var(--cream); box-shadow: 0 0 0 2px var(--ink);
+}
+.viewfinder.on-target .vf-reticle { border-color: #ffd23f; transform: translate(-50%, -50%) scale(1.25); }
+.vf-label {
+  position: absolute; left: 50%; top: calc(50% + 46px); transform: translateX(-50%); padding: 3px 12px; font-size: 14px;
+  color: var(--ink); background: #ffd23f; border: 3px solid var(--ink); border-radius: 999px; white-space: nowrap;
+}
+.vf-label:empty { display: none; }
+.vf-rec { position: absolute; left: calc(12% + 14px); top: calc(14% + 14px); font-size: 14px; color: #ff4f5f; letter-spacing: 2px; text-shadow: 2px 2px 0 var(--ink); }
+.vf-hint { position: absolute; left: 50%; bottom: calc(14% + 12px); transform: translateX(-50%); font-size: 14px; color: var(--cream); text-shadow: 2px 2px 0 var(--ink); }
+.viewfinder.hidden { display: none; }
+
+/* Éclair de la photo, fondu au noir */
+.flash { position: absolute; inset: 0; pointer-events: none; background: #fff; opacity: 0; }
+.flash.go { animation: flash .35s ease-out; }
+@keyframes flash { from { opacity: 0.85; } to { opacity: 0; } }
+.fade { position: absolute; inset: 0; pointer-events: none; background: #120c22; opacity: 0; transition: opacity .45s; }
+.fade.on { opacity: 1; }
+.bigmap-legend i.zone-swatch { background: repeating-linear-gradient(45deg, #ff3b4f 0 3px, rgba(255, 59, 79, 0.3) 3px 7px); }

@@ -27,4 +27,4 @@ Sources libres envisagées pour la suite (musique, sons, modèles plus détaill�
 
 | Asset | Source | Licence | Usage |
 |---|---|---|---|
-| `references/personnages/` (SVG des 9 trios et des 10 styles de Johnny, aperçu PNG) | Fournies par l'auteur du projet | Propriété du projet | Références de design. Elles ne sont pas chargées par le jeu : les modèles 3D sont construits par le code d'après elles (`src/characters/styles/`), et quelques tracés (visage, cravate) y sont recopiés. |
+| `references/personnages/` (SVG des 9 trios et des 10 styles de Johnny, aperçu PNG) | Fournies par l'auteur du projet | Propriété du projet | Références de design. Les SVG des 9 trios sont aussi copiés dans `src/characters/svg/` et chargés par le jeu : les 27 personnages des trios sont construits en 3D à partir d'eux (`src/characters/svgModel.ts`). Les 10 styles de Johnny sont modelés par le code, avec quelques tracés (visage, cravate) recopiés. |

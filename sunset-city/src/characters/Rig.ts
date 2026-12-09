@@ -68,6 +68,10 @@ export interface AnimTraits {
   pocketSide: 'L' | 'R';
   /** La main reste dans la poche même à l'arrêt (silhouette de la maquette). */
   alwaysPocket: boolean;
+  /** Le personnage porte un chapeau (sinon : pas de geste « ajuster le chapeau »). */
+  hat: boolean;
+  /** Tient une tasse de café dans la main droite (avant-bras à l'horizontale). */
+  holdCup: boolean;
 }
 
 export interface CharacterRig {
@@ -132,7 +136,7 @@ export function createRig(
     root, body, hips, torso, head, hat, armL, armR, elbowL, elbowR, handL, handR,
     legL, legR, kneeL, kneeR, footL, footR,
     dims, eyes: [], outline,
-    traits: { pocketHand: true, swagger: 1, pocketSide: 'L', alwaysPocket: false, ...traits },
+    traits: { pocketHand: true, swagger: 1, pocketSide: 'L', alwaysPocket: false, hat: true, holdCup: false, ...traits },
   };
 }
 

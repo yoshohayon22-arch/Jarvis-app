@@ -45,7 +45,7 @@ ZQSD et WASD marchent sans réglage : le jeu lit la *position* des touches, pas 
 
 **Brancher la manette** : reliez la DualSense en USB (ou appairez-la en Bluetooth dans les réglages du Mac), puis appuyez sur un de ses boutons une fois la page ouverte : le navigateur ne la signale qu'à ce moment-là. Un badge « Manette PS5 » apparaît en haut à droite. Débrancher la manette en jeu met la partie en pause.
 
-**Style des personnages** : au premier lancement, l'écran « Choisis ton style » propose les styles de Johnny (carrousel en 3D). Changer : ← → (ou Q / D), L1 / R1 ou stick gauche, ou les flèches à l'écran ; choisir : Entrée, ✕ ou le bouton. Le choix est gardé ; on peut le changer à tout moment dans le menu pause › **Apparence**.
+**Style des personnages** : au premier lancement, l'écran « Choisis ton style » propose les 19 styles (les 9 trios, puis les 10 styles de Johnny ; carrousel en 3D). Changer : ← → (ou Q / D), L1 / R1 ou stick gauche, ou les flèches à l'écran ; choisir : Entrée, ✕ ou le bouton. Le choix est gardé ; on peut le changer à tout moment dans le menu pause › **Apparence**.
 
 **Menu pause** (navigable à la manette, au clavier ou à la souris) : apparence (style des personnages), heure du jour (± 1 h), vitesse du temps (arrêtée, lente 48 min, normale 16 min, rapide 4 min par journée), volume de la musique, volume des bruitages et de l'ambiance, vue 1re/3e personne, sensibilité de la caméra, inversion de l'axe vertical, zone morte des sticks, vibrations, mini-carte, aide à l'écran. Les réglages sont gardés dans le navigateur.
 
@@ -55,9 +55,9 @@ Les vibrations fonctionnent dans Chrome et Edge (pas encore dans Safari ni Firef
 
 ## Ce qui existe
 
-### Personnages au choix (en cours)
+### Personnages au choix
 
-- Johnny est reconstruit en 3D d'après les maquettes de `references/personnages/`. Ses **10 styles** sont prêts : animation douce, low-poly, cubique, grosse tête, caricature, élancé (main dans la poche), renard (oreilles à travers le chapeau, queue touffue), ligne claire, minimaliste flottant et héroïque. Les styles avec contour ont un vrai trait d'encre autour de chaque volume. Les trios Johnny / Tony / Harlow arrivent ensuite (voir `GAME_DESIGN.md`, section 5 bis).
+- Johnny est reconstruit en 3D d'après les maquettes de `references/personnages/`. Ses **10 styles** sont prêts : animation douce, low-poly, cubique, grosse tête, caricature, élancé (main dans la poche), renard (oreilles à travers le chapeau, queue touffue), ligne claire, minimaliste flottant et héroïque. Les styles avec contour ont un vrai trait d'encre autour de chaque volume. Les **9 trios** Johnny / Tony / Harlow (rétro géométrique, cartoon arrondi, arrondi élégant, BD ombré, néon, noir stylisé, formes fortes, figurine vinyle, rubber hose) sont construits en 3D directement à partir des SVG. Un trio habille toute l'équipe ; avec un style de Johnny seul, Tony et Harlow restent en « formes fortes » (voir `GAME_DESIGN.md`, section 5 bis).
 - Tous les styles partagent le même squelette et les mêmes animations (marche, course, saut, accroupi, pose de référence, geste du chapeau, clignements) et la même capsule de collision.
 
 ### Jalon 2 — Ville vivante

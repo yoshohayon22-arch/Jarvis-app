@@ -158,13 +158,13 @@ export class StyleSelect {
     const cast: CharacterId[] = style.kind === 'trio' ? ['tony', 'johnny', 'harlow'] : ['johnny'];
     cast.forEach((who, i) => {
       const m = new CharacterModel(who, style.id);
-      m.root.position.x = (i - (cast.length - 1) / 2) * 1.25;
+      m.root.position.x = (i - (cast.length - 1) / 2) * 1.55;
       this.stage.add(m.root);
       this.models.push(m);
     });
     // Cadrage : un personnage seul en pied, ou le trio en entier.
     const wide = cast.length > 1;
-    this.camera.position.set(0, 1.15, wide ? 8.2 : 5.6);
+    this.camera.position.set(0, 1.15, wide ? 9.2 : 5.6);
     this.camera.lookAt(0, wide ? 1.0 : 1.05, 0);
     this.spin = -0.5;
     this.renderPreview(0);

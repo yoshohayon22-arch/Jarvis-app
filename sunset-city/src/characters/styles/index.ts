@@ -9,6 +9,7 @@ import { johnnyRenard } from './johnny-07-renard';
 import { johnnyLigneClaire } from './johnny-08-ligne-claire';
 import { johnnyMinimaliste } from './johnny-09-minimaliste-flottant';
 import { johnnyHeroique } from './johnny-10-heroique';
+import { TRIOS } from './trios';
 
 export type { StyleDef, CharacterId } from './types';
 
@@ -16,10 +17,11 @@ export type { StyleDef, CharacterId } from './types';
  * Catalogue des styles, dans l'ordre du carrousel : les 9 trios, puis les 10 styles de Johnny.
  * Pour ajouter un style : créer son fichier dans ce dossier et l'ajouter ici.
  *
- * Construits : les 10 styles de Johnny (étapes 1 et 2).
- * À venir (étape 3) : les trios A, B, B1, B2, B3, C, N1, N2, N3, qui se placeront en tête.
+ * Trios (étape 3) : A, B, B1, B2, B3, C, N1, N2, N3 — Johnny, Tony et Harlow.
+ * Styles de Johnny seul (étapes 1 et 2) : 01 à 10.
  */
 export const STYLES: StyleDef[] = [
+  ...TRIOS,
   johnnyAnimationDouce,
   johnnyLowPoly,
   johnnyCubique,

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 260 440" width="520" height="880"><rect width="100%" height="100%" fill="#D9D3C4"/><defs><pattern id="pinN3" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#22305A"></rect><rect x="4.5" width="1.4" height="10" fill="#506398"></rect></pattern></defs>
+<ellipse cx="132" cy="424" rx="76" ry="9" fill="#000" opacity="0.12"></ellipse>
+<g fill="none" stroke-linecap="round">
+<path d="M114 370 Q108 394 112 408" stroke="#1B1B1B" stroke-width="18"></path>
+<path d="M114 370 Q108 394 112 408" stroke="#5B5B62" stroke-width="10"></path>
+<path d="M150 370 Q156 394 152 408" stroke="#1B1B1B" stroke-width="18"></path>
+<path d="M150 370 Q156 394 152 408" stroke="#5B5B62" stroke-width="10"></path>
+</g>
+<g stroke="#1B1B1B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="104" cy="412" rx="22" ry="10" fill="#2A1F17"></ellipse>
+<ellipse cx="160" cy="412" rx="22" ry="10" fill="#2A1F17"></ellipse>
+<path d="M96 172 Q94 152 116 150 L148 150 Q170 152 168 172 L190 370 Q132 388 74 370 Z" fill="#D9C08A"></path>
+<path d="M132 150 L148 150 Q170 152 168 172 L190 370 Q160 380 132 382 Z" fill="#000" opacity="0.07" stroke="none"></path>
+<path d="M118 151 L146 151 L132 192 Z" fill="#EFE9DD"></path>
+<path d="M100 118 L120 152 L104 182 L86 150 Z" fill="#C4A970"></path>
+<path d="M164 118 L144 152 L160 182 L178 150 Z" fill="#C4A970"></path>
+<path d="M82 262 Q132 272 182 262 L184 276 Q132 286 80 276 Z" fill="#B89A62"></path>
+<circle cx="120" cy="222" r="4.5" fill="#7A6440"></circle>
+<circle cx="144" cy="222" r="4.5" fill="#7A6440"></circle>
+<circle cx="120" cy="314" r="4.5" fill="#7A6440"></circle>
+<circle cx="144" cy="314" r="4.5" fill="#7A6440"></circle>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M98 176 Q66 240 82 298" stroke="#1B1B1B" stroke-width="18"></path>
+<path d="M98 176 Q66 240 82 298" stroke="#CDB37C" stroke-width="10"></path>
+<path d="M166 176 Q210 210 172 236" stroke="#1B1B1B" stroke-width="18"></path>
+<path d="M166 176 Q210 210 172 236" stroke="#CDB37C" stroke-width="10"></path>
+</g>
+<g stroke="#1B1B1B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="82" cy="304" r="13" fill="#FFFFFF"></circle>
+<path d="M76 298 L76 312" fill="none" stroke-width="2.5"></path>
+<path d="M154 200 L180 200 L177 232 L157 232 Z" fill="#FFFFFF"></path>
+<rect x="151" y="194" width="32" height="9" rx="4" fill="#7A5A3A"></rect>
+<rect x="157" y="212" width="20" height="9" fill="#B5652E"></rect>
+<circle cx="168" cy="236" r="14" fill="#FFFFFF"></circle>
+<path d="M160 230 L176 230" fill="none" stroke-width="2.5"></path>
+<path d="M162 186 Q158 178 162 170 M172 186 Q168 178 172 170" fill="none" stroke="#8C8070" stroke-width="2.5"></path>
+<ellipse cx="92" cy="104" rx="9" ry="12" fill="#D8AE8A"></ellipse>
+<ellipse cx="172" cy="104" rx="9" ry="12" fill="#D8AE8A"></ellipse>
+<ellipse cx="132" cy="102" rx="40" ry="52" fill="#EBC3A0"></ellipse>
+<path d="M94 84 L100 84 L100 112 L94 110 Z" fill="#8E8E8E"></path>
+<path d="M170 84 L164 84 L164 112 L170 110 Z" fill="#8E8E8E"></path>
+<ellipse cx="118" cy="104" rx="8" ry="13" fill="#1B1B1B"></ellipse>
+<ellipse cx="146" cy="104" rx="8" ry="13" fill="#1B1B1B"></ellipse>
+<path d="M108 102 L128 102 L128 88 L108 88 Z" fill="#EBC3A0"></path>
+<path d="M136 102 L156 102 L156 88 L136 88 Z" fill="#EBC3A0"></path>
+<path d="M108 102 L128 102 M136 102 L156 102" fill="none"></path>
+<path d="M106 86 L128 94 L136 94 L158 86" fill="none" stroke-width="7"></path>
+<path d="M120 106 L124 112 L118 112 Z" fill="#FFFFFF" stroke="none"></path>
+<path d="M132 112 Q122 128 126 136 Q132 140 140 136" fill="#1B1B1B"></path>
+<path d="M116 144 Q132 136 148 144" fill="none" stroke-width="4"></path>
+<ellipse cx="132" cy="58" rx="64" ry="10" fill="#9C8152"></ellipse>
+<path d="M98 58 Q100 18 132 16 Q164 18 166 58 Z" fill="#B89A62"></path>
+<path d="M99 46 Q132 41 165 46 L166 58 L98 58 Z" fill="#5E4A2E"></path>
+</g>
+</svg>

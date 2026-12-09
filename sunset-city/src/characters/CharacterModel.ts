@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Animator, type AnimState } from './Animator';
 import type { CharacterRig } from './Rig';
-import { DEFAULT_STYLE, findStyle, type CharacterId } from './styles';
+import { DEFAULT_CREW_STYLE, DEFAULT_STYLE, findStyle, type CharacterId, type StyleDef } from './styles';
 
 export type { AnimState } from './Animator';
 
@@ -30,16 +30,23 @@ export class CharacterModel {
   setStyle(id: string): boolean {
     const style = findStyle(id) ?? findStyle(DEFAULT_STYLE)!;
     if (style.id === this.styleId) return true;
+    const built = this.styleFor(style);
     if (this.rig) {
       this.root.remove(this.rig.root);
       disposeGeometries(this.rig.root);
     }
-    this.rig = style.build(this.who);
+    this.rig = built.build(this.who);
     this.animator = new Animator(this.rig);
     this.root.add(this.rig.root);
     this.styleId = style.id;
     this.onStyleChange?.();
     return style.id === id;
+  }
+
+  /** Un style « Johnny seul » ne concerne que Johnny : Tony et Harlow gardent le style d'équipe. */
+  private styleFor(style: StyleDef): StyleDef {
+    if (style.kind === 'trio' || this.who === 'johnny') return style;
+    return findStyle(DEFAULT_CREW_STYLE) ?? style;
   }
 
   /** Vrai si le contour du moteur de rendu ne doit pas toucher ce style (aplats, ou trait d'encre propre). */

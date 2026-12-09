@@ -96,11 +96,17 @@ export class Animator {
     this.hatBase = rig.hat.rotation.clone();
     const right = rig.traits.pocketSide === 'R';
     this.pocketPose = right ? mirror(POCKET_ARM) : POCKET_ARM;
-    this.refPose = right ? mirror(REFERENCE_POSE) : REFERENCE_POSE;
+    // Pose de référence adaptée au personnage : sans main dans la poche, le bras reste le
+    // long du corps ; sans chapeau, la main ne monte pas au bord du chapeau.
+    const ref: Partial<Pose> = { ...REFERENCE_POSE };
+    if (!rig.traits.pocketHand) Object.assign(ref, { armLx: 0.05, armLz: -0.12, elbowL: -0.15, handL: 1 });
+    if (!rig.traits.hat) Object.assign(ref, { armRx: 0.05, armRz: 0.12, elbowR: -0.15, hatZ: 0 });
+    this.refPose = right ? mirror(ref) : ref;
   }
 
   /** Lance le geste « ajuster le chapeau ». */
   tipHat(): void {
+    if (!this.rig.traits.hat) return;
     if (this.hatGesture < 0) this.hatGesture = 0;
   }
 
@@ -196,6 +202,14 @@ export class Animator {
     // ---------- 4) Pose de référence ----------
     this.blend(t, this.refPose, traits.pocketHand ? this.refWeight : this.refWeight * 0.6);
 
+    // ---------- 5) Tasse de café à la main (Harlow) : avant-bras droit tenu à l'horizontale ----------
+    if (traits.holdCup) {
+      t.armRx = t.armRx * 0.35 - 0.12;
+      t.armRz = 0.14;
+      t.elbowR = -1.45;
+      t.handR = 1;
+    }
+
     // Chaque articulation glisse vers sa cible.
     const rate = k(14);
     for (const j of JOINTS) this.cur[j] += (t[j] - this.cur[j]) * rate;
@@ -266,7 +280,7 @@ export class Animator {
     const ease = k * k * (3 - 2 * k);
     const r = this.rig;
     // Main du chapeau = celle qui n'est pas dans la poche.
-    const right = r.traits.pocketSide !== 'R';
+    const right = r.traits.pocketSide !== 'R' && !r.traits.holdCup;
     const arm = right ? r.armR : r.armL;
     const elbow = right ? r.elbowR : r.elbowL;
     const p = this.refPose;

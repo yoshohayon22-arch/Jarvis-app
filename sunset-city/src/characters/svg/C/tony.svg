@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 480" width="400" height="960"><rect width="100%" height="100%" fill="#E5CDB4"/><defs><pattern id="pinC" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#22305A"></rect><rect x="3.5" width="1" height="8" fill="#5366A0"></rect></pattern></defs>
+<ellipse cx="100" cy="466" rx="72" ry="7" fill="#000" opacity="0.14"></ellipse>
+<g stroke="#141414" stroke-width="2.5" stroke-linejoin="round">
+<rect x="70" y="304" width="24" height="146" fill="#3B5B85"></rect>
+<rect x="106" y="304" width="24" height="146" fill="#3B5B85"></rect>
+<rect x="106" y="304" width="24" height="146" fill="#000" opacity="0.25" stroke="none"></rect>
+<rect x="64" y="446" width="34" height="16" rx="5" fill="#3A2418"></rect>
+<rect x="102" y="446" width="34" height="16" rx="5" fill="#3A2418"></rect>
+<polygon points="18,132 40,136 44,292 20,292" fill="#4A2E1E"></polygon>
+<polygon points="160,136 182,132 180,292 156,292" fill="#4A2E1E"></polygon>
+<polygon points="160,136 182,132 180,292 156,292" fill="#000" opacity="0.3" stroke="none"></polygon>
+<ellipse cx="31" cy="304" rx="15" ry="17" fill="#D9A47A"></ellipse>
+<ellipse cx="169" cy="304" rx="15" ry="17" fill="#B98563"></ellipse>
+<polygon points="20,128 180,128 140,312 60,312" fill="#4A2E1E"></polygon>
+<polygon points="100,128 180,128 140,312 100,312" fill="#000" opacity="0.3" stroke="none"></polygon>
+<polygon points="88,128 112,128 108,296 92,296" fill="#E8E2D0"></polygon>
+<polygon points="74,124 88,128 92,166" fill="#2F1C12"></polygon>
+<polygon points="126,124 112,128 108,166" fill="#2F1C12"></polygon>
+<rect x="60" y="292" width="80" height="16" fill="#8A5A2B"></rect>
+<rect x="93" y="289" width="14" height="22" rx="2" fill="#D9A441"></rect>
+<rect x="68" y="308" width="5" height="34" fill="#9AA3AD"></rect>
+<circle cx="70.5" cy="345" r="6" fill="#9AA3AD"></circle>
+<rect x="118" y="308" width="7" height="16" rx="2" fill="#E0A82E"></rect>
+<path d="M130 308 L127 336 M135 308 L138 336" fill="none" stroke="#C0392B" stroke-width="4"></path>
+<rect x="90" y="104" width="20" height="26" fill="#C99068"></rect>
+<rect x="84" y="62" width="32" height="54" rx="9" fill="#D9A47A"></rect>
+<rect x="100" y="62" width="16" height="54" rx="0" fill="#000" opacity="0.2" stroke="none"></rect>
+<path d="M85 98 L115 98 L115 106 Q115 116 100 116 Q85 116 85 106 Z" fill="#6B4A36" opacity="0.3" stroke="none"></path>
+<path d="M82 76 Q80 54 100 52 Q120 54 118 76 Q112 66 106 70 Q100 62 94 70 Q88 66 82 76 Z" fill="#1E1A18"></path>
+<path d="M88 82 L96 79 M112 82 L104 79" fill="none" stroke-width="3" stroke-linecap="round"></path>
+<circle cx="93" cy="87" r="2.2" fill="#141414"></circle>
+<circle cx="107" cy="87" r="2.2" fill="#141414"></circle>
+<path d="M93 106 Q97 103 100 106 Q103 109 107 106" fill="none" stroke="#7A3B2A" stroke-width="2"></path>
+</g>
+</svg>

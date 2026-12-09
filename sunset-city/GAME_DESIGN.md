@@ -121,12 +121,12 @@ Les maquettes de tous les personnages sont dans `references/personnages/` (SVG, 
   - A-retro-geometrique : formes plates et anguleuses, sans contours (`flatShading`) ;
   - B-cartoon-arrondi : grosses têtes, grandes mains, contours épais (coque inversée) ;
   - B1-arrondi-elegant : comme B, en plus grand, contours fins ;
-  - B2-arrondi-bd-ombre : comme B, avec une ombre bleutée tranchée (toon 2 tons, contour épais) ;
+  - B2-arrondi-bd-ombre : comme B, avec une ombre tranchée (toon 2 tons, contour épais) ;
   - B3-arrondi-neon : comme B, avec des reflets rose et turquoise sur les bords (rim light Fresnel) ;
   - C-noir-stylise : silhouettes très allongées, moitié du corps dans l'ombre (toon 2 tons très contrasté) ;
   - N1-formes-fortes : Johnny = triangle, Tony = boule, Harlow = rectangle, contour épais ;
   - N2-figurine-vinyle : têtes énormes, rendu lisse et brillant (`MeshPhysicalMaterial` + clearcoat) ;
-  - N3-rubber-hose : membres en tuyaux souples (`TubeGeometry`), gants blancs, yeux en part de tarte.
+  - N3-rubber-hose : membres en tuyaux souples, gants blancs, yeux en part de tarte.
 - **10 styles de Johnny seul** (`Johnny - 10 styles/`) : 01 animation douce, 02 low-poly, 03 cubique, 04 grosse tête, 05 caricature, 06 élancée, 07 renard, 08 ligne claire, 09 minimaliste flottant, 10 héroïque.
 
 **Règles de design** : chaque SVG est regardé puis reproduit en 3D au plus près (proportions, couleurs, silhouette, accessoires). Johnny : costume bleu nuit à fines rayures, chemise blanche, cravate fine bordeaux, cheveux bruns en arrière, fedora bleu nuit à ruban doré. Tony : blouson de cuir marron, tee-shirt crème, jean, ceinture à outils (clé, tournevis, pince), cheveux noirs, barbe de trois jours. Harlow : imperméable beige au col relevé, ceinture, chapeau beige, favoris gris, gobelet de café. **Aucun personnage ne sourit** : bouche neutre et sérieuse.
@@ -144,6 +144,20 @@ Les maquettes de tous les personnages sont dans `references/personnages/` (SVG, 
 - Les membres sont des capsules dont les bouts ronds sont centrés sur les articulations : genoux et coudes restent lisses quand ils plient.
 - Les couleurs des personnages sont compensées pour le tone mapping Neutral du jeu : la face éclairée a la couleur exacte du SVG.
 
+**Constructeur SVG → 3D (les 9 trios, `svgModel.ts`)**
+
+Pour les 27 personnages des trios, le modèle est construit directement à partir du SVG (copié dans `src/characters/svg/<trio>/`), au lieu d'être modelé à la main. C'est l'option la plus simple qui reste fidèle aux dessins : la forme vient du SVG, le code ne dit que *quel élément devient quel volume*.
+
+- Le SVG est monté invisible dans la page : le navigateur calcule la géométrie de chaque forme (position, boîte, couleur héritée, contour).
+- Chaque personnage est décrit par une petite fiche (`styles/trio-specs.ts`) : pour chaque élément du SVG (repéré par son numéro d'ordre), le volume qu'il devient et la pièce du squelette qui le porte.
+- Volumes : `sweep` (silhouette découpée en tranches, chaque tranche devient un anneau elliptique : torse, tête, manteau), `disc` (bord de chapeau), `slab` (pièce plate posée sur la surface : revers, poche), `rod` (tige : tournevis), `wrap` (anneau qui épouse un volume : ceinture, ruban du chapeau).
+- Bras et jambes sont refaits en capsules pendantes (mêmes largeur et longueur que le dessin), pour que les animations communes fonctionnent.
+- Tout le reste (yeux, nez, sourcils, boutons, rayures, outils) est peint par le navigateur à partir du SVG lui-même puis projeté sur le volume qui le porte (décalcomanie). Les yeux sont à part pour cligner.
+- Les bouches souriantes sont remplacées par un trait droit.
+- Un « look » par trio règle le rendu : toon (rampe de lumière), vinyle (brillant, clearcoat), facettes (A), épaisseur et couleur de l'encre, liseré néon rose/turquoise (B3).
+- Pour retrouver les numéros d'élément d'un SVG : les formes sont comptées dans l'ordre du document, sans `defs`, `pattern`, `clipPath`, `filter`, `symbol`, `mask` ni le rectangle de fond (`width="100%"`).
+- Écarts connus : les poses du dessin (main au chapeau, bras tendu, clé levée) deviennent des bras pendants ; l'ombre tranchée en deux moitiés de B2 et C est rendue par le toon 2 tons, pas par une découpe nette.
+
 **Choix du style par le joueur**
 
 - Écran « Choisis ton style » au premier lancement : carrousel des 19 styles (les 9 trios, puis les 10 styles de Johnny), modèle 3D qui tourne lentement, nom du style. Pour un trio, Johnny, Tony et Harlow sont côte à côte.
@@ -157,8 +171,8 @@ Les maquettes de tous les personnages sont dans `references/personnages/` (SVG, 
 | Étape | État |
 |---|---|
 | 1 — Architecture, écran de choix, styles johnny-02 low-poly, johnny-03 cubique, johnny-09 minimaliste flottant | ✅ validée |
-| 2 — Les 7 autres styles de Johnny (01, 04, 05, 06, 07, 08, 10) | ✅ livrée, en attente de validation |
-| 3 — Les 9 trios (Johnny, Tony, Harlow) | à faire |
+| 2 — Les 7 autres styles de Johnny (01, 04, 05, 06, 07, 08, 10) | ✅ validée |
+| 3 — Les 9 trios (Johnny, Tony, Harlow) | ✅ livrée, en attente de validation |
 
 ## 6. Sunset City (la ville)
 

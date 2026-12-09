@@ -130,7 +130,8 @@ export const BUILDINGS: BuildingDef[] = [
   // ---------------- En face, à l'ouest (façades vers l'est) ----------------
   { id: 'jazz', x0: -70, x1: -52, z0: -18, z1: -4, height: 10, color: '#3b3f8f', trim: P.mustard, facing: 'E', interior: 4.8,
     sign: { text: 'MOONLIGHT JAZZ', fg: '#6fc3e8', bg: '#1c1630', border: '#e8b931' }, awning: ['#1c1630', P.mustard] },
-  { id: 'west-tower', x0: -70, x1: -52, z0: -4, z1: 6, height: 22, color: P.mint, trim: P.cream, facing: 'E', style: 'deco', noStorefront: true },
+  // Jalon 16 : son rez-de-chaussée est le QG (garage secret + atelier de Tony, `src/hq/`).
+  { id: 'west-tower', x0: -70, x1: -52, z0: -4, z1: 6, height: 22, color: P.mint, trim: P.cream, facing: 'E', style: 'deco', noStorefront: true, interior: 4.8 },
   { id: 'shoes', x0: -70, x1: -52, z0: 6, z1: 18, height: 8, color: P.flamingo, trim: P.cream, facing: 'E', interior: 4.8,
     sign: { text: 'SHOES', fg: '#ff4f9a', bg: '#ffffff', border: '#ff4f9a' }, awning: [P.neonPink, '#ffffff'] },
 

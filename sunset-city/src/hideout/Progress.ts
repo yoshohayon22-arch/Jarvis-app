@@ -1,6 +1,6 @@
 import { SaveStore, type SaveData, type Clipping } from '../core/Save';
 import {
-  ECONOMY, GEAR, RANKS, REPUTATION, SUSPICION, UPGRADES, type GearId, type UpgradeId,
+  ECONOMY, GADGETS, GEAR, RANKS, REPUTATION, SUSPICION, UPGRADES, type GearId, type UpgradeId,
 } from '../data/progress';
 import type { Approach } from '../ui/Newspaper';
 
@@ -157,11 +157,28 @@ export class Progress {
 
   buyUpgrade(id: UpgradeId): 'bought' | 'owned' | 'broke' {
     if (this.hasUpgrade(id)) return 'owned';
-    const u = UPGRADES.find((x) => x.id === id)!;
+    const u = [...UPGRADES, ...GADGETS].find((x) => x.id === id)!;
     if (!this.spend(u.price)) return 'broke';
     this.data.upgrades.push(id);
     this.save();
     return 'bought';
+  }
+
+  /** Garage du QG (jalon 16) : payer une remise à neuf. Faux si l'argent manque. */
+  pay(price: number): boolean {
+    if (!this.spend(price)) return false;
+    this.save();
+    return true;
+  }
+
+  /** Teinte de la voiture de Johnny (0 = d'origine). */
+  get carPaint(): number {
+    return this.data.carPaint ?? 0;
+  }
+
+  set carPaint(i: number) {
+    this.data.carPaint = i;
+    this.save();
   }
 
   /** Prix pour « faire disparaître les indices » (0 si rien à effacer). */

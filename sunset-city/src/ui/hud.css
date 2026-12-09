@@ -328,3 +328,50 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
 .fade { position: absolute; inset: 0; pointer-events: none; background: #120c22; opacity: 0; transition: opacity .45s; }
 .fade.on { opacity: 1; }
 .bigmap-legend i.zone-swatch { background: repeating-linear-gradient(45deg, #ff3b4f 0 3px, rgba(255, 59, 79, 0.3) 3px 7px); }
+
+/* Jauge d'endurance (jalon 16) : sous Johnny, visible seulement pendant l'effort. */
+.stamina {
+  position: absolute;
+  left: 50%;
+  bottom: 172px;
+  transform: translateX(-50%) translateY(6px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+}
+.stamina.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.stamina-icon {
+  font-size: 15px;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.4));
+}
+.stamina-track {
+  width: 110px;
+  height: 9px;
+  border-radius: 6px;
+  background: rgba(28, 22, 48, 0.55);
+  border: 2px solid #fff3d1;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+.stamina-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #2ec4b6, #7ff0ff);
+  transform-origin: left center;
+}
+.stamina.winded .stamina-fill {
+  background: linear-gradient(90deg, #e8364f, #ff8c42);
+}
+.stamina.winded .stamina-track {
+  animation: stamina-pulse 0.6s ease-in-out infinite alternate;
+}
+@keyframes stamina-pulse {
+  from { border-color: #fff3d1; }
+  to { border-color: #ff8c42; }
+}

@@ -79,7 +79,19 @@ export const GEAR: { id: GearId; icon: string; name: string; price: number; desc
     desc: 'La police perd ta trace deux fois plus vite pendant le coup.' },
 ];
 
-export type UpgradeId = 'jukebox' | 'billard' | 'neon';
+export type UpgradeId = 'jukebox' | 'billard' | 'neon' | GadgetId;
+
+/** Les trouvailles de Tony, vendues à l'atelier du QG (jalon 16) : achetées une fois, pour toujours. */
+export type GadgetId = 'souffle' | 'semelles' | 'ressorts';
+
+export const GADGETS: { id: GadgetId; icon: string; name: string; price: number; desc: string }[] = [
+  { id: 'souffle', icon: '🎷', name: 'Souffle de saxophoniste', price: 3000,
+    desc: 'Les exercices de respiration du trio : le sprint dure 60 % plus longtemps.' },
+  { id: 'semelles', icon: '👞', name: 'Semelles de crêpe', price: 2000,
+    desc: 'Johnny court sans bruit : les gardes ne l\'entendent plus arriver.' },
+  { id: 'ressorts', icon: '🦘', name: 'Talonnettes à ressort', price: 1500,
+    desc: 'Un petit ressort dans chaque talon : Johnny saute plus haut.' },
+];
 
 /** Améliorations de la planque : achetées une fois, visibles pour toujours. */
 export const UPGRADES: { id: UpgradeId; icon: string; name: string; price: number; desc: string }[] = [

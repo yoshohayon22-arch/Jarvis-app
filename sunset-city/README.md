@@ -28,8 +28,8 @@ Le jeu se joue entièrement au clavier-souris **ou** à la manette PS5 (DualSens
 |---|---|---|
 | Se déplacer | ZQSD (AZERTY) ou WASD (QWERTY) / flèches | Stick gauche (analogique : à moitié = marcher lentement) |
 | Caméra | Souris (cliquer dans le jeu pour la capturer) · molette = zoom | Stick droit |
-| Courir | Maj (maintenue) | L3 (clic du stick gauche ; s'arrête quand on lâche le stick) |
-| Sauter | Espace | ✕ |
+| Sprinter (jauge de souffle 💨 ; à bout de souffle, Johnny court seulement) | Maj (maintenue) | L3 (clic du stick gauche ; s'arrête quand on lâche le stick) |
+| Sauter (garder la touche = plus haut) | Espace | ✕ |
 | S'accroupir (discrétion) | C | ○ |
 | Vue 1re / 3e personne | V | △ |
 | Johnny ajuste son fedora | T | R3 |
@@ -120,6 +120,8 @@ src/
   hideout/                planque et progression : argent, réputation, soupçon (Progress), club et
                           arrière-salle en 3D (HideoutInterior), interactions, sieste, Harlow en
                           planque (Hideout)
+  hq/                     QG (jalon 16) : garage secret et atelier de Tony en 3D (HQInterior), portes,
+                          gadgets et remise à neuf (HQ) ; données dans data/hq.ts
   shops/                  boutiques ouvertes (jalon 15) : intérieurs à thème (ShopInterior),
                           portes, horaires et commerçants (Shops) ; données dans data/shops.ts
   casino/                 casino Royal Flamingo (jalon 10) : salle de jeu en 3D (CasinoInterior),
@@ -148,6 +150,15 @@ src/
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT` : colonnes, rangées et bords de la ville), les quartiers (`DISTRICTS`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
 
+### Le QG et le sprint (jalon 16)
+
+- **Le QG** est sous la tour vert menthe, juste au sud du Moonlight Jazz. À pied : dans la planque, une porte (cadre doré) s'ouvre dans le mur du fond, entre le canapé et le magot. En voiture : la porte basculante « LIVRAISONS », côté rue, se lève toute seule quand vous approchez (icône 🔧 sur la carte).
+- **Le garage secret** : garez une voiture dans le cadre jaune, descendez (E), allez au pistolet à peinture (chariot rouge, au fond à droite) et appuyez sur **E** (□) : 500 $, plus une bosse, phares réparés, nouvelle couleur. Votre voiture change de teinte à chaque passage (six teintes, gardées dans la sauvegarde). Avec la police aux trousses, si aucun agent ne vous voit, elle perd votre trace.
+- **L'atelier de Tony** : parlez à Tony (E / □) pour lui acheter ses gadgets, du moins cher au plus cher : **Talonnettes à ressort** (1 500 $, saut plus haut), **Semelles de crêpe** (2 000 $, les gardes n'entendent plus Johnny courir), **Souffle de saxophoniste** (3 000 $, sprint 60 % plus long). Le tableau « GADGETS » au mur les allume.
+- **Le sprint** : Maj (L3) fait sprinter tant que la jauge 💨 (au-dessus de la mini-carte) n'est pas vide ; elle se recharge dès qu'on s'arrête de sprinter. Vide, elle devient rouge et Johnny court seulement.
+- **Mouvements** : démarrages et arrêts plus nets, dérapage si on fait demi-tour en pleine course, saut plus haut en gardant Espace (✕) appuyé, chute plus franche, saut encore possible une fraction de seconde après le bord d'un trottoir, Johnny qui penche dans les virages et en sprint (il retient son chapeau), caméra qui s'élargit en sprint.
+- **Modifier** : le plan, les prix, les teintes et les répliques de Tony sont dans `src/data/hq.ts`, les gadgets dans `src/data/progress.ts` (`GADGETS`), les réglages des mouvements en haut de `src/player/PlayerController.ts` (`MOVE`).
+
 ### Les boutiques ouvertes (jalon 15)
 
 - **14 bâtiments à enseigne se visitent** : Molly's Diner, Café Napoli, Bakery, Barber, Sal's Tailor, Laundromat, Drugstore, Hardware & Tools, Shoes, TV & Radio, le hall de l'Hôtel Coral, l'accueil du Sunrise Motel, la rédaction de la Sunset Gazette et le hall du Cinéma Royale. Marchez vers la porte vitrée : elle s'ouvre toute seule.
@@ -159,7 +170,7 @@ src/
 ### Le Port (jalon 14)
 
 - **4e quartier**, au sud du centre-ville : descendez la rue x = 41 (celle de l'est du pâté central) jusqu'au boulevard sud, puis passez l'arche bleue **« PORT DE SUNSET CITY »**. L'annonce « ⚓ Le Port » s'affiche. Un second portail, plus petit, s'ouvre dans l'axe de la rue x = -41.
-- **La route de service** longe la clôture : quatre hangars (n° 3, 5, 7, 9). Le n° 7, vert olive, porte l'enseigne **« MORETTI IMPORT-EXPORT »** et ses deux berlines noires sont garées devant (volables) : ce sera le casse n° 4 au jalon 16.
+- **La route de service** longe la clôture : quatre hangars (n° 3, 5, 7, 9). Le n° 7, vert olive, porte l'enseigne **« MORETTI IMPORT-EXPORT »** et ses deux berlines noires sont garées devant (volables) : ce sera le casse n° 4 au jalon 17.
 - **Le quai** : piles de conteneurs, deux grues-portiques qui déchargent le cargo **« Stella del Sud »**, chariot élévateur, bittes d'amarrage et pneus. On ne tombe pas à l'eau : le bord du quai arrête Johnny et les voitures.
 - **La nuit** : fenêtres des hangars et du cargo allumées, grands mâts d'éclairage, feux rouges clignotants des grues, et le **phare** (à l'est, dans l'eau) fait tourner son faisceau.
 - **La carte (M)** montre maintenant la mer, le terre-plein, les hangars et le cargo.

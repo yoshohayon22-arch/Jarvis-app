@@ -35,6 +35,9 @@ import { Progress, money, type HeistOutcome } from '../hideout/Progress';
 import { Hideout } from '../hideout/Hideout';
 import { Casino } from '../casino/Casino';
 import { Shops } from '../shops/Shops';
+import { HQ } from '../hq/HQ';
+import { CAR_PAINTS, GARAGE_OPEN } from '../data/hq';
+import { StaminaBar } from '../ui/StaminaBar';
 import { ProgressHUD } from '../ui/ProgressHUD';
 import type { IntelPin } from '../ui/PlanBoard';
 import { HIDEOUT } from '../data/hideout';
@@ -86,6 +89,9 @@ export class Game {
   readonly hideout: Hideout;
   readonly casino: Casino;
   readonly shops: Shops;
+  /** Le QG : garage secret et atelier de Tony (jalon 16). */
+  readonly hq: HQ;
+  private readonly stamina: StaminaBar;
   /** Écran « Choisis ton style » (premier lancement, puis menu pause › Apparence). */
   readonly styleSelect: StyleSelect;
   private sky: Sky;
@@ -172,6 +178,7 @@ export class Game {
     this.player.model.onStyleChange = () => {
       this.heist?.refreshStyle();
       this.hideout?.refreshStyle();
+      this.hq?.refreshStyle();
       const id = this.settings.data.characterStyle;
       if (id) for (const h of this.police?.harlowModels ?? []) h.setStyle(id);
       this.syncOutlines();
@@ -220,7 +227,7 @@ export class Game {
       openWardrobe: () => this.openWardrobe(),
       intel: (id) => this.intel(id),
       wanted: () => this.police.stars,
-      pinMoney: () => this.casino?.inside(this.player.position) ?? false,
+      pinMoney: () => (this.casino?.inside(this.player.position) ?? false) || (this.hq?.inside(this.player.position) ?? false),
     });
 
     // --- Le casino Royal Flamingo (jalon 10) ------------------------------------------
@@ -229,8 +236,30 @@ export class Game {
       wanted: () => this.police.stars,
     });
 
+    // --- Jauge d'endurance du sprint (jalon 16) ----------------------------------------
+    this.stamina = new StaminaBar(hud.root);
+
     // --- Les boutiques ouvertes (jalon 15) ------------------------------------------
     this.shops = new Shops({ scene: this.scene, physics, input: this.input, hud, hours: () => this.time.hours });
+
+    // --- Le QG : garage secret et atelier de Tony (jalon 16) ----------------------------
+    this.hq = new HQ({
+      scene: this.scene, physics, input: this.input, audio: this.audio, hud, progress: this.progress,
+      styleId: () => this.settings.data.characterStyle,
+      vehicles: () => this.vehicles.all,
+      wanted: () => this.police.stars,
+      seen: () => this.police.seen,
+      loseCops: () => this.police.reset(),
+      busy: () => this.heist.active,
+      changed: () => {
+        this.hideout.refresh();
+        this.applyGadgets();
+      },
+    });
+    // La voiture de Johnny garde la teinte choisie au garage.
+    const paint = this.progress.carPaint % CAR_PAINTS.length;
+    if (paint) this.vehicles.johnnysCar.repaint(CAR_PAINTS[paint].color);
+    this.applyGadgets();
 
     // --- La police (jalon 6) --------------------------------------------------------
     this.policeUI = new PoliceHUD(hud.root);
@@ -344,9 +373,17 @@ export class Game {
     this.audio.setVolumes(d.musicVolume, d.sfxVolume);
   }
 
+  /** Effets des gadgets de Tony (jalon 16) sur Johnny. */
+  private applyGadgets(): void {
+    const p = this.progress;
+    this.player.staminaScale = p.hasUpgrade('souffle') ? 0.625 : 1;
+    this.player.jumpScale = p.hasUpgrade('ressorts') ? 1.15 : 1;
+  }
+
   /** Indique au rendu quels objets dessiner sans contour. */
   private syncOutlines(): void {
     const list = [this.player.model, this.heist.van.tony, this.heist.harlow, this.hideout.harlow, ...this.police.harlowModels]
+      .concat(this.hq ? [this.hq.tony] : [])
       .filter((m) => m.noOutline);
     this.renderer.noOutline = list.map((m) => m.root);
   }
@@ -845,7 +882,7 @@ export class Game {
       return;
     }
     this.stride += speed * dt;
-    const length = this.player.isRunning ? 1.45 : this.player.crouching ? 0.7 : 0.95;
+    const length = this.player.isSprinting ? 1.9 : this.player.isRunning ? 1.45 : this.player.crouching ? 0.7 : 0.95;
     if (this.stride >= length) {
       this.stride -= length;
       const p = this.player.position;
@@ -949,12 +986,17 @@ export class Game {
     const shopPrompt = this.shops.update(dt, this.driving ? this.vehicles.driven!.renderPos : this.player.position,
       this.driving, !escorting && !this.photoMode && !this.heist.locksPlayer && !this.heist.consumedInteract
         && !this.hideout.locksPlayer && !this.hideout.consumedInteract && !this.casino.locksPlayer && !this.casino.consumedInteract);
+    // Puis le QG (Tony, tableau des gadgets, pistolet à peinture).
+    const hqPrompt = this.hq.update(dt, this.driving ? this.vehicles.driven!.renderPos : this.player.position,
+      this.driving, !escorting && !this.photoMode && !this.heist.locksPlayer && !this.heist.consumedInteract
+        && !this.hideout.locksPlayer && !this.hideout.consumedInteract && !this.casino.locksPlayer && !this.casino.consumedInteract
+        && !this.shops.consumedInteract);
     const locked = this.heist.locksPlayer || this.hideout.locksPlayer || this.casino.locksPlayer;
     this.player.locked = locked;
 
     // Monter / descendre (□ / E).
     if (!escorting && !this.photoMode && !locked && !this.heist.consumedInteract && !this.hideout.consumedInteract
-      && !this.casino.consumedInteract && !this.shops.consumedInteract && input.pressed('interact')) {
+      && !this.casino.consumedInteract && !this.shops.consumedInteract && !this.hq.consumedInteract && input.pressed('interact')) {
       if (this.driving) this.exitCar();
       else if (this.enterable) this.enterCar(this.enterable);
     }
@@ -998,6 +1040,7 @@ export class Game {
       js.feet.copy(car ? car.renderPos : this.player.position);
       js.crouching = !car && this.player.crouching;
       js.running = !car && this.player.isRunning;
+      js.quietFeet = this.progress.hasUpgrade('semelles');
       js.speed = car ? Math.abs(car.forwardSpeed) : this.player.groundSpeed;
       js.driving = !!car;
       js.grounded = car ? true : this.player.isGrounded;
@@ -1034,10 +1077,14 @@ export class Game {
       this.player.model.root.visible = this.camera.firstPersonBlend < 0.6 && this.camera.thirdDistance > 1.1;
       this.vehicles.update(dt, alpha, this.camera.camera.position);
       this.footsteps(dt);
+      // Sprint : angle de vue un peu plus large, jauge d'endurance sous Johnny.
+      const sprint = this.player.isSprinting ? Math.min(1, this.player.groundSpeed / 10.5) : 0;
+      this.camera.sprint += (sprint - this.camera.sprint) * Math.min(1, dt * 5);
       facing = this.player.facing;
       this.enterable = this.vehicles.nearestEnterable(this.player.position);
     }
-    this.updatePrompt(heistPrompt || hideoutPrompt || casinoPrompt || shopPrompt);
+    this.updatePrompt(heistPrompt || hideoutPrompt || casinoPrompt || hqPrompt || shopPrompt);
+    this.stamina.update(this.player.stamina, this.player.isWinded, this.driving || this.photoMode);
     this.sky.follow(this.camera.camera);
     this.lighting.follow(this.player.position);
     this.city.update(dt, this.elapsed);
@@ -1055,6 +1102,7 @@ export class Game {
     if (wp) this.minimap.markers.push(wp);
     // La planque est toujours sur la carte (hors mission, la mission la montre quand il faut).
     if (!this.heist.active) this.minimap.markers.push({ x: HIDEOUT.x, z: HIDEOUT.z, icon: '🎷', color: '#ff4f9a', label: 'Planque' });
+    if (!this.heist.active) this.minimap.markers.push({ x: GARAGE_OPEN.x, z: GARAGE_OPEN.z, icon: '🔧', color: '#f2c230', label: 'QG' });
     this.stealth.update(dt, alpha, this.player.position);
     this.updateStealthHud();
     this.minimap.threats = this.stealth.markedOnMap();

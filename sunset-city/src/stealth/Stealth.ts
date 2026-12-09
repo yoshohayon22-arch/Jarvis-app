@@ -31,6 +31,8 @@ export interface JohnnyState {
   feet: THREE.Vector3;
   crouching: boolean;
   running: boolean;
+  /** Semelles de crêpe (gadget de Tony, jalon 16) : une course ne s'entend pas plus que la marche. */
+  quietFeet?: boolean;
   speed: number;
   driving: boolean;
   grounded: boolean;
@@ -279,7 +281,7 @@ export class Stealth {
         // L'ouïe : des pas de course résonnent dans la ruelle (même dans son dos).
         if (priv && g.active && o.zone === zone && !j.driving && j.grounded && g.state !== 'alert') {
           const d = Math.hypot(j.feet.x - g.pos.x, j.feet.z - g.pos.z);
-          const loud = j.running ? STEALTH.guard.hearRun : !j.crouching && j.speed > 0.5 ? STEALTH.guard.hearWalk : 0;
+          const loud = j.running && !j.quietFeet ? STEALTH.guard.hearRun : !j.crouching && j.speed > 0.5 ? STEALTH.guard.hearWalk : 0;
           if (d < loud) {
             g.awareness = Math.max(g.awareness, STEALTH.suspicious + 0.05);
             if (g.state !== 'suspicious') this.events.onSuspicious(g.pos.x, g.pos.z);

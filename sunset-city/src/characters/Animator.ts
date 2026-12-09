@@ -22,6 +22,12 @@ export interface AnimState {
   verticalVelocity: number;
   running: boolean;
   crouching: boolean;
+  /** Sprint (Johnny) : buste penché, bras qui pompent, une main qui retient le chapeau. */
+  sprinting?: boolean;
+  /** Vitesse de rotation (rad/s) : on penche dans les virages. */
+  turnSpeed?: number;
+  /** Demi-tour en pleine course : Johnny freine, le buste en arrière. */
+  skid?: boolean;
 }
 
 /** Toutes les valeurs animées (angles en radians, positions en mètres, échelles). */
@@ -83,6 +89,9 @@ export class Animator {
   private wasGrounded = true;
   private crouch = 0;
   private refWeight = 0;
+  private sprintWeight = 0;
+  private skidWeight = 0;
+  private lean = 0;
   private pocketWeight = 0;
   private nextBlink = 2.5;
   private blinkT = -1;
@@ -126,9 +135,14 @@ export class Animator {
     // Les petites jambes font de plus petits pas : la cadence suit la longueur des jambes.
     const stride = THREE.MathUtils.clamp(0.95 / this.legLength, 0.8, 2.2);
 
-    this.phase += dt * (s.speed * 2.0 * stride + (moving ? 1 : 0));
+    // Au-delà de la course, les foulées s'allongent plutôt que d'accélérer (pas de « moulinet »).
+    const cadence = s.speed > 7 ? 7 + (s.speed - 7) * 0.45 : s.speed;
+    this.phase += dt * (cadence * 2.0 * stride + (moving ? 1 : 0));
     const swing = Math.sin(this.phase);
-    const amp = moving ? THREE.MathUtils.lerp(0.5, 0.95, runAmount) : 0;
+    this.sprintWeight = THREE.MathUtils.lerp(this.sprintWeight, s.sprinting && s.grounded && moving ? 1 : 0, k(6));
+    this.skidWeight = THREE.MathUtils.lerp(this.skidWeight, s.skid ? 1 : 0, k(s.skid ? 18 : 6));
+    const sp = this.sprintWeight;
+    const amp = moving ? THREE.MathUtils.lerp(0.5, 0.95, runAmount) + sp * 0.25 : 0;
     const swagger = (moving ? 1 - runAmount : 0) * traits.swagger;
 
     // Atterrissage : petit écrasement cartoon.
@@ -180,6 +194,26 @@ export class Animator {
       t.hipsDrop = -bob + (moving ? 0.02 : 0);
     }
 
+    // ---------- 1 bis) Sprint et dérapage ----------
+    if (sp > 0.001 && s.grounded) {
+      t.torsoX += 0.22 * sp;
+      t.headX += -0.16 * sp;
+      t.hipsDrop += 0.03 * sp;
+      t.elbowL += -0.5 * sp;
+      t.elbowR += -0.5 * sp;
+    }
+    if (this.skidWeight > 0.001 && s.grounded) {
+      const w = this.skidWeight;
+      t.torsoX += -0.45 * w;
+      t.legLx = THREE.MathUtils.lerp(t.legLx, -0.7, w);
+      t.legRx = THREE.MathUtils.lerp(t.legRx, -0.2, w);
+      t.kneeL = THREE.MathUtils.lerp(t.kneeL, 0.1, w);
+      t.kneeR = THREE.MathUtils.lerp(t.kneeR, 0.7, w);
+      t.hipsDrop += 0.12 * w;
+      t.armLz += -0.7 * w;
+      t.armRz += 0.7 * w;
+    }
+
     // ---------- 2) Main dans la poche en marchant ----------
     this.blend(t, this.pocketPose, this.pocketWeight);
 
@@ -199,6 +233,15 @@ export class Animator {
       t.elbowR += -0.5 * c;
     }
 
+    // ---------- 3 bis) En sprint, la main retient le chapeau (côté opposé à la poche) ----------
+    if (traits.hat && sp > 0.001) {
+      const right = traits.pocketSide !== 'R';
+      const hold: Partial<Pose> = right
+        ? { armRx: -2.5, armRz: -0.4, elbowR: -1.7, handR: 1 }
+        : { armLx: -2.5, armLz: 0.4, elbowL: -1.7, handL: 1 };
+      this.blend(t, hold, sp * 0.9);
+    }
+
     // ---------- 4) Pose de référence ----------
     this.blend(t, this.refPose, traits.pocketHand ? this.refWeight : this.refWeight * 0.6);
 
@@ -214,6 +257,12 @@ export class Animator {
     const rate = k(14);
     for (const j of JOINTS) this.cur[j] += (t[j] - this.cur[j]) * rate;
     if (!s.grounded) this.cur.hipsDrop = THREE.MathUtils.lerp(this.cur.hipsDrop, 0, k(10));
+    // On penche dans les virages (plus fort quand on va vite), et un peu en avant en sprint.
+    const leanTarget = s.grounded
+      ? THREE.MathUtils.clamp(-(s.turnSpeed ?? 0) * Math.min(1, s.speed / 9) * 0.07, -0.28, 0.28)
+      : 0;
+    this.lean = THREE.MathUtils.lerp(this.lean, leanTarget, k(8));
+    this.rig.body.rotation.z = this.lean;
     this.apply();
 
     // Ajuster le chapeau de temps en temps quand il attend.

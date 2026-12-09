@@ -105,6 +105,10 @@ export class Vehicle {
   private squash = 0;
   /** Positions d'origine des sommets (les bosses ne s'enfoncent pas indéfiniment). */
   private original: Float32Array;
+  /** Normales d'origine (la remise à neuf du garage efface les bosses). */
+  private originalNormals: Float32Array;
+  /** Couleur actuelle de la carrosserie (repérée dans les couleurs par sommet pour repeindre). */
+  private paint: THREE.Color;
 
   constructor(
     physics: Physics, colors: [string, string, string?], x: number, z: number, yaw: number,
@@ -140,6 +144,8 @@ export class Vehicle {
     this.currYaw = this.prevYaw = this.renderYaw = yaw;
     const pos = this.parts.body.geometry.attributes.position;
     this.original = new Float32Array(pos.array as Float32Array);
+    this.originalNormals = new Float32Array(this.parts.body.geometry.attributes.normal.array as Float32Array);
+    this.paint = new THREE.Color(colors[0]);
     this.syncModel();
   }
 
@@ -383,6 +389,31 @@ export class Vehicle {
       pos.needsUpdate = true;
       nor.needsUpdate = true;
     }
+  }
+
+  /** Remise à neuf (garage du QG, jalon 16) : plus de bosses, phares réparés, moteur comme neuf. */
+  repair(): void {
+    const geo = this.parts.body.geometry;
+    (geo.attributes.position.array as Float32Array).set(this.original);
+    (geo.attributes.normal.array as Float32Array).set(this.originalNormals);
+    geo.attributes.position.needsUpdate = true;
+    geo.attributes.normal.needsUpdate = true;
+    this.damage = 0;
+    for (const l of this.parts.lamps) l.visible = true;
+  }
+
+  /** Repeint la carrosserie : les sommets de l'ancienne couleur prennent la nouvelle. */
+  repaint(color: THREE.ColorRepresentation): void {
+    const next = new THREE.Color(color);
+    const col = this.parts.body.geometry.attributes.color as THREE.BufferAttribute;
+    const p = this.paint;
+    for (let i = 0; i < col.count; i++) {
+      if (Math.abs(col.getX(i) - p.r) + Math.abs(col.getY(i) - p.g) + Math.abs(col.getZ(i) - p.b) < 1e-3) {
+        col.setXYZ(i, next.r, next.g, next.b);
+      }
+    }
+    col.needsUpdate = true;
+    this.paint = next;
   }
 
   /* ------------------------------------------------------------------ */

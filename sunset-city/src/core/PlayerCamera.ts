@@ -53,6 +53,8 @@ export class PlayerCamera {
   private hoodYaw = 0;
   private hoodPitch = 0;
   private fov = 62;
+  /** Sprint de Johnny (0 à 1) : élargit l'angle de vue à pied. */
+  sprint = 0;
 
   constructor(private readonly physics: Physics, aspect: number) {
     this.camera = new THREE.PerspectiveCamera(62, aspect, 0.1, 900);
@@ -222,7 +224,9 @@ export class PlayerCamera {
    * À appeler à chaque image à pied.
    */
   setPhotoZoom(amount: number, dt: number): void {
-    this.fov = damp(this.fov, 62 - amount * 26, 10, dt);
+    // En sprint, l'angle de vue s'élargit un peu (sensation de vitesse), sauf au viseur.
+    const want = 62 - amount * 26 + this.sprint * (1 - amount) * 9;
+    this.fov = damp(this.fov, want, amount > 0 ? 10 : 4, dt);
     if (Math.abs(this.camera.fov - this.fov) > 0.05) {
       this.camera.fov = this.fov;
       this.camera.updateProjectionMatrix();
@@ -231,6 +235,7 @@ export class PlayerCamera {
 
   /** Retour à pied : angle de vue normal. */
   resetFov(): void {
+    this.sprint = 0;
     this.fov = 62;
     this.camera.fov = 62;
     this.camera.updateProjectionMatrix();

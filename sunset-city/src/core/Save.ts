@@ -51,6 +51,8 @@ export interface SaveData {
   hours: number;
   /** Première visite de la planque déjà faite. */
   visited: boolean;
+  /** Teinte de la voiture de Johnny, repeinte au garage du QG (jalon 16 ; 0 = d'origine). */
+  carPaint?: number;
 }
 
 export function freshSave(startMoney: number): SaveData {
@@ -147,5 +149,6 @@ function sanitize(p: Partial<SaveData>, base: SaveData): Partial<SaveData> {
     day: Math.max(1, num(p.day, 1)),
     hours: num(p.hours, base.hours) % 24,
     visited: p.visited === true,
+    carPaint: Math.max(0, Math.floor(num(p.carPaint, 0))),
   };
 }

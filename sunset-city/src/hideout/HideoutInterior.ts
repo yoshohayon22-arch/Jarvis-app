@@ -3,6 +3,7 @@ import type { RAPIER, Physics } from '../core/Physics';
 import { getToonGradient } from '../core/Toon';
 import { StaticBatcher } from '../core/StaticBatcher';
 import { CLUB } from '../data/hideout';
+import { HQ } from '../data/hq';
 import type { UpgradeId } from '../data/progress';
 
 /**
@@ -202,12 +203,28 @@ export class HideoutInterior {
     }
 
     // --- Murs nord, sud et fond ---------------------------------------------------------------
+    // Le mur sud de la planque est percé : la porte du QG (jalon 16), dans la tour voisine.
+    const qd = HQ.innerDoor;
     for (const [za, zb] of [[z0, z0 + t], [z1 - t, z1]]) {
       this.block(px, x1 - t, 0, 1.2, za, zb, clubLow);
       this.block(px, x1 - t, 1.2, top, za, zb, club);
-      this.block(x0, px, 0, 1.1, za, zb, hideLow);
-      this.block(x0, px, 1.1, top, za, zb, hide);
-      this.collider(x0, x1, 0, top, za, zb);
+      if (za === z0) {
+        this.block(x0, px, 0, 1.1, za, zb, hideLow);
+        this.block(x0, px, 1.1, top, za, zb, hide);
+        this.collider(x0, x1, 0, top, za, zb);
+      } else {
+        for (const [xa, xb] of [[x0, qd.x0], [qd.x1, px]]) {
+          this.block(xa, xb, 0, 1.1, za, zb, hideLow);
+          this.block(xa, xb, 1.1, top, za, zb, hide);
+        }
+        this.block(qd.x0, qd.x1, qd.height, top, za, zb, hide);
+        // Chambranle doré : on voit tout de suite qu'il y a un passage.
+        for (const x of [qd.x0 - 0.08, qd.x1]) this.block(x, x + 0.08, f, qd.height + 0.08, za - 0.04, za, gold);
+        this.block(qd.x0 - 0.08, qd.x1 + 0.08, qd.height, qd.height + 0.08, za - 0.04, za, gold);
+        this.collider(x0, qd.x0, 0, top, za, zb);
+        this.collider(qd.x1, x1, 0, top, za, zb);
+        this.collider(qd.x0, qd.x1, qd.height, top, za, zb);
+      }
       // Cimaise dorée côté club.
       const zin = za === z0 ? z0 + t : z1 - t - 0.04;
       this.block(px, x1 - t, 1.2, 1.28, zin, zin + 0.04, gold);

@@ -106,14 +106,19 @@ export interface HeistCard {
  * gros coups du game design, encore en préparation. Triés par réputation requise.
  */
 const FUTURE: HeistCard[] = [
+  // L'ordre fixe du game design (section 9) : du plus petit au plus gros coup.
   { id: 'villa', title: 'La Villa Montclair', district: 'Palm Heights', target: 'Collection d\'art', rep: 100, playable: false,
     prize: 'La Dame au flamant' },
-  { id: 'fourgon', title: 'Le Fourgon blindé', district: 'En ville', target: 'Fourgon de la Sunset Bank', rep: 180, playable: false,
+  { id: 'fourgon', title: 'Le Fourgon blindé', district: 'En ville', target: 'Fourgon de la Bank of Sunset City', rep: 180, playable: false,
     prize: 'La paie des dockers' },
-  { id: 'casino', title: 'Le Casino Royal Flamingo', district: 'Le Strip', target: 'Salle des coffres', rep: 300, playable: false,
-    prize: 'La caisse du week-end' },
-  { id: 'banque', title: 'La Banque Fédérale', district: 'Centre-ville', target: 'Chambre forte', rep: 450, playable: false,
+  { id: 'entrepot', title: 'L\'Entrepôt du port', district: 'Le port', target: 'Contrebande de la mafia', rep: 260, playable: false,
+    prize: 'La cargaison des Moretti' },
+  { id: 'banque', title: 'La Banque de Sunset City', district: 'Centre-ville', target: 'Salle des coffres', rep: 350, playable: false,
     prize: 'Les lingots' },
+  { id: 'train', title: 'Le Train de l\'or', district: 'Hors de la ville', target: 'Wagon blindé', rep: 450, playable: false,
+    prize: 'L\'or de la réserve' },
+  { id: 'casino', title: 'Le Casino Royal Flamingo', district: 'Le Strip', target: 'Salle de comptage', rep: 600, playable: false,
+    prize: 'La recette du week-end' },
 ];
 
 export const HEISTS: HeistCard[] = [

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { CityPlan } from '../world/CityPlan';
 import { LAYOUT } from '../data/downtown';
 import type { Vehicle } from './Vehicle';
+import type { TrafficBlocker } from '../missions/types';
 
 /**
  * Trafic simple : des voitures qui roulent à droite sur les rues du centre-ville.
@@ -91,6 +92,8 @@ function makeCurve(p0: THREE.Vector2, p1: THREE.Vector2, p2: THREE.Vector2): Cur
 
 export class Traffic {
   readonly drivers: Driver[] = [];
+  /** Obstacles en plus des voitures (jalon 13 : le fourgon blindé, qui roule hors du trafic). */
+  readonly blockers: TrafficBlocker[] = [];
   private grid: number[][];
   private xs: number[];
   private zs: number[];
@@ -351,6 +354,15 @@ export class Traffic {
       // pousse doucement au bout d'un moment.
       if ((other.mode === 'parked' || other.mode === 'police') && d.waited > 2.5) continue;
       test(other.renderPos.x, other.renderPos.z, 1.4, 1.0, other.mode === 'driven', false);
+    }
+    // Le fourgon : on attend derrière lui… avec une patience limitée (il peut caler en travers).
+    if (d.waited < 4) {
+      for (const b of this.blockers) {
+        if (!b.enabled) continue;
+        // Trois cercles le long de la caisse : l'avant, le milieu et l'arrière.
+        const l = b.halfLength - b.halfWidth;
+        for (const k of [-1, 0, 1]) test(b.pos.x + Math.cos(b.yaw) * l * k, b.pos.z - Math.sin(b.yaw) * l * k, b.halfWidth, b.halfWidth, false, false);
+      }
     }
     if (d.ghost <= 0) {
       for (const o of this.drivers) {

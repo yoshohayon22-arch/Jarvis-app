@@ -122,12 +122,13 @@ src/
   casino/                 casino Royal Flamingo (jalon 10) : salle de jeu en 3D (CasinoInterior),
                           interactions (Casino), symboles des machines à sous en SVG (symbols)
   missions/               les casses, un fichier de données chacun (jalon 8) : format commenté
-                          (types.ts), registre (index.ts), bijouterie, disquaire, villa ; mode d'emploi
+                          (types.ts), registre (index.ts), bijouterie, disquaire, villa, fourgon ; mode d'emploi
                           pour en ajouter un : src/missions/README.md
   heists/                 moteur des casses, sans aucune mission en dur (Heist), intérieur bâti
                           depuis les données (StandardInterior), butin et meubles partagés
                           (Furnishing), outils (InteriorKit),
-                          répliques par défaut (lines), camionnette de Tony (TonyVan), mini-jeux
+                          répliques par défaut (lines), camionnette de Tony (TonyVan), fourgon
+                          blindé qui roule (Convoy), mini-jeux
                           (Minigames), déguisement (Disguise)
   ui/                     interface HTML/CSS (chargement, affiche, HUD, menu pause, mini-carte,
                           choix du style, icônes PS, radio et roue de Tony (HeistHUD), une du journal,
@@ -142,6 +143,14 @@ src/
 **Ajouter un casse** : un fichier de données dans `src/missions/` et une ligne dans `src/missions/index.ts`, sans toucher au moteur. Le pas-à-pas est dans [`src/missions/README.md`](src/missions/README.md). Le dossier `crew/` prévu par le game design sera créé au jalon de l'équipe.
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT` : colonnes, rangées et bords de la ville), les quartiers (`DISTRICTS`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
+
+### Le fourgon blindé : « La paie des dockers » (jalon 13)
+
+- **Casse n° 3**, débloqué à **180 de réputation** : au tableau des plans, choisissez « Le Fourgon blindé » (le plan montre sa tournée et ses deux arrêts). Tony attend à sa camionnette dans la rue à l'ouest du pâté central, au sud du Moonlight Jazz.
+- **De jour seulement** : le fourgon vert et or de la Bank of Sunset City tourne autour du pâté central de **8 h à 20 h** (icône 🚚 sur la mini-carte). Il s'arrête 15 s devant la banque, puis **50 s devant l'Hôtel Coral**.
+- **En douce** : devant l'hôtel, les convoyeurs Gus et Rico descendent. Placez-vous derrière le fourgon et **maintenez E 4 s** (« Crocheter la serrure ») sans qu'ils vous voient ; la diversion de Tony (Tab puis →) les attire plus loin. Puis maintenez E pour la mallette, puis pour chaque sac.
+- **En force** : prenez une voiture et **percutez-le** (gros chocs). Au premier, il appelle la police (2 étoiles) et file sans s'arrêter ; le blindage s'affiche à chaque choc. À 0 %, il cale (fumée, warnings) : derrière lui, **maintenez E** pour poser la charge, éloignez-vous : 3 s de bips, boum, les portes s'ouvrent.
+- **Butin** : la mallette de la paie (70 000 $) et trois sacs de billets (6 000 $ chacun). Retour au Moonlight Jazz : une du journal, bilan, puis Harlow devant l'hôtel.
 
 ### La villa Montclair : « La Dame au flamant » (jalon 12)
 

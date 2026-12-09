@@ -4,7 +4,10 @@ import { toon } from '../core/Toon';
 import { PALETTE } from '../data/palette';
 import { BUILDINGS } from '../data/downtown';
 import { storefrontLayout, type BuildingDef } from '../world/Buildings';
-import type { FloorStyle, MissionDef, MissionInterior } from '../missions/types';
+import type { FloorStyle, MissionDef, MissionInterior, ShellDef } from '../missions/types';
+
+/** Une mission « boutique » : elle a forcément un rez-de-chaussée et un boîtier d'alarme. */
+type ShopMission = MissionDef & { shell: ShellDef; alarm: NonNullable<MissionDef['alarm']> };
 import { Builder, Door, checkerTexture, glassBox, parquetTexture, textTexture } from './InteriorKit';
 import { Furnishing } from './Furnishing';
 
@@ -33,7 +36,11 @@ export class StandardInterior implements MissionInterior {
   private readonly back: number;
   private readonly dir: 1 | -1;
 
-  constructor(scene: THREE.Scene, physics: Physics, private readonly m: MissionDef) {
+  private readonly m: ShopMission;
+
+  constructor(scene: THREE.Scene, physics: Physics, mission: MissionDef) {
+    if (!mission.shell || !mission.alarm) throw new Error(`Mission ${mission.id} : l'intérieur standard demande « shell » et « alarm ».`);
+    const m = (this.m = mission as ShopMission);
     const bld = BUILDINGS.find((b) => b.id === m.building);
     if (!bld || !bld.interior || (bld.facing !== 'N' && bld.facing !== 'S')) {
       throw new Error(`Mission ${m.id} : le bâtiment « ${m.building} » doit exister, avoir « interior » et une façade au nord ou au sud.`);

@@ -76,6 +76,10 @@ export interface StealthZoneDef {
   cameras: CameraDef[];
   /** Panneaux « PRIVÉ » et bande au sol aux entrées (vrai par défaut ; faux pour un intérieur). */
   signs?: boolean;
+  /** Étoiles de recherche quand l'alarme de la zone part (1 par défaut). */
+  stars?: number;
+  /** Pas d'annonce « ouvert au public » en y entrant (zone qui n'est privée que par moments). */
+  quiet?: boolean;
   /** Lumières sans lampe murale (veilleuses d'un intérieur) : on y est visible la nuit. */
   lights?: { x: number; z: number }[];
   /**

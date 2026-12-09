@@ -72,6 +72,8 @@ export const ALARM_BOX = { x: -7.75, y: 1.55, z: 2.42 };
 export const JEWELRY_ZONE: StealthZoneDef = {
   id: 'bijouterie',
   label: 'Bijouterie Diamond Row',
+  // Une bijouterie qui sonne, c'est sérieux : deux étoiles d'un coup.
+  stars: 2,
   x0: SHOP.x0 + SHOP.wall,
   x1: SHOP.x1 - SHOP.wall,
   z0: SHOP.z0 + SHOP.wall,

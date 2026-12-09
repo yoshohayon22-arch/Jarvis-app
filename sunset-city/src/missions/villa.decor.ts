@@ -58,7 +58,7 @@ export class VillaInterior implements MissionInterior {
     for (const p of mission.props ?? []) this.f.prop(p);
     for (const l of mission.loot) this.f.add(l);
     // Le boîtier d'alarme, sur le mur de la cuisine, côté allée de service (face au sud).
-    this.f.alarmBox(mission.alarm, 0);
+    this.f.alarmBox(mission.alarm!, 0);
     this.b.finish();
     this.serviceDoor.set(false, true);
     this.postern.set(false, true);

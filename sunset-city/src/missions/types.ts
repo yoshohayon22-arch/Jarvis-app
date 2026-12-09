@@ -3,6 +3,8 @@ import type { Physics } from '../core/Physics';
 import type { StealthZoneDef } from '../data/stealth';
 import type { Approach } from '../ui/Newspaper';
 import type { Door } from '../heists/InteriorKit';
+import type { Stealth } from '../stealth/Stealth';
+import type { AudioSystem } from '../core/Audio';
 
 /**
  * Le format d'une mission (jalon 8). Une mission = UN fichier dans `src/missions/` qui exporte
@@ -197,11 +199,61 @@ export interface Footprint {
   facing: 'N' | 'S';
 }
 
+/**
+ * Ce que le moteur prête à un intérieur sur mesure (jalon 13) : un intérieur qui gère lui-même
+ * son butin (le fourgon blindé) passe par ici pour que les comptes, la fanfare, l'alarme et la
+ * police restent ceux du moteur.
+ */
+export interface HeistActions {
+  /** La mission de cet intérieur est en cours. */
+  active(): boolean;
+  /** Heure du jeu (0 → 24). */
+  hours(): number;
+  /** Johnny prend le butin `id` (de `loot`) : compte, fanfare pour la cible, répliques. */
+  take(id: string): void;
+  /** Délit en `x, z` : vrai si un témoin l'a vu (flagrant délit : alarme). */
+  crime(x: number, z: number): boolean;
+  /** Alarme de la zone de la mission, sans témoin (la police arrive). */
+  alarm(x: number, z: number): void;
+  /** Une réplique radio (Tony par défaut). */
+  radio(lines: string[], speaker?: string): void;
+  toast(html: string, ms?: number): void;
+  /** Johnny : position (pieds ou voiture) et s'il conduit. */
+  johnny(): { pos: THREE.Vector3; driving: boolean };
+  /** Positions des voitures de la ville (pour qu'un véhicule de mission s'arrête derrière). */
+  cars(): THREE.Vector3[];
+  /** Un obstacle que le trafic doit respecter (le trafic s'arrête derrière). */
+  blockTraffic(b: TrafficBlocker): void;
+}
+
+/** Un obstacle mobile pour le trafic : position, cap et demi-dimensions. */
+export interface TrafficBlocker {
+  pos: THREE.Vector3;
+  /** Cap, comme celui du trafic : 0 = vers +X, π/2 = vers -Z (nord). */
+  yaw: number;
+  halfLength: number;
+  halfWidth: number;
+  /** Faux : le trafic l'ignore (fourgon caché au garage). */
+  enabled: boolean;
+}
+
 /** Ce que reçoit un intérieur sur mesure (hook `buildInterior`). */
 export interface InteriorContext {
   scene: THREE.Scene;
   physics: Physics;
   mission: MissionDef;
+  /** Jalon 13 : la discrétion (pour les gardes de la zone), le son et les actions du moteur. */
+  stealth: Stealth;
+  audio: AudioSystem;
+  heist: HeistActions;
+}
+
+/** Repère sur la mini-carte. */
+export interface Waypoint {
+  x: number;
+  z: number;
+  icon: string;
+  label: string;
 }
 
 /**
@@ -209,7 +261,8 @@ export interface InteriorContext {
  * données ; un intérieur sur mesure (la bijouterie) l'implémente à la main.
  */
 export interface MissionInterior {
-  readonly serviceDoor: Door;
+  /** Porte de service (absente pour une mission sans bâtiment : le fourgon). */
+  readonly serviceDoor?: Door;
   /** Boutique ouverte (lumières fortes, porte d'entrée ouverte) ou fermée (veilleuses). */
   setOpen(open: boolean): void;
   /** Butin déjà pris ? */
@@ -225,6 +278,20 @@ export interface MissionInterior {
   update(dt: number): void;
   /** Action propre à cet intérieur, là où se tient Johnny (pendant la mission seulement). */
   interaction?(p: THREE.Vector3): ExtraInteraction | null;
+
+  // ---- Jalon 13 : pour une mission sans bâtiment (le fourgon). Tout est facultatif. ----
+  /** Pas de physique fixe (1/60 s) : déplacer un véhicule de mission. */
+  fixedUpdate?(dt: number): void;
+  /** Objectif affiché tant que la cible n'est pas prise (null : celui du moteur). */
+  objective?(): string | null;
+  /** Repère de la mini-carte tant que la cible n'est pas prise (null : celui du moteur). */
+  waypoint?(): Waypoint | null;
+  /** La zone de discrétion est-elle privée à cet endroit ? (sinon : toujours) */
+  isPrivate?(p: THREE.Vector3): boolean;
+  /** La voiture de Johnny a percuté quelque chose (force du choc, position). */
+  onCarImpact?(strength: number, x: number, z: number): void;
+  /** Centre actuel de la cible (pour les conseils de Tony) : un fourgon bouge. */
+  center?(): THREE.Vector3;
 }
 
 export interface MissionDef {
@@ -252,15 +319,23 @@ export interface MissionDef {
    * Le plan punaisé au tableau (facultatif) : noms des côtés, pièces et cloisons à dessiner.
    * Par défaut : « RUE », « RUELLE », « boutique » et « réserve ».
    */
-  plan?: { front?: string; back?: string; rooms?: { label: string; x: number; z: number }[]; walls?: [number, number, number, number][] };
-  shell: ShellDef;
+  plan?: {
+    front?: string; back?: string; rooms?: { label: string; x: number; z: number }[]; walls?: [number, number, number, number][];
+    /** Jalon 13 : un itinéraire (boucle de points x, z) et ses arrêts, dessinés à la place du bâtiment. */
+    route?: [number, number][];
+    stops?: { label: string; x: number; z: number }[];
+    /** Jalon 13 : renommer une manière sur la fiche (« À l'arrêt, en douce » pour le fourgon). */
+    approaches?: Partial<Record<Approach, { name?: string; desc?: string }>>;
+  };
+  /** Le rez-de-chaussée (absent pour une mission sans bâtiment : le fourgon, jalon 13). */
+  shell?: ShellDef;
   /** Heures d'ouverture. Sans elles, c'est toujours fermé (on ne vient que de nuit, en douce). */
   hours?: { opens: number; closes: number };
   /** Boutique ouverte : zones interdites au public (derrière le comptoir…). L'arrière-boutique l'est toujours. */
   privateAreas?: { x0: number; x1: number; z0: number; z1: number }[];
 
-  /** Boîtier d'alarme, sur le mur extérieur, près de la porte de service. */
-  alarm: { x: number; y: number; z: number };
+  /** Boîtier d'alarme, sur le mur extérieur, près de la porte de service (absent sans bâtiment). */
+  alarm?: { x: number; y: number; z: number };
   loot: LootDef[];
   /** Gardes, caméras, veilleuses : une zone de discrétion (voir `data/stealth.ts`). */
   zone: StealthZoneDef;

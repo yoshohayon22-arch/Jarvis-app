@@ -17,13 +17,14 @@ ligne de code 3D.
 ```
 src/missions/
 ├── types.ts            ← le format (MissionDef et ses morceaux), commenté champ par champ
-├── index.ts            ← le registre : MISSIONS = [BIJOUTERIE, DISQUAIRE, VILLA]
+├── index.ts            ← le registre : MISSIONS = [BIJOUTERIE, DISQUAIRE, VILLA, FOURGON]
 ├── site.ts             ← l'emprise d'une mission (footprint, ou celle de son bâtiment)
 ├── disquaire.ts        ← mission « données seules » (intérieur standard)
 ├── bijouterie.ts       ← mission avec un intérieur sur mesure (hook buildInterior)
 ├── bijouterie.decor.ts ← cet intérieur sur mesure
 ├── villa.ts            ← mission hors du centre-ville, sans bâtiment (footprint)
-└── villa.decor.ts      ← la demeure : cinq pièces, grille à cadenas (interaction)
+├── villa.decor.ts      ← la demeure : cinq pièces, grille à cadenas (interaction)
+└── fourgon.ts          ← une cible qui roule : itinéraire, arrêts, gardes (heists/Convoy.ts)
 ```
 
 ## En 6 étapes
@@ -173,6 +174,37 @@ reçoit la position de Johnny et renvoie `{ id, label, hold, run }` (ou `null`).
 la villa fait « Couper le cadenas » de la grille des jardiniers. Le butin, l'alarme et les
 meubles se posent avec `Furnishing` (`src/heists/Furnishing.ts`), le même code que l'intérieur
 standard : prends `villa.decor.ts` comme modèle.
+
+## Une cible qui roule : le fourgon (jalon 13)
+
+`fourgon.ts` n'a **ni `shell` ni `alarm`** : tout passe par `buildInterior`, qui renvoie un
+`Convoy` (`src/heists/Convoy.ts`). Le `Convoy` lit seulement son `ConvoyDef` : la boucle de
+l'itinéraire (`route`, coins sur l'axe des rues), les arrêts (`stops` : durée, nom, `guards`
+pour faire descendre les gardes de la zone, `garage` pour l'arrêt où il passe la nuit), les
+heures, les vitesses, le blindage, les couleurs et l'inscription. Pour un autre véhicule (le
+train de l'or ?), on peut écrire une autre boucle et d'autres arrêts sans toucher au code.
+
+Pour qu'un intérieur gère lui-même son butin, le moteur lui prête des **actions**
+(`ctx.heist`, type `HeistActions`) : `take(id)` (comptes, fanfare, répliques), `crime(x, z)`
+(flagrant délit si quelqu'un voit), `alarm(x, z)`, `radio`, `toast`, `johnny()`, `cars()`,
+`blockTraffic(b)` (un obstacle mobile que le trafic respecte) et `active()`, `hours()`. Il
+reçoit aussi `ctx.stealth` (pour ses gardes) et `ctx.audio`.
+
+Hooks facultatifs d'un `MissionInterior`, utilisés par le fourgon :
+
+- `fixedUpdate(dt)` : appelé au pas fixe de la physique (déplacer un véhicule) ;
+- `objective()` et `waypoint()` : objectif et repère de la mini-carte tant que la cible n'est
+  pas prise (`null` : ceux du moteur) ;
+- `isPrivate(p)` : la zone n'est privée que par moments (fourgon arrêté devant l'hôtel) ;
+- `onCarImpact(force, x, z)` : la voiture de Johnny a percuté quelque chose ;
+- `center()` : où est la cible en ce moment (pour Tony).
+
+Côté zone de discrétion : `stars` (étoiles quand l'alarme part, 1 par défaut ; 2 pour le
+fourgon et la bijouterie) et `quiet` (pas d'annonce « ouvert au public » en y entrant).
+
+Au tableau des plans, `plan.route` et `plan.stops` dessinent l'itinéraire à la place du
+bâtiment, et `plan.approaches` renomme une manière (« À l'arrêt, en douce »). Les places de
+parking et le mobilier urbain évitent les arrêts (`plan.stops` et `CLEAR_ZONES`).
 
 ## Vérifier
 

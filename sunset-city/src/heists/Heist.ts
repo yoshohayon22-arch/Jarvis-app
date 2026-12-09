@@ -13,7 +13,7 @@ import { CharacterModel } from '../characters/CharacterModel';
 import { HIDEOUT, HIDEOUT_ARRIVAL } from '../data/hideout';
 import type { HeistOutcome } from '../hideout/Progress';
 import { hint, key, pad } from '../ui/Glyphs';
-import type { LootDef, MissionDef, MissionInterior, MissionLines } from '../missions/types';
+import type { HeistActions, LootDef, MissionDef, MissionInterior, MissionLines, TrafficBlocker } from '../missions/types';
 import { MISSIONS } from '../missions';
 import { missionLines } from './lines';
 import { StandardInterior } from './StandardInterior';
@@ -84,6 +84,10 @@ export interface HeistHost {
   complete: (o: HeistOutcome, time: string) => Promise<void>;
   /** Coup raté. */
   failed: (why: 'busted' | 'caught') => void;
+  /** Jalon 13 (le fourgon) : Johnny (pieds ou voiture), les voitures, et un obstacle pour le trafic. */
+  johnnyState: () => { pos: THREE.Vector3; driving: boolean };
+  cars: () => THREE.Vector3[];
+  blockTraffic: (b: TrafficBlocker) => void;
 }
 
 type Order = 'cameras' | 'diversion' | 'door' | 'scan';
@@ -186,8 +190,11 @@ export class Heist {
     // ou si Johnny vient sans déguisement pendant la mission (on le reconnaît).
     stealth.isPrivate = (zone: StealthZoneDef, p: THREE.Vector3) => {
       const s = this.sites.find((x) => x.def.zone.id === zone.id);
-      if (!s || !s.open) return true;
-      const part = s.def.shell.partition;
+      if (!s) return true;
+      // Une zone qui n'est privée que par moments (le fourgon à l'arrêt) : l'intérieur décide.
+      if (s.interior.isPrivate) return s.interior.isPrivate(p);
+      if (!s.open) return true;
+      const part = s.def.shell?.partition;
       if (part && (p.z - part.at) * s.dir < 0) return true;
       if (s.def.privateAreas?.some((a) => p.x > a.x0 && p.x < a.x1 && p.z > a.z0 && p.z < a.z1)) return true;
       return this.active && this.site === s && !this.disguised;
@@ -204,21 +211,55 @@ export class Heist {
     const bld = missionFootprint(def);
     const target = def.loot.find((l) => l.target);
     if (!target) throw new Error(`Mission ${def.id} : aucun butin n'a « target: true ».`);
-    const interior = def.buildInterior ? def.buildInterior({ scene, physics, mission: def }) : new StandardInterior(scene, physics, def);
+    const interior = def.buildInterior
+      ? def.buildInterior({ scene, physics, mission: def, stealth, audio: this.host.audio, heist: this.actionsFor(def) })
+      : new StandardInterior(scene, physics, def);
     const dir: 1 | -1 = bld.facing === 'S' ? 1 : -1;
     const backZ = dir > 0 ? bld.z0 : bld.z1;
+    const cx = (bld.x0 + bld.x1) / 2;
     const s: Site = {
       def, lines: missionLines(def), interior, x0: bld.x0, x1: bld.x1, z0: bld.z0, z1: bld.z1,
-      center: new THREE.Vector3((bld.x0 + bld.x1) / 2, 2, (bld.z0 + bld.z1) / 2), dir,
-      door: { x: def.shell.serviceDoor.at, z: backZ }, target, open: false,
+      center: new THREE.Vector3(cx, 2, (bld.z0 + bld.z1) / 2), dir,
+      door: { x: def.shell?.serviceDoor.at ?? cx, z: backZ }, target, open: false,
     };
     // Ce qu'on peut photographier pendant le repérage.
     for (const l of def.loot) {
       if (l.mark) stealth.addMarkable(`${def.id}:${l.id}`, l.mark, new THREE.Vector3(l.x, l.kind === 'safe' ? 1.1 : 1.4, l.z), l.kind === 'safe' ? 1.0 : 0.8);
     }
-    stealth.addMarkable(`${def.id}:alarme`, 'Boîtier d\'alarme', new THREE.Vector3(def.alarm.x, def.alarm.y, def.alarm.z), 0.6);
-    stealth.addMarkable(`${def.id}:porte-service`, 'Porte de service', new THREE.Vector3(s.door.x, 1.4, backZ - dir * 0.05), 0.9);
+    if (def.alarm) stealth.addMarkable(`${def.id}:alarme`, 'Boîtier d\'alarme', new THREE.Vector3(def.alarm.x, def.alarm.y, def.alarm.z), 0.6);
+    if (def.shell) stealth.addMarkable(`${def.id}:porte-service`, 'Porte de service', new THREE.Vector3(s.door.x, 1.4, backZ - dir * 0.05), 0.9);
     return s;
+  }
+
+  /** Les actions du moteur prêtées à un intérieur sur mesure (jalon 13, voir `HeistActions`). */
+  private actionsFor(def: MissionDef): HeistActions {
+    const host = this.host;
+    const mine = () => this.active && this.site.def.id === def.id;
+    return {
+      active: mine,
+      hours: () => host.time.hours,
+      take: (id) => {
+        const l = def.loot.find((x) => x.id === id);
+        if (l && mine() && !this.site.interior.isTaken(id)) this.take(l);
+      },
+      crime: (x, z) => host.stealth.crime(x, z),
+      alarm: (x, z) => host.stealth.triggerAlarm(def.zone.id, x, z),
+      radio: (lines, speaker = 'Tony') => host.ui.radio(speaker, lines, true),
+      toast: (html, ms) => host.hud.toast(html, ms),
+      johnny: () => host.johnnyState(),
+      cars: () => host.cars(),
+      blockTraffic: (b) => host.blockTraffic(b),
+    };
+  }
+
+  /** Pas de physique fixe : les véhicules de mission (le fourgon) avancent ici. */
+  fixedUpdate(dt: number): void {
+    for (const s of this.sites) s.interior.fixedUpdate?.(dt);
+  }
+
+  /** La voiture de Johnny a percuté quelque chose (pour le fourgon). */
+  onCarImpact(strength: number, x: number, z: number): void {
+    for (const s of this.sites) s.interior.onCarImpact?.(strength, x, z);
   }
 
   private siteFor(id: string): Site {
@@ -270,7 +311,7 @@ export class Heist {
 
   /** Alarme branchée : boutique fermée et fils intacts. */
   get armed(): boolean {
-    return !this.site.open && !this.alarmCut;
+    return !!this.site.def.alarm && !this.site.open && !this.alarmCut;
   }
 
   /** Un mini-jeu, la roue ou la une du journal occupent Johnny. */
@@ -288,6 +329,8 @@ export class Heist {
 
   /** Ouvre ou ferme une boutique (vendeur, ronde du garde, porte, lumières). */
   private applyOpen(s: Site, open: boolean, force = false): void {
+    // Sans bâtiment (le fourgon), l'intérieur gère lui-même ses gardes.
+    if (!s.def.shell) return;
     if (open === s.open && !force) return;
     s.open = open;
     s.interior.setOpen(open);
@@ -499,18 +542,20 @@ export class Heist {
     const out = -s.dir;
     const outside = (p.z - s.door.z) * out > 0;
     // Boîtier d'alarme (sur le mur extérieur).
-    if (!this.alarmCut && outside && near(def.alarm.x, def.alarm.z + out * 0.6, 1.3)) {
+    if (def.alarm && !this.alarmCut && outside && near(def.alarm.x, def.alarm.z + out * 0.6, 1.3)) {
       return { id: 'wires', label: 'Couper les fils de l\'<b>alarme</b>', hold: 0, run: () => this.openWires() };
     }
     // Porte de service, de dehors (fermée) : la forcer.
-    if (!s.interior.serviceDoor.isOpen && outside && near(s.door.x, s.door.z + out * 0.6, 1.3)) {
+    const door = s.interior.serviceDoor;
+    if (door && !door.isOpen && outside && near(s.door.x, s.door.z + out * 0.6, 1.3)) {
       return { id: 'force', label: '<b>Forcer</b> la porte de service', hold: 2.0, run: () => this.forceDoor() };
     }
     // … de dedans : elle s'ouvre (la serrure est de ce côté).
-    if (!s.interior.serviceDoor.isOpen && !outside && near(s.door.x, s.door.z - out * 0.8, 1.3)) {
+    if (door && !door.isOpen && !outside && near(s.door.x, s.door.z - out * 0.8, 1.3)) {
       return { id: 'back-in', label: 'Ouvrir la porte de service', hold: 0, run: () => this.openBackDoor() };
     }
-    if (!this.inside(p)) return null;
+    // Sans bâtiment (le fourgon), l'intérieur propose lui-même son butin (voir plus haut).
+    if (!def.shell || !this.inside(p)) return null;
     // Le butin, dans l'ordre du fichier de mission.
     for (const l of def.loot) {
       if (s.interior.isTaken(l.id)) continue;
@@ -590,7 +635,7 @@ export class Heist {
         this.host.ui.radio('Tony', this.lines.alarmCut, true);
       } else if (r === 'fail') {
         this.host.ui.radio('Tony', this.lines.wrongWire, true);
-        this.host.stealth.triggerAlarm(s.def.zone.id, s.def.alarm.x, s.def.alarm.z);
+        this.host.stealth.triggerAlarm(s.def.zone.id, s.def.alarm?.x ?? s.center.x, s.def.alarm?.z ?? s.center.z);
       }
     });
   }
@@ -637,11 +682,11 @@ export class Heist {
     const s = this.site;
     audio.crash(4, 0);
     if (!stealth.crime(s.door.x, s.door.z) && this.armed) stealth.triggerAlarm(s.def.zone.id, s.door.x, s.door.z);
-    s.interior.serviceDoor.set(true);
+    s.interior.serviceDoor?.set(true);
   }
 
   private openBackDoor(): void {
-    this.site.interior.serviceDoor.set(true);
+    this.site.interior.serviceDoor?.set(true);
     this.host.audio.door();
   }
 
@@ -709,6 +754,10 @@ export class Heist {
       return;
     }
     // La porte : il faut être devant, et que l'alarme soit coupée.
+    if (order === 'door' && !this.site.interior.serviceDoor) {
+      ui.radio('Tony', this.lines.doorRefused, true);
+      return;
+    }
     if (order === 'door') {
       if (Math.hypot(johnny.x - this.site.door.x, johnny.z - this.site.door.z) > CREW.door.range) {
         ui.radio('Tony', this.lines.doorFar, true);
@@ -754,7 +803,7 @@ export class Heist {
         break;
       }
       case 'door':
-        s.interior.serviceDoor.set(true);
+        s.interior.serviceDoor?.set(true);
         audio.door();
         ui.radio('Tony', this.lines.doorOpen, true);
         break;
@@ -789,7 +838,8 @@ export class Heist {
   private updateLines(p: THREE.Vector3): void {
     if (!this.active) return;
     const s = this.site;
-    const d = Math.hypot(p.x - s.center.x, p.z - s.center.z);
+    const c = s.interior.center?.() ?? s.center;
+    const d = Math.hypot(p.x - c.x, p.z - c.z);
     if (d < 13 && s.open) this.say('nearShop', this.lines.nearShop);
     if (d < 16 && !s.open && !this.alarmCut) this.say('nightClosed2', this.lines.nightClosed);
     const inside = this.inside(p);
@@ -805,8 +855,10 @@ export class Heist {
     }
     const s = this.site;
     const t = s.target;
+    const custom = this.hasTarget ? null : s.interior.objective?.() ?? null;
     let text: string;
-    if (this.hasTarget && this.host.wanted() > 0) text = 'Sème la <b>police</b> 🚓 avant de rentrer à la planque (personne ne doit te suivre).';
+    if (custom) text = custom;
+    else if (this.hasTarget && this.host.wanted() > 0) text = 'Sème la <b>police</b> 🚓 avant de rentrer à la planque (personne ne doit te suivre).';
     else if (this.hasTarget) text = 'Rapporte le butin à la planque : le <b>Moonlight Jazz</b> 🎷';
     else if (t.kind === 'safe' && s.interior.isUnlocked(t.id)) text = `Prends <b>${t.label}</b> dans le coffre`;
     else if (this.inside(p)) text = t.kind === 'safe' ? `Ouvre le <b>coffre</b> (${t.label})` : `Prends <b>${t.label}</b>`;
@@ -824,7 +876,9 @@ export class Heist {
       return this.van.tony.root.visible ? { x: t.x, z: t.z, icon: '📻', color: '#ff8c42', label: 'Tony' } : null;
     }
     if (this.hasTarget) return { x: HIDEOUT.x, z: HIDEOUT.z, icon: '🎷', color: '#ff4f9a', label: HIDEOUT.label };
-    if (this.armed) return { x: s.def.alarm.x, z: s.def.alarm.z - s.dir, icon: '⚡', color: '#ff4f9a', label: 'Boîtier d\'alarme' };
+    const custom = s.interior.waypoint?.();
+    if (custom) return { ...custom, color: '#ff4f9a' };
+    if (this.armed && s.def.alarm) return { x: s.def.alarm.x, z: s.def.alarm.z - s.dir, icon: '⚡', color: '#ff4f9a', label: 'Boîtier d\'alarme' };
     return { x: s.target.x, z: s.target.z, icon: s.def.icon, color: '#ff4f9a', label: cap(s.target.label) };
   }
 

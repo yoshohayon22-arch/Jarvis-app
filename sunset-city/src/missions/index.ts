@@ -2,6 +2,7 @@ import type { MissionDef } from './types';
 import { BIJOUTERIE } from './bijouterie';
 import { DISQUAIRE } from './disquaire';
 import { VILLA } from './villa';
+import { FOURGON } from './fourgon';
 
 /**
  * Le registre des missions (jalon 8). Ajouter une mission = créer son fichier dans ce dossier,
@@ -10,7 +11,7 @@ import { VILLA } from './villa';
  *
  * L'ordre n'a pas d'importance : le tableau des plans trie les coups par réputation requise.
  */
-export const MISSIONS: MissionDef[] = [BIJOUTERIE, DISQUAIRE, VILLA];
+export const MISSIONS: MissionDef[] = [BIJOUTERIE, DISQUAIRE, VILLA, FOURGON];
 
 export function findMission(id: string): MissionDef | undefined {
   return MISSIONS.find((m) => m.id === id);

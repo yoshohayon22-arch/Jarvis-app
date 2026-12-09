@@ -147,10 +147,10 @@ export class Game {
       },
       onAlarm: (on, zone) => {
         this.audio.setAlarm(on);
-        // L'alarme prévient le commissariat : 2 étoiles pour la bijouterie, 1 ailleurs.
+        // L'alarme prévient le commissariat : 1 étoile, ou plus selon la zone (`stars`).
         if (on) {
           const p = this.player.position;
-          this.police.report(zone?.id === 'bijouterie' ? 2 : 1, 0.5, p.x, p.z);
+          this.police.report(zone?.stars ?? 1, 0.5, p.x, p.z);
         }
         this.heist.onAlarm(on, zone);
         this.hud.setAlarm(on);
@@ -202,6 +202,12 @@ export class Game {
         const gain = this.progress.failHeist(why);
         this.hud.toast(`🕵️ Soupçon de Harlow <b>+${gain}</b> — le matériel est perdu`, 4000);
       },
+      johnnyState: () => {
+        const car = this.vehicles.driven;
+        return { pos: car ? car.renderPos : this.player.position, driving: !!car };
+      },
+      cars: () => this.vehicles.all.map((v) => v.renderPos),
+      blockTraffic: (b) => this.vehicles.traffic.blockers.push(b),
     });
 
     // --- La planque (jalon 7) -------------------------------------------------------
@@ -622,6 +628,7 @@ export class Game {
     for (const e of this.vehicles.afterStep(CONFIG.fixedStep)) {
       if (e.mine) {
         this.police.onJohnnyImpact(e.strength, e.x, e.z);
+        this.heist.onCarImpact(e.strength, e.x, e.z);
         this.audio.crash(e.strength, 0);
         const k = Math.min(1, e.strength / 14);
         this.input.rumble(0.3 + k * 0.7, 0.5 + k * 0.5, 120 + k * 200);
@@ -694,7 +701,7 @@ export class Game {
   private zoneChanged(zone: StealthZoneDef, entered: boolean): void {
     if (entered && !this.stealth.isPrivate(zone, this.player.position)) {
       // Boutique ouverte : pas de conseil de discrétion, on est un client.
-      this.hud.toast(`<b>${zone.label}</b> : ouvert au public`, 2500);
+      if (!zone.quiet) this.hud.toast(`<b>${zone.label}</b> : ouvert au public`, 2500);
     } else if (entered) {
       this.hud.toast(`Zone privée : <b>${zone.label}</b>`, 2500);
       const pad = this.input.lastDevice === 'gamepad';
@@ -982,6 +989,7 @@ export class Game {
       js.driving = !!car;
       js.grounded = car ? true : this.player.isGrounded;
       if (!escorting) this.stealth.fixedUpdate(step, js);
+      this.heist.fixedUpdate(step);
       this.physics.step(step);
       this.handleImpacts();
       this.accumulator -= step;

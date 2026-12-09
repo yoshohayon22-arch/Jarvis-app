@@ -77,6 +77,10 @@ export const CLEAR_ZONES = [
   // Villa Montclair (jalon 12) : la camionnette de Tony et la grille des jardiniers.
   { x: -179.5, z: 23.35, r: 5.5 },
   { x: -175, z: 19.8, r: 3 },
+  // Fourgon blindé (jalon 13) : ses deux arrêts (le trottoir où marchent les convoyeurs) et la camionnette.
+  { x: 21, z: 22.5, r: 6 },
+  { x: -21, z: -21, r: 7 },
+  { x: -46.3, z: 14, r: 4 },
 ];
 
 export const BUILDINGS: BuildingDef[] = [

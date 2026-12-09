@@ -287,7 +287,9 @@ export class City {
       { x: -bx - lane, z: -13, rot: Math.PI / 2 }, { x: -bx - rw + lane, z: 7, rot: -Math.PI / 2 },
     ];
     // La camionnette de Tony se gare devant la cible du moment (jalon 8) : pas de voiture garée sur ses places.
-    const nearVan = (x: number, z: number) => MISSIONS.some(({ contact: { van } }) => Math.hypot(van.x - x, van.z - z) < 7);
+    // Jalon 13 : ni sur les arrêts d'un véhicule de mission (le fourgon s'y range le long du trottoir).
+    const nearVan = (x: number, z: number) => MISSIONS.some(({ contact: { van }, plan }) =>
+      Math.hypot(van.x - x, van.z - z) < 7 || !!plan?.stops?.some((st) => Math.hypot(st.x - x, st.z - z) < 18));
     for (let i = spots.length - 1; i >= 0; i--) if (nearVan(spots[i].x, spots[i].z)) spots.splice(i, 1);
     // Places générées : le long d'une rue, loin des carrefours et des autres voitures.
     const { roadXs, roadZs } = this.plan;

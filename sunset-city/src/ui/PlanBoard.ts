@@ -124,7 +124,9 @@ export class PlanBoard {
     const intel = mission ? m.intel(mission.id) : [];
     const marked = intel.filter((p) => p.marked).length;
     const plan = m.plan?.heist === heist.card.id ? m.plan.approach : null;
-    const approaches = APPROACHES.filter((a) => !mission?.approaches || mission.approaches.includes(a.id));
+    // Une mission peut renommer une manière (jalon 13 : le fourgon se prend de jour).
+    const approaches = APPROACHES.filter((a) => !mission?.approaches || mission.approaches.includes(a.id))
+      .map((a) => ({ ...a, ...mission?.plan?.approaches?.[a.id] }));
     const progress = m.next ? Math.min(1, (m.reputation - m.rankMin) / (m.next.min - m.rankMin)) : 1;
     const sus = m.suspicion;
     const susClass = sus >= 60 ? 'hot' : sus >= 30 ? 'warm' : 'calm';
@@ -282,6 +284,7 @@ export class PlanBoard {
  * photographié, punaisé.
  */
 function planSvg(m: MissionDef, pins: IntelPin[]): string {
+  if (m.plan?.route) return routeSvg(m, m.plan.route, pins);
   const bld = missionFootprint(m);
   const front = bld.facing === 'S' ? bld.z1 : bld.z0;
   const back = bld.facing === 'S' ? bld.z0 : bld.z1;
@@ -304,7 +307,7 @@ function planSvg(m: MissionDef, pins: IntelPin[]): string {
   out += rect(X0, back === bld.z0 ? Z0 : back, X1, back === bld.z0 ? back : Z1, '#d8cfb8');
   out += rect(X0, front === bld.z1 ? front : Z0, X1, front === bld.z1 ? Z1 : front, '#c9c0a8');
   out += rect(bld.x0, bld.z0, bld.x1, bld.z1, '#f6eedc', 'stroke="#1c1630" stroke-width="3"');
-  const part = m.shell.partition;
+  const part = m.shell?.partition;
   if (part) out += `<line x1="${sx(bld.x0)}" y1="${sz(part.at)}" x2="${sx(bld.x1)}" y2="${sz(part.at)}" stroke="#1c1630" stroke-width="2" stroke-dasharray="6 4"/>`;
   // Le gros du mobilier.
   for (const p of m.props ?? []) {
@@ -346,6 +349,53 @@ function planSvg(m: MissionDef, pins: IntelPin[]): string {
     out += `<circle cx="${x}" cy="${y}" r="9" fill="#fff7d6" stroke="#d0312d" stroke-width="2"/>`;
     out += `<text x="${x}" y="${y + 4}" font-size="10" text-anchor="middle">${icon}</text>`;
     out += `<text x="${lx}" y="${ly}" font-size="9" fill="#1c1630" text-anchor="${anchor}">${p.label}</text>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" class="pb-svg">${out}</svg>`;
+}
+
+/**
+ * Le plan d'un coup sur la route (jalon 13, le fourgon) : le pâté de maisons, l'itinéraire en
+ * pointillés fléchés, les arrêts, et les punaises du repérage.
+ */
+function routeSvg(m: MissionDef, route: [number, number][], pins: IntelPin[]): string {
+  const xs = route.map((p) => p[0]);
+  const zs = route.map((p) => p[1]);
+  const X0 = Math.min(...xs) - 8;
+  const X1 = Math.max(...xs) + 8;
+  const Z0 = Math.min(...zs) - 8;
+  const Z1 = Math.max(...zs) + 8;
+  const W = 330;
+  const H = 200;
+  const k = Math.min(W / (X1 - X0), H / (Z1 - Z0));
+  const ox = (W - (X1 - X0) * k) / 2;
+  const oz = (H - (Z1 - Z0) * k) / 2;
+  const sx = (x: number) => ox + (x - X0) * k;
+  const sz = (z: number) => oz + (z - Z0) * k;
+  let out = `<rect x="${sx(X0)}" y="${sz(Z0)}" width="${(X1 - X0) * k}" height="${(Z1 - Z0) * k}" fill="#c9c0a8"/>`;
+  // Le pâté de maisons que l'itinéraire contourne (l'emprise de la mission).
+  const b = missionFootprint(m);
+  out += `<rect x="${sx(b.x0)}" y="${sz(b.z0)}" width="${(b.x1 - b.x0) * k}" height="${(b.z1 - b.z0) * k}" fill="#f6eedc" stroke="#1c1630" stroke-width="2"/>`;
+  for (const r of m.plan?.rooms ?? []) out += `<text x="${sx(r.x)}" y="${sz(r.z)}" font-size="10" fill="#7a6a58" text-anchor="middle">${r.label}</text>`;
+  // L'itinéraire, et une flèche au milieu de chaque tronçon (le sens de la tournée).
+  const pts = route.map(([x, z]) => `${sx(x)},${sz(z)}`).join(' ');
+  out += `<polygon points="${pts}" fill="none" stroke="#ff8c42" stroke-width="3" stroke-dasharray="7 5"/>`;
+  route.forEach(([ax, az], i) => {
+    const [bx, bz] = route[(i + 1) % route.length];
+    const mx = sx((ax + bx) / 2);
+    const my = sz((az + bz) / 2);
+    const ang = (Math.atan2(sz(bz) - sz(az), sx(bx) - sx(ax)) * 180) / Math.PI;
+    out += `<path d="M -6 -5 L 5 0 L -6 5 Z" fill="#ff8c42" transform="translate(${mx} ${my}) rotate(${ang})"/>`;
+  });
+  for (const st of m.plan?.stops ?? []) {
+    out += `<rect x="${sx(st.x) - 9}" y="${sz(st.z) - 5}" width="18" height="10" rx="2" fill="#2f5d50" stroke="#e8b931" stroke-width="1.5"/>`;
+    out += `<text x="${sx(st.x)}" y="${sz(st.z) - 9}" font-size="9" fill="#1c1630" text-anchor="middle">${st.label}</text>`;
+  }
+  out += `<text x="${sx(X0) + 4}" y="${sz(Z0) + 12}" font-size="11" fill="#5a4e3c">${m.plan?.front ?? 'LA TOURNÉE'}</text>`;
+  for (const p of pins) {
+    if (!p.marked) continue;
+    const icon = p.kind === 'guard' ? '👤' : p.kind === 'camera' ? '📷' : '◆';
+    out += `<circle cx="${sx(p.x)}" cy="${sz(p.z)}" r="8" fill="#fff7d6" stroke="#d0312d" stroke-width="2"/>`;
+    out += `<text x="${sx(p.x)}" y="${sz(p.z) + 4}" font-size="9" text-anchor="middle">${icon}</text>`;
   }
   return `<svg viewBox="0 0 ${W} ${H}" class="pb-svg">${out}</svg>`;
 }

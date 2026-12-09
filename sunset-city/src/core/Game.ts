@@ -819,11 +819,15 @@ export class Game {
    * 3 m évite que le message clignote si l'on fait des allers-retours sur la frontière.
    */
   private updateDistrict(): void {
-    const x = this.player.position.x;
-    const cur = DISTRICTS.find((d) => d.id === this.district);
-    if (cur && x > cur.x0 - 3 && x < cur.x1 + 3) return;
-    const next = DISTRICTS.find((d) => x >= d.x0 && x < d.x1);
+    const { x, z } = this.player.position;
+    const inside = (d: (typeof DISTRICTS)[number], m: number) =>
+      x > d.x0 - m && x < d.x1 + m && z > (d.z0 ?? -Infinity) - m && z < (d.z1 ?? Infinity) + m;
+    const next = DISTRICTS.find((d) => inside(d, 0));
     if (!next || next.id === this.district) return;
+    // 3 m de marge avant de quitter un quartier… sauf pour entrer au port (il a priorité).
+    const cur = DISTRICTS.find((d) => d.id === this.district);
+    const intoPort = next.z0 !== undefined && cur?.z0 === undefined;
+    if (cur && !intoPort && inside(cur, 3)) return;
     this.district = next.id;
     this.hud.toast(`${next.icon} <b>${next.name}</b>`, 3500);
   }

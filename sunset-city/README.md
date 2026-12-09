@@ -104,7 +104,8 @@ src/
                           néons et lumières de nuit (NightLights), mobilier, ciel, éclairage,
                           heure du jour (TimeOfDay), piétons ; casinos et hôtels du Strip,
                           ampoules en chenillard, panneau d'accueil (StripBuildings) ; villas,
-                          piscines et domaine Montclair de Palm Heights (Villas)
+                          piscines et domaine Montclair de Palm Heights (Villas) ; mer, quai,
+                          hangars, conteneurs, grues, cargo et phare du Port (Port)
   characters/             personnages : squelette commun (Rig), animations (Animator),
                           modèle interchangeable (CharacterModel), un fichier par style (styles/)
   player/                 Johnny : contrôleur de déplacement
@@ -137,12 +138,21 @@ src/
   data/                   palette, réglages, plan du centre-ville, zones privées (stealth.ts),
                           police (police.ts : réglages et répliques), progression (progress.ts :
                           prix, titres, soupçon), plan du club (hideout.ts), Palm Heights
-                          (heights.ts : styles des villas, domaine Montclair, voitures de luxe)
+                          (heights.ts : styles des villas, domaine Montclair, voitures de luxe),
+                          Port (port.ts : côte, hangars, conteneurs, grues, cargo, bateaux)
 ```
 
 **Ajouter un casse** : un fichier de données dans `src/missions/` et une ligne dans `src/missions/index.ts`, sans toucher au moteur. Le pas-à-pas est dans [`src/missions/README.md`](src/missions/README.md). Le dossier `crew/` prévu par le game design sera créé au jalon de l'équipe.
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT` : colonnes, rangées et bords de la ville), les quartiers (`DISTRICTS`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
+
+### Le Port (jalon 14)
+
+- **4e quartier**, au sud du centre-ville : descendez la rue x = 41 (celle de l'est du pâté central) jusqu'au boulevard sud, puis passez l'arche bleue **« PORT DE SUNSET CITY »**. L'annonce « ⚓ Le Port » s'affiche. Un second portail, plus petit, s'ouvre dans l'axe de la rue x = -41.
+- **La route de service** longe la clôture : quatre hangars (n° 3, 5, 7, 9). Le n° 7, vert olive, porte l'enseigne **« MORETTI IMPORT-EXPORT »** et ses deux berlines noires sont garées devant (volables) : ce sera le casse n° 4 au jalon 15.
+- **Le quai** : piles de conteneurs, deux grues-portiques qui déchargent le cargo **« Stella del Sud »**, chariot élévateur, bittes d'amarrage et pneus. On ne tombe pas à l'eau : le bord du quai arrête Johnny et les voitures.
+- **La nuit** : fenêtres des hangars et du cargo allumées, grands mâts d'éclairage, feux rouges clignotants des grues, et le **phare** (à l'est, dans l'eau) fait tourner son faisceau.
+- **La carte (M)** montre maintenant la mer, le terre-plein, les hangars et le cargo.
 
 ### Le fourgon blindé : « La paie des dockers » (jalon 13)
 

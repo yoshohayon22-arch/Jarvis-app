@@ -12,6 +12,8 @@ import { BulbChaser, buildWelcomeSign } from './StripBuildings';
 import { SignAtlas } from './SignAtlas';
 import { CityPlan, type Rect } from './CityPlan';
 import { Villas } from './Villas';
+import { Port } from './Port';
+import { COAST, PORT } from '../data/port';
 import {
   createBulbGlows, createLightPools, HaloCollector, NeonCollector, NIGHT, registerNightBrightness,
 } from './NightLights';
@@ -39,6 +41,8 @@ export class City {
   readonly parkingSpots: { x: number; z: number; rot: number; colors?: [string, string] }[] = [];
   /** Palm Heights (jalon 11) : les villas et le domaine Montclair. */
   villas!: Villas;
+  /** Le Port (jalon 14) : quai, hangars, conteneurs, grues, cargo. */
+  port!: Port;
   private readonly batcher = new StaticBatcher();
   private skylineMaterial!: THREE.MeshBasicMaterial;
 
@@ -69,14 +73,17 @@ export class City {
 
   private buildGround(): void {
     const tex = asphaltTexture(PALETTE.asphalt, '#8d8093');
+    // Jalon 14 : le sol s'arrête à la côte (au-delà, c'est la mer, construite par `Port`).
     const size = 1600;
-    const geo = new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2);
+    const depth = COAST + 800;
+    const geo = new THREE.PlaneGeometry(size, depth).rotateX(-Math.PI / 2);
     const uv = geo.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (size / 10), uv.getY(i) * (size / 10));
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (size / 10), uv.getY(i) * (depth / 10));
     const ground = new THREE.Mesh(geo, toonTextured(tex));
+    ground.position.z = COAST - depth / 2;
     ground.receiveShadow = true;
     this.scene.add(ground);
-    this.physics.addStaticBox({ x: 0, y: -0.5, z: 0 }, { x: 800, y: 0.5, z: 800 });
+    this.physics.addStaticBox({ x: 0, y: -0.5, z: COAST - depth / 2 }, { x: 800, y: 0.5, z: depth / 2 });
   }
 
   private buildSidewalks(): void {
@@ -165,6 +172,8 @@ export class City {
     for (const def of this.buildings) buildBuilding(def, ctx);
     // Palm Heights (jalon 11) : villas, piscines, haies et le domaine Montclair.
     this.villas = new Villas(ctx, this.plan);
+    // Le Port (jalon 14), au sud du boulevard.
+    this.port = new Port(ctx);
     // Le Strip (jalon 9) : le panneau de bienvenue, à chaque bout du boulevard des casinos.
     for (const w of WELCOME_SIGNS) buildWelcomeSign(ctx, w.x, w.z, w.rot);
     ctx.bulbs.build(this.scene, this.animated);
@@ -326,6 +335,8 @@ export class City {
     this.parkingSpots.push(...spots);
     // Les voitures de luxe dans les allées de Palm Heights (jalon 11).
     this.parkingSpots.push(...this.villas.parking);
+    // Les berlines des Moretti et quelques voitures dans le port (jalon 14).
+    this.parkingSpots.push(...this.port.parking);
   }
 
   /** Murs invisibles le long des façades extérieures (la ville est close par le boulevard). */
@@ -336,7 +347,15 @@ export class City {
     const hx = (x1 - x0) / 2;
     const hz = (z1 - z0) / 2;
     for (const x of [x0 - 0.5, x1 + 0.5]) this.physics.addStaticBox({ x, y: 10, z: cz }, { x: 0.5, y: 20, z: hz + 1 });
-    for (const z of [z0 - 0.5, z1 + 0.5]) this.physics.addStaticBox({ x: cx, y: 10, z }, { x: hx + 1, y: 20, z: 0.5 });
+    this.physics.addStaticBox({ x: cx, y: 10, z: z0 - 0.5 }, { x: hx + 1, y: 20, z: 0.5 });
+    // Au sud, le mur s'ouvre sur le port (jalon 14), lui-même fermé par le bord de ses quais.
+    const wall = (ax: number, az: number, bx: number, bz: number) => this.physics.addStaticBox(
+      { x: (ax + bx) / 2, y: 10, z: (az + bz) / 2 }, { x: Math.abs(bx - ax) / 2 + 0.5, y: 20, z: Math.abs(bz - az) / 2 + 0.5 });
+    wall(x0 - 1, z1 + 0.5, PORT.x0 - 0.5, z1 + 0.5);
+    wall(PORT.x1 + 0.5, z1 + 0.5, x1 + 1, z1 + 0.5);
+    wall(PORT.x0 - 0.5, z1, PORT.x0 - 0.5, PORT.z1 + 0.5);
+    wall(PORT.x1 + 0.5, z1, PORT.x1 + 0.5, PORT.z1 + 0.5);
+    wall(PORT.x0, PORT.z1 + 0.5, PORT.x1, PORT.z1 + 0.5);
   }
 
   /**
@@ -378,7 +397,8 @@ export class City {
       const r = 200 + rnd() * 150;
       const x = ox + Math.cos(a) * (r + 80);
       const z = Math.sin(a) * r;
-      if (near(x, z)) continue;
+      // Au sud, c'est la mer (jalon 14) : l'horizon y reste dégagé.
+      if (near(x, z) || z > 20) continue;
       const w = 14 + rnd() * 20;
       const h = 25 + rnd() * 70 * (r < 270 ? 1 : 0.75);
       inst.setMatrixAt(placed, new THREE.Matrix4().compose(

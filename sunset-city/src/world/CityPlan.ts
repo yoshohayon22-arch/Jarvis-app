@@ -2,6 +2,7 @@ import {
   BUILDINGS, GEN_AWNINGS, GEN_COLORS, GEN_TRIMS, LAYOUT, ROOF_SIGNS, SHOP_SIGNS,
 } from '../data/downtown';
 import { HEIGHTS_EDGE } from '../data/heights';
+import { PORT, PORT_WALK, GATES } from '../data/port';
 import type { BuildingDef, BuildingStyle, Facing } from './Buildings';
 
 /**
@@ -67,7 +68,10 @@ export class CityPlan {
     const fd = frameDepth;
     this.blocks.push(
       { x0: ring.x0 - fd, x1: ring.x1 + fd, z0: ring.z0 - fd, z1: ring.z0, kind: 'frame' },
-      { x0: ring.x0 - fd, x1: ring.x1 + fd, z0: ring.z1, z1: ring.z1 + fd, kind: 'frame' },
+      // Jalon 14 : la bande sud s'interrompt devant le port (il n'en reste que le trottoir).
+      { x0: ring.x0 - fd, x1: PORT.x0, z0: ring.z1, z1: ring.z1 + fd, kind: 'frame' },
+      { x0: PORT.x0, x1: PORT.x1, z0: ring.z1, z1: PORT.z0, kind: 'frame' },
+      { x0: PORT.x1, x1: ring.x1 + fd, z0: ring.z1, z1: ring.z1 + fd, kind: 'frame' },
       { x0: ring.x0 - fd, x1: ring.x0, z0: ring.z0, z1: ring.z1, kind: 'frame' },
       { x0: ring.x1, x1: ring.x1 + fd, z0: ring.z0, z1: ring.z1, kind: 'frame' },
       ...heights,
@@ -106,6 +110,8 @@ export class CityPlan {
   private generateBuildings(): BuildingDef[] {
     const out: BuildingDef[] = [];
     const taken: Rect[] = BUILDINGS.map((b) => ({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1 }));
+    // Le port (jalon 14) : pas de façades générées sur son emprise.
+    taken.push({ x0: PORT.x0, x1: PORT.x1, z0: PORT.z0, z1: PORT.z1 });
 
     for (const b of this.blocks) {
       // Palm Heights : pas d'immeubles, des villas (world/Villas.ts).
@@ -259,13 +265,34 @@ export class CityPlan {
     const xs = [ox[0], ...this.blocks.filter((b) => b.kind === 'block').flatMap((b) => [b.x0 + i, b.x1 - i]), ox[1]];
     const zs = [oz[0], ...this.blocks.filter((b) => b.kind === 'block').flatMap((b) => [b.z0 + i, b.z1 - i]), oz[1]];
     const uniq = (v: number[]) => [...new Set(v.map((n) => Math.round(n * 100) / 100))].sort((a, b) => a - b);
+    // Jalon 14 : le trottoir sud a aussi un nœud devant chaque portail du port.
+    const gates = GATES.map((g) => g.x);
     for (const z of oz) {
-      const line = uniq(xs).map((x) => add(x, z));
+      const line = uniq(z > 0 ? [...xs, ...gates] : xs).map((x) => add(x, z));
       for (let k = 0; k + 1 < line.length; k++) link(line[k], line[k + 1], false);
     }
     for (const x of ox) {
       const line = uniq(zs).map((z) => add(x, z));
       for (let k = 0; k + 1 < line.length; k++) link(line[k], line[k + 1], false);
+    }
+
+    // Le port : la route de service et l'allée du quai, reliées entre les hangars et aux portails.
+    const W = PORT_WALK;
+    const across = [W.west, -14, ...gates, 89, W.east];
+    const xsPort = uniq(across);
+    const service = xsPort.map((x) => add(x, W.service));
+    const quay = xsPort.filter((x) => x !== -41).map((x) => add(x, W.quay));
+    for (let k = 0; k + 1 < service.length; k++) link(service[k], service[k + 1], false);
+    for (let k = 0; k + 1 < quay.length; k++) link(quay[k], quay[k + 1], false);
+    for (const x of xsPort) {
+      const s = nodes.findIndex((n) => n.x === x && n.z === W.service);
+      const q = nodes.findIndex((n) => n.x === x && n.z === W.quay);
+      if (q >= 0) link(s, q, false);
+    }
+    for (const x of gates) {
+      const out = nodes.findIndex((n) => Math.abs(n.x - x) < 0.01 && Math.abs(n.z - oz[1]) < 0.01);
+      const s = nodes.findIndex((n) => n.x === x && n.z === W.service);
+      if (out >= 0 && s >= 0) link(out, s, false);
     }
 
     // Passages piétons : deux angles alignés de part et d'autre d'une rue.

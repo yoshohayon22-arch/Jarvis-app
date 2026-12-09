@@ -183,8 +183,13 @@ export const WELCOME_SIGNS = [
   { x: 218, z: -78.6, rot: Math.PI },
 ];
 
-/** Les quartiers (bandes est-ouest) : leur nom s'affiche quand Johnny passe de l'un à l'autre. */
-export const DISTRICTS: { id: string; name: string; icon: string; x0: number; x1: number }[] = [
+/**
+ * Les quartiers : leur nom s'affiche quand Johnny passe de l'un à l'autre. Ce sont des bandes
+ * est-ouest, sauf le Port (jalon 14), au sud du boulevard : il passe avant les autres (le premier
+ * de la liste qui contient Johnny l'emporte).
+ */
+export const DISTRICTS: { id: string; name: string; icon: string; x0: number; x1: number; z0?: number; z1?: number }[] = [
+  { id: 'port', name: 'Le Port', icon: '⚓', x0: -48, x1: 116, z0: 99, z1: Infinity },
   { id: 'heights', name: 'Palm Heights', icon: '🌴', x0: -Infinity, x1: -123 },
   { id: 'centre', name: 'Centre-ville', icon: '🏙️', x0: -123, x1: 123 },
   { id: 'strip', name: 'Le Strip', icon: '🎰', x0: 123, x1: Infinity },

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { BUILDINGS, DISTRICTS, LANDMARKS, LAYOUT } from '../data/downtown';
 import { STEALTH_ZONES } from '../data/stealth';
 import { MONTCLAIR } from '../data/heights';
+import { COAST, PORT } from '../data/port';
 import type { City } from '../world/City';
 import { hint, key, pad } from './Glyphs';
 
@@ -15,8 +16,8 @@ import { hint, key, pad } from './Glyphs';
 
 /** Pixels par mètre du plan de base. */
 const PPM = 3;
-/** Étendue dessinée (mètres) : toute la ville et un peu de marge. */
-const EXT = { x0: LAYOUT.ring.x0 - 30, x1: LAYOUT.ring.x1 + 30, z0: LAYOUT.ring.z0 - 30, z1: LAYOUT.ring.z1 + 30 };
+/** Étendue dessinée (mètres) : toute la ville et un peu de marge ; au sud, le port et la mer (jalon 14). */
+const EXT = { x0: LAYOUT.ring.x0 - 30, x1: LAYOUT.ring.x1 + 30, z0: LAYOUT.ring.z0 - 30, z1: 205 };
 const EXT_W = EXT.x1 - EXT.x0;
 const EXT_H = EXT.z1 - EXT.z0;
 /** Rayon de la zone visible sur la mini-carte, en mètres. */
@@ -136,6 +137,13 @@ export class MiniMap {
       g.fillStyle = v.color;
       rect(v.x0, v.z0, v.x1, v.z1);
     }
+    // La mer et le port (jalon 14) : terre-plein, hangars, conteneurs, grues, cargo.
+    g.fillStyle = '#2f8fa3';
+    rect(EXT.x0, COAST, EXT.x1, EXT.z1);
+    for (const p of city.port.map) {
+      g.fillStyle = p.color;
+      rect(p.x0, p.z0, p.x1, p.z1);
+    }
     // Bâtiments : leur couleur, un peu assombrie, cernée d'encre.
     for (const b of city.buildings) {
       g.fillStyle = '#' + new THREE.Color(b.color).multiplyScalar(0.82).getHexString();
@@ -169,18 +177,21 @@ export class MiniMap {
     for (const d of DISTRICTS) {
       const x0 = Math.max(d.x0, ring.x0);
       const x1 = Math.min(d.x1, ring.x1);
+      // Les bandes ont leur nom au-dessus de la ville ; le port, dans la mer sous son quai.
+      const z = d.z0 !== undefined ? PORT.z1 + 30 : ring.z0 - 15;
       g.lineWidth = 4 * PPM;
       g.strokeStyle = 'rgba(28, 22, 48, 0.85)';
-      g.strokeText(d.name.toUpperCase(), X((x0 + x1) / 2), Z(ring.z0 - 15));
-      g.fillStyle = d.id === 'strip' ? '#ff8fb8' : d.id === 'heights' ? '#8fd16f' : '#f6e7c8';
-      g.fillText(d.name.toUpperCase(), X((x0 + x1) / 2), Z(ring.z0 - 15));
+      g.strokeText(d.name.toUpperCase(), X((x0 + x1) / 2), Z(z));
+      g.fillStyle = d.id === 'strip' ? '#ff8fb8' : d.id === 'heights' ? '#8fd16f' : d.id === 'port' ? '#9fe3ef' : '#f6e7c8';
+      g.fillText(d.name.toUpperCase(), X((x0 + x1) / 2), Z(z));
     }
-    // Hors de la ville : voile sombre.
+    // Hors de la ville (et du port) : voile sombre.
     g.fillStyle = 'rgba(28, 22, 48, 0.55)';
-    g.fillRect(0, 0, c.width, Z(bound.z0));
-    g.fillRect(0, Z(bound.z1), c.width, c.height);
-    g.fillRect(0, Z(bound.z0), X(bound.x0), Z(bound.z1) - Z(bound.z0));
-    g.fillRect(X(bound.x1), Z(bound.z0), c.width, Z(bound.z1) - Z(bound.z0));
+    g.beginPath();
+    g.rect(0, 0, c.width, c.height);
+    g.rect(X(bound.x0), Z(bound.z0), (bound.x1 - bound.x0) * PPM, (bound.z1 - bound.z0) * PPM);
+    g.rect(X(PORT.x0), Z(bound.z1), (PORT.x1 - PORT.x0) * PPM, (PORT.z1 - bound.z1) * PPM);
+    g.fill('evenodd');
     return c;
   }
 

@@ -118,6 +118,8 @@ src/
   hideout/                planque et progression : argent, réputation, soupçon (Progress), club et
                           arrière-salle en 3D (HideoutInterior), interactions, sieste, Harlow en
                           planque (Hideout)
+  casino/                 casino Royal Flamingo (jalon 10) : salle de jeu en 3D (CasinoInterior),
+                          interactions (Casino), symboles des machines à sous en SVG (symbols)
   missions/               les casses, un fichier de données chacun (jalon 8) : format commenté
                           (types.ts), registre (index.ts), bijouterie, disquaire ; mode d'emploi
                           pour en ajouter un : src/missions/README.md
@@ -127,7 +129,8 @@ src/
                           (Minigames), déguisement (Disguise)
   ui/                     interface HTML/CSS (chargement, affiche, HUD, menu pause, mini-carte,
                           choix du style, icônes PS, radio et roue de Tony (HeistHUD), une du journal,
-                          tableau des plans (PlanBoard), argent et bilan (ProgressHUD))
+                          tableau des plans (PlanBoard), argent et bilan (ProgressHUD),
+                          machine à sous et roulette (CasinoGames))
   data/                   palette, réglages, plan du centre-ville, zones privées (stealth.ts),
                           police (police.ts : réglages et répliques), progression (progress.ts :
                           prix, titres, soupçon), plan du club (hideout.ts)
@@ -144,7 +147,16 @@ src/
 - **Deux panneaux « Bienvenue sur le Strip de Sunset City »**, aux deux bouts du boulevard.
 - **Carte** : noms des quartiers en haut du plan (touche M), Royal Flamingo ♠ et Hôtel Saturne S signalés.
 - Le trafic (20 voitures), les piétons (64), les places de parking, la police et la mini-carte couvrent toute la ville agrandie.
-- Les casinos ne se visitent pas encore.
+- Seul le Royal Flamingo se visite (jalon 10) ; les autres casinos et hôtels sont des décors.
+
+### Le casino Royal Flamingo (jalon 10)
+
+- **Entrer** : sur le boulevard du Strip, côté est (x = 216, z = 0), sous la marquise rose ; la porte est ouverte jour et nuit. Le badge d'argent s'affiche dans la salle.
+- **La salle** : 20 machines à sous le long des murs, la roulette et la table de cartes au centre, le bar (au fond à gauche), la caisse grillagée (au fond), la roue de la fortune et la porte « Privé » de la salle de comptage, gardée par un vigile. Lustres, moquette à motifs, joueurs qui tirent le levier, croupiers.
+- **Machine à sous « Flamant d'or »** (E devant n'importe quelle machine) : ← → la mise (10 à 500 $), E / Entrée / ✕ pour tirer, Échap / ○ pour partir. Trois flamants : ×250 ; trois 7 : ×100 ; deux cerises : ×2.
+- **Roulette** (E près de la table) : ↑ ↓ le pari (rouge, noir, pair, impair, 1–18, 19–36, plein), ← → la mise (10 à 1 000 $) ou le numéro, E pour lancer la bille. Un plein rapporte 36 fois la mise.
+- **Bar** : un cocktail à 15 $. **Caissière, table de cartes, porte « Privé »** : quelques mots (la salle de comptage sera le grand final).
+- L'argent gagné ou perdu est celui de Johnny, sauvegardé. Pas de jeu avec la police aux trousses.
 
 ### Le Saxophone d'or et le système de missions (jalon 8)
 

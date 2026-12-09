@@ -101,7 +101,7 @@ export function shopGlass(kind: 'sky' | 'warm' | 'gold'): THREE.MeshToonMaterial
 
 /** Vitre transparente légèrement dorée (vitrines d'un bâtiment visitable). */
 let clearGlassMat: THREE.MeshBasicMaterial | null = null;
-function clearGlass(): THREE.MeshBasicMaterial {
+export function clearGlass(): THREE.MeshBasicMaterial {
   clearGlassMat ??= new THREE.MeshBasicMaterial({ color: '#fff2c8', transparent: true, opacity: 0.16, depthWrite: false });
   return clearGlassMat;
 }

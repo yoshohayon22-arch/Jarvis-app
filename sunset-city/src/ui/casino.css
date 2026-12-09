@@ -1,0 +1,101 @@
+/* Casino Royal Flamingo (jalon 10) : machine à sous et roulette. */
+
+.casino-wrap {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, rgba(90, 30, 69, .55), rgba(18, 12, 34, .85)); pointer-events: auto;
+}
+.cg {
+  width: min(760px, 95vw); max-height: 95vh; overflow: auto; padding: 14px 20px 10px; color: var(--ink);
+  background: var(--cream); border: 4px solid var(--ink); border-radius: 16px;
+  box-shadow: 0 0 0 6px var(--pink), 0 0 0 10px var(--ink), 14px 14px 0 8px rgba(0, 0, 0, .35);
+  animation: cg-in .3s cubic-bezier(.2, .8, .3, 1.2);
+}
+@keyframes cg-in { from { transform: translateY(30px) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+.cg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.cg-title { font-family: 'Bungee', sans-serif; font-size: 28px; color: var(--pink); text-shadow: 2px 2px 0 var(--ink); }
+.cg-wallet { text-align: right; font-size: 13px; }
+.cg-wallet b { display: block; font-family: 'Bungee', sans-serif; font-size: 22px; color: #2e7d4f; }
+.cg-wallet .plus { color: #2e7d4f; }
+.cg-wallet .minus { color: #d0312d; }
+.cg button {
+  font: inherit; color: var(--ink); background: #fff8e6; border: 3px solid var(--ink); border-radius: 10px;
+  padding: 6px 12px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink);
+}
+.cg button:hover, .cg .sel { background: #ffe066; }
+.cg button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.cg button:disabled { opacity: .5; cursor: default; }
+.cg-go {
+  font-family: 'Bungee', sans-serif !important; font-size: 20px !important; color: #fff !important;
+  background: var(--pink) !important; padding: 8px 22px !important;
+}
+.cg-go:hover, .cg-go.sel { background: #ff6fb0 !important; }
+.cg-msg {
+  min-height: 34px; margin: 8px 0; text-align: center; font-family: 'Bungee', sans-serif; font-size: 20px;
+}
+.cg-msg.win { color: #2e7d4f; animation: cg-pop .5s; }
+.cg-msg.big { color: var(--pink); font-size: 26px; text-shadow: 2px 2px 0 var(--ink); animation: cg-pop .5s, cg-glow .5s 4 alternate; }
+.cg-msg.lose { color: #7a6a58; }
+.cg-msg.bad { color: #d0312d; }
+@keyframes cg-pop { from { transform: scale(1.6); } to { transform: scale(1); } }
+@keyframes cg-glow { from { filter: none; } to { filter: drop-shadow(0 0 8px #ffe066); } }
+.cg-help { margin-top: 8px; text-align: center; font-size: 13px; opacity: .8; }
+.cg-help .key, .cg-help .glyph { vertical-align: middle; }
+.cg-bet { min-width: 140px; text-align: center; font-size: 15px; }
+.cg-bet b { font-family: 'Bungee', sans-serif; font-size: 20px; }
+
+/* --- Machine à sous --- */
+.sl-cabinet {
+  position: relative; display: flex; justify-content: center; gap: 10px; padding: 18px 70px 18px 22px; margin: 0 auto;
+  width: fit-content; background: linear-gradient(#ff6fb0, #c9283a); border: 4px solid var(--ink); border-radius: 18px;
+  box-shadow: inset 0 0 0 5px var(--mustard);
+}
+.sl-cabinet::before {
+  content: ''; position: absolute; left: 10px; right: 60px; top: 6px; height: 6px; border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #ffe066 0 8px, transparent 8px 16px); animation: sl-bulbs .5s steps(2) infinite;
+}
+@keyframes sl-bulbs { to { background-position: 16px 0; } }
+.sl-window {
+  width: 104px; height: 104px; overflow: hidden; background: #fdf8ec; border: 4px solid var(--ink); border-radius: 10px;
+  box-shadow: inset 0 10px 12px -8px rgba(0, 0, 0, .45), inset 0 -10px 12px -8px rgba(0, 0, 0, .45);
+}
+.sl-window.hit { background: #fff3a6; box-shadow: 0 0 0 4px #ffe066, inset 0 0 12px rgba(232, 185, 49, .8); }
+.sl-strip { will-change: transform; }
+.sl-sym { width: 104px; height: 104px; display: flex; align-items: center; justify-content: center; }
+.sl-sym svg { width: 78px; height: 78px; }
+.sl-lever { position: absolute; right: 14px; top: 26px; width: 12px; height: 92px; background: #d7dde8; border: 3px solid var(--ink); border-radius: 6px; transform-origin: 50% 100%; transition: transform .25s; }
+.sl-lever::before { content: ''; position: absolute; left: -11px; top: -24px; width: 28px; height: 28px; border-radius: 50%; background: #e63946; border: 3px solid var(--ink); }
+.sl-lever.pull { transform: scaleY(-.6); }
+.sl-controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; }
+.sl-pay { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 10px; margin-top: 10px; padding: 8px; font-size: 13px; background: #fff8e6; border: 2px dashed #b8a888; border-radius: 8px; }
+.sl-pay div { display: flex; align-items: center; gap: 3px; }
+.sl-pay svg { width: 20px; height: 20px; }
+.sl-pay b { margin-left: auto; }
+
+/* --- Roulette --- */
+.rl-body { display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.rl-wheel-box { position: relative; width: 270px; height: 270px; }
+.rl-wheel { width: 270px; height: 270px; transition: transform 4.2s cubic-bezier(.12, .7, .18, 1); }
+.rl-wheel text { font-family: 'Righteous', sans-serif; font-size: 9px; fill: #fff; }
+.rl-mark { position: absolute; left: 50%; top: -4px; transform: translateX(-50%); width: 0; height: 0;
+  border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 20px solid var(--mustard);
+  filter: drop-shadow(0 2px 0 var(--ink)); z-index: 1; }
+.rl-result {
+  position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-family: 'Bungee', sans-serif; font-size: 28px; color: #fff;
+  background: #5b3a29; border: 4px solid var(--mustard);
+}
+.rl-result.red { background: #d0312d; } .rl-result.black { background: var(--ink); } .rl-result.green { background: #1f9a5a; }
+.rl-bets { display: flex; flex-direction: column; gap: 6px; min-width: 250px; }
+.rl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rl-bets .rl-bet { width: 100%; display: flex; justify-content: space-between; text-align: left; }
+.rl-bet small { opacity: .7; }
+.rl-bet.chosen { outline: 3px solid var(--pink); outline-offset: 2px; }
+.rl-bet .dot { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; border: 2px solid var(--ink); vertical-align: -1px; }
+.rl-amount.sel, .rl-num.sel { background: #ffe066; border-radius: 10px; }
+.rl-amount, .rl-num { padding: 2px 4px; }
+.rl-row .rl-bet { flex: 1; }
+.rl-num { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.rl-num button { padding: 4px 8px; }
+.rl-num b { display: inline-block; min-width: 34px; text-align: center; font-family: 'Bungee', sans-serif; font-size: 18px; }
+.rl-history { display: flex; gap: 4px; justify-content: center; min-height: 26px; margin-top: 8px; }
+.rl-history span { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; font-size: 12px; font-weight: bold; border: 2px solid var(--ink); }

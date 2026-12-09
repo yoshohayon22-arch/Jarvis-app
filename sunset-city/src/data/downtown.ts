@@ -64,6 +64,8 @@ export const CLEAR_ZONES = [
   // Panneaux « Bienvenue sur le Strip » (jalon 9).
   { x: 192, z: 78.6, r: 4 },
   { x: 218, z: -78.6, r: 4 },
+  // Entrée du casino Royal Flamingo (jalon 10) : rien devant la porte.
+  { x: 213, z: 0, r: 4 },
 ];
 
 export const BUILDINGS: BuildingDef[] = [
@@ -150,7 +152,7 @@ export const BUILDINGS: BuildingDef[] = [
     sign: { text: 'ACE OF CLUBS', fg: '#1c1630', bg: '#fff7e0', border: '#e63946' },
     strip: { accent: '#e63946', tower: 28, towerColor: '#c7604a', pylonSide: 1, topper: 'club',
       pylon: { text: 'POKER', fg: '#ffffff', bg: '#e63946', border: '#ffffff' } } },
-  { id: 'royal-flamingo', x0: 216, x1: 246, z0: -18, z1: 18, height: 14, color: P.flamingo, trim: P.cream, facing: 'W', style: 'casino',
+  { id: 'royal-flamingo', x0: 216, x1: 246, z0: -18, z1: 18, height: 14, color: P.flamingo, trim: P.cream, facing: 'W', style: 'casino', interior: 6.4,
     sign: { text: 'ROYAL FLAMINGO', fg: '#ff4f9a', bg: '#fff3d1', border: '#2ec4b6' },
     strip: { accent: P.neonPink, tower: 44, towerColor: '#ffc2d6', pylonSide: -1, topper: 'flamingo',
       pylon: { text: 'CASINO', fg: '#fff6d6', bg: '#ff4f9a', border: '#fff6d6' } } },
@@ -260,6 +262,6 @@ export const LANDMARKS: { id: string; label: string; icon: string; color: string
   { id: 'cinema', label: 'Cinéma Royale', icon: '▶', color: '#ff8c42' },
   { id: 'diner', label: "Molly's Diner", icon: '☕', color: '#2ec4b6' },
   { id: 'motel', label: 'Sunrise Motel', icon: 'M', color: '#ff4f9a' },
-  { id: 'royal-flamingo', label: 'Le Strip · Royal Flamingo', icon: '♠', color: '#ff4f9a' },
+  { id: 'royal-flamingo', label: 'Casino Royal Flamingo', icon: '♠', color: '#ff4f9a' },
   { id: 'hotel-saturne', label: 'Hôtel Saturne', icon: 'S', color: '#ff8c42' },
 ];

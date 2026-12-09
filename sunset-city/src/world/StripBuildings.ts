@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { toon } from '../core/Toon';
 import { PALETTE } from '../data/palette';
-import { box, makeSign, shopGlass, type BuildContext, type BuildingDef, type SignDef } from './Buildings';
+import { box, clearGlass, makeSign, shopGlass, type BuildContext, type BuildingDef, type SignDef } from './Buildings';
 import { createBulbGlows, createLightPools } from './NightLights';
 
 /**
@@ -92,6 +92,9 @@ let seed = 4242;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
 /** Le rez-de-chaussée, la marquise, l'enseigne, la tour et le pylône d'un casino ou d'un hôtel. */
+/** Largeur de la porte d'un casino visitable (même valeur que `CASINO.door.width`). */
+export const STRIP_DOOR_WIDTH = 3.2;
+
 export function addStripFront(g: THREE.Group, def: BuildingDef, W: number, H: number, D: number, front: number, ctx: BuildContext): void {
   const s = def.strip!;
   const gold = s.gold ?? PALETTE.mustard;
@@ -100,12 +103,30 @@ export function addStripFront(g: THREE.Group, def: BuildingDef, W: number, H: nu
 
   // --- 1. Entrée : une grande baie vitrée chaude, encadrée d'or ------------------------
   const ew = Math.min(W * 0.55, 20);
-  g.add(box(ew + 0.8, 4.4, 0.1, gold, 0, 2.2, front + 0.03));
-  const pane = new THREE.Mesh(new THREE.BoxGeometry(ew, 3.8, 0.1), shopGlass('warm'));
-  pane.position.set(0, 2.0, front + 0.07);
-  g.add(pane);
-  const n = Math.floor(ew / 2.4);
-  for (let i = 1; i <= n; i++) g.add(box(0.14, 3.8, 0.16, gold, -ew / 2 + (ew * i) / (n + 1), 2.0, front + 0.1));
+  if (def.interior) {
+    // Casino visitable (jalon 10) : vraie vitre, et une grande porte ouverte au milieu.
+    const dw = STRIP_DOOR_WIDTH;
+    g.add(box(ew + 0.8, 0.6, 0.1, gold, 0, 4.1, front + 0.03));
+    for (const s of [-1, 1]) {
+      const a = dw / 2;
+      const b = ew / 2;
+      g.add(box(0.4, 4.4, 0.12, gold, s * (b + 0.2), 2.2, front + 0.03));
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(b - a, 3.8, 0.06), clearGlass());
+      pane.position.set((s * (a + b)) / 2, 1.9, front + 0.07);
+      g.add(pane);
+      g.add(box(0.2, 4.0, 0.2, gold, s * (a + 0.1), 2.0, front + 0.1));
+      const n = Math.floor((b - a) / 2.4);
+      for (let i = 1; i <= n; i++) g.add(box(0.12, 3.8, 0.14, gold, s * (a + ((b - a) * i) / (n + 1)), 1.9, front + 0.1));
+      g.add(box(b - a, 0.25, 0.14, gold, (s * (a + b)) / 2, 0.12, front + 0.08));
+    }
+  } else {
+    g.add(box(ew + 0.8, 4.4, 0.1, gold, 0, 2.2, front + 0.03));
+    const pane = new THREE.Mesh(new THREE.BoxGeometry(ew, 3.8, 0.1), shopGlass('warm'));
+    pane.position.set(0, 2.0, front + 0.07);
+    g.add(pane);
+    const n = Math.floor(ew / 2.4);
+    for (let i = 1; i <= n; i++) g.add(box(0.14, 3.8, 0.16, gold, -ew / 2 + (ew * i) / (n + 1), 2.0, front + 0.1));
+  }
   // Tapis rouge jusqu'au bord du trottoir.
   g.add(box(3.2, 0.03, 3.6, '#b3243b', 0, 0.165, front + 1.8));
 

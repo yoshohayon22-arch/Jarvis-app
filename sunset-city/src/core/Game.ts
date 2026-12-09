@@ -33,6 +33,7 @@ import { PoliceHUD } from '../ui/PoliceHUD';
 import { POLICE, POLICE_LINES, PRECINCT } from '../data/police';
 import { Progress, money, type HeistOutcome } from '../hideout/Progress';
 import { Hideout } from '../hideout/Hideout';
+import { Casino } from '../casino/Casino';
 import { ProgressHUD } from '../ui/ProgressHUD';
 import type { IntelPin } from '../ui/PlanBoard';
 import { HIDEOUT } from '../data/hideout';
@@ -81,6 +82,7 @@ export class Game {
   readonly progress: Progress;
   readonly progressUI: ProgressHUD;
   readonly hideout: Hideout;
+  readonly casino: Casino;
   /** Écran « Choisis ton style » (premier lancement, puis menu pause › Apparence). */
   readonly styleSelect: StyleSelect;
   private sky: Sky;
@@ -209,6 +211,13 @@ export class Game {
       openWardrobe: () => this.openWardrobe(),
       intel: (id) => this.intel(id),
       wanted: () => this.police.stars,
+      pinMoney: () => this.casino?.inside(this.player.position) ?? false,
+    });
+
+    // --- Le casino Royal Flamingo (jalon 10) ------------------------------------------
+    this.casino = new Casino({
+      scene: this.scene, physics, input: this.input, audio: this.audio, hud, progress: this.progress,
+      wanted: () => this.police.stars,
     });
 
     // --- La police (jalon 6) --------------------------------------------------------
@@ -277,7 +286,7 @@ export class Game {
       // Le joueur a libéré la souris (Échap) : on ouvre le menu pause.
       // (Sauf si c'est nous qui l'avons libérée pour afficher le plan de la ville.)
       if (!this.input.pointerLocked && this.running && !this.paused && !this.minimap.isOpen
-        && !this.hideout.board.isOpen && !this.styleSelect.isOpen && !this.heist.minigameActive
+        && !this.hideout.board.isOpen && !this.casino.games.isOpen && !this.styleSelect.isOpen && !this.heist.minigameActive
         && this.input.lastDevice === 'keyboard') {
         this.setPaused(true);
       }
@@ -862,8 +871,9 @@ export class Game {
       return;
     }
     // --- Bilan du coup, tableau des plans : idem ------------------------------------
-    if (this.progressUI.isOpen || this.hideout.board.isOpen) {
+    if (this.progressUI.isOpen || this.hideout.board.isOpen || this.casino.games.isOpen) {
       if (this.progressUI.isOpen) this.progressUI.updateSheet(input);
+      else if (this.casino.games.isOpen) this.casino.games.update(input);
       else this.hideout.board.update(input);
       this.renderer.render(this.scene, this.camera.camera);
       input.endFrame();
@@ -914,12 +924,16 @@ export class Game {
     // Puis la planque (tableau, garde-robe, canapé…).
     const hideoutPrompt = this.hideout.update(dt, this.driving ? this.vehicles.driven!.renderPos : this.player.position,
       this.driving, !escorting && !this.photoMode && !this.heist.locksPlayer && !this.heist.consumedInteract);
-    const locked = this.heist.locksPlayer || this.hideout.locksPlayer;
+    // Puis le casino (machines à sous, roulette, bar…).
+    const casinoPrompt = this.casino.update(dt, this.driving ? this.vehicles.driven!.renderPos : this.player.position,
+      this.driving, !escorting && !this.photoMode && !this.heist.locksPlayer && !this.heist.consumedInteract
+        && !this.hideout.locksPlayer && !this.hideout.consumedInteract);
+    const locked = this.heist.locksPlayer || this.hideout.locksPlayer || this.casino.locksPlayer;
     this.player.locked = locked;
 
     // Monter / descendre (□ / E).
     if (!escorting && !this.photoMode && !locked && !this.heist.consumedInteract && !this.hideout.consumedInteract
-      && input.pressed('interact')) {
+      && !this.casino.consumedInteract && input.pressed('interact')) {
       if (this.driving) this.exitCar();
       else if (this.enterable) this.enterCar(this.enterable);
     }
@@ -1001,7 +1015,7 @@ export class Game {
       facing = this.player.facing;
       this.enterable = this.vehicles.nearestEnterable(this.player.position);
     }
-    this.updatePrompt(heistPrompt || hideoutPrompt);
+    this.updatePrompt(heistPrompt || hideoutPrompt || casinoPrompt);
     this.sky.follow(this.camera.camera);
     this.lighting.follow(this.player.position);
     this.city.update(dt, this.elapsed);

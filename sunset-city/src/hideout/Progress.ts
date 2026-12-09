@@ -115,6 +115,23 @@ export class Progress {
     return true;
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Casino (jalon 10)                                                   */
+  /* ------------------------------------------------------------------ */
+
+  /** Miser au casino : la mise part tout de suite. `false` si Johnny n'a pas de quoi. */
+  gamble(stake: number): boolean {
+    if (!this.spend(stake)) return false;
+    this.save();
+    return true;
+  }
+
+  /** Encaisser un gain du casino. */
+  winnings(n: number): void {
+    this.data.money += Math.round(n);
+    this.save();
+  }
+
   hasGear(id: GearId): boolean {
     return this.data.gear.includes(id);
   }

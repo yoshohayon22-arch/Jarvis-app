@@ -45,6 +45,8 @@ export interface HideoutHost {
   intel: (mission: string) => IntelPin[];
   /** Étoiles de recherche actuelles. */
   wanted: () => number;
+  /** Afficher aussi le badge d'argent ailleurs qu'au club (au casino, jalon 10). */
+  pinMoney?: () => boolean;
 }
 
 interface Action {
@@ -229,7 +231,7 @@ export class Hideout {
     this.updateHarlow(dt, johnny);
 
     const inClub = !driving && this.inClub(johnny);
-    progressUI.setPinned(inClub);
+    progressUI.setPinned(inClub || (this.host.pinMoney?.() ?? false));
     if (inClub && !this.wasInClub) {
       if (!progress.data.visited) {
         progress.data.visited = true;

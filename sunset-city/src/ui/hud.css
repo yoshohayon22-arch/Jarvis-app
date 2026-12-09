@@ -215,3 +215,43 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
 .stylesel-btn.cancel { background: transparent; }
 .stylesel.first .stylesel-btn.cancel, .stylesel.first .stylesel-hint-cancel { display: none; }
 .stylesel-hints { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+
+/* ------------------------------------------------------------------ */
+/* Conduite (jalon 3) : compteur de vitesse rétro et invitation « monter » */
+.speedo {
+  position: absolute; left: 230px; bottom: 22px; width: 150px; height: 104px; overflow: hidden;
+  color: var(--ink);
+}
+.no-minimap .speedo { left: 22px; }
+.speedo-dial {
+  position: absolute; left: 0; top: 0; width: 150px; height: 150px; border-radius: 50%;
+  background:
+    repeating-conic-gradient(from -90deg, var(--ink) 0deg 1.2deg, transparent 1.2deg 18deg) content-box,
+    var(--cream);
+  padding: 6px; border: 5px solid var(--ink); box-shadow: inset 0 0 0 4px var(--turquoise);
+}
+.speedo-dial::after {
+  content: ''; position: absolute; inset: 22px; border-radius: 50%; background: var(--cream);
+}
+.speedo-red {
+  position: absolute; left: 0; top: 0; width: 150px; height: 150px; border-radius: 50%;
+  background: conic-gradient(from 45deg, var(--pink) 0deg 45deg, transparent 45deg);
+  -webkit-mask: radial-gradient(circle, transparent 60px, #000 61px); mask: radial-gradient(circle, transparent 60px, #000 61px);
+}
+.speedo-needle {
+  position: absolute; left: 73px; top: 21px; width: 4px; height: 56px; border-radius: 2px;
+  background: var(--pink); transform-origin: 2px 54px; transform: rotate(-90deg); box-shadow: 1px 1px 0 var(--ink);
+}
+.speedo-hub { position: absolute; left: 66px; top: 66px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); }
+.speedo-num {
+  position: absolute; left: 0; right: 0; top: 30px; text-align: center; font-family: 'Bungee', sans-serif;
+  font-size: 22px; line-height: 1;
+}
+.speedo-unit { position: absolute; left: 0; right: 0; top: 54px; text-align: center; font-size: 11px; letter-spacing: 2px; }
+
+.prompt {
+  position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); padding: 8px 18px; font-size: 16px;
+  color: var(--cream); background: rgba(28, 22, 48, 0.82); border: 3px solid var(--turquoise); border-radius: 999px;
+  white-space: nowrap; animation: toast-in .2s ease-out;
+}
+.prompt b { color: var(--mustard); font-weight: normal; }

@@ -270,6 +270,34 @@ export class Input {
     return s;
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Conduite (jalon 3)                                                  */
+  /* ------------------------------------------------------------------ */
+
+  /** Accélérateur, de 0 à 1 : Z/W ou ↑ au clavier, gâchette R2 (analogique) à la manette. */
+  throttle(): number {
+    const k = this.down.has('KeyW') || this.down.has('ArrowUp') ? 1 : 0;
+    return Math.max(k, this.pad.trigger(PAD.r2));
+  }
+
+  /** Frein / marche arrière, de 0 à 1 : S ou ↓ au clavier, gâchette L2 à la manette. */
+  brake(): number {
+    const k = this.down.has('KeyS') || this.down.has('ArrowDown') ? 1 : 0;
+    return Math.max(k, this.pad.trigger(PAD.l2));
+  }
+
+  /** Volant, de -1 (gauche) à 1 (droite) : Q/A, D ou ← → au clavier, stick gauche à la manette. */
+  steer(): number {
+    const k = (this.down.has('KeyD') || this.down.has('ArrowRight') ? 1 : 0) - (this.down.has('KeyA') || this.down.has('ArrowLeft') ? 1 : 0);
+    const s = this.pad.leftStick().x;
+    return Math.abs(k) >= Math.abs(s) ? k : s;
+  }
+
+  /** Frein à main (dérapage) : Espace ou ✕. */
+  handbrake(): boolean {
+    return this.held('jump');
+  }
+
   /** Courir : Maj maintenue au clavier, ou course activée par L3 à la manette. */
   sprinting(): boolean {
     return this.down.has('ShiftLeft') || this.down.has('ShiftRight') || this.padSprint;

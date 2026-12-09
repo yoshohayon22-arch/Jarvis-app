@@ -164,6 +164,38 @@ export class PlayerController {
     });
   }
 
+  /**
+   * Johnny monte en voiture (sa capsule est désactivée : elle ne gêne ni la voiture ni la
+   * caméra) ou en descend.
+   */
+  setDriving(driving: boolean): void {
+    this.collider.setEnabled(!driving);
+    this.velocity.set(0, 0, 0);
+    this.crouching = false;
+    this.running = false;
+  }
+
+  /** Pose Johnny à un endroit précis (sortie de voiture). `y` = hauteur des pieds. */
+  teleport(x: number, y: number, z: number, facing: number): void {
+    this.body.setTranslation({ x, y: y + FEET_OFFSET + 0.05, z }, true);
+    this.body.setNextKinematicTranslation({ x, y: y + FEET_OFFSET + 0.05, z });
+    this.currPos.set(x, y + 0.05, z);
+    this.prevPos.copy(this.currPos);
+    this.renderPosition.copy(this.currPos);
+    this.facing = facing;
+    this.velocity.set(0, 0, 0);
+    this.grounded = false;
+  }
+
+  /** Suit la voiture pendant qu'il conduit (pour la mini-carte, les piétons, la caméra). */
+  followCar(x: number, z: number, yaw: number): void {
+    this.renderPosition.set(x, 0, z);
+    this.currPos.copy(this.renderPosition);
+    this.prevPos.copy(this.renderPosition);
+    // Le modèle de Johnny regarde dans le sens de la voiture (avant = +X local de la voiture).
+    this.facing = yaw + Math.PI / 2;
+  }
+
   /** Renvoie (une seule fois) la vitesse de chute du dernier atterrissage, en m/s. */
   consumeLanding(): number {
     const v = this.landingImpact;

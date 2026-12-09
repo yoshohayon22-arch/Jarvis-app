@@ -172,7 +172,7 @@ Pour les 27 personnages des trios, le modèle est construit directement à parti
 |---|---|
 | 1 — Architecture, écran de choix, styles johnny-02 low-poly, johnny-03 cubique, johnny-09 minimaliste flottant | ✅ validée |
 | 2 — Les 7 autres styles de Johnny (01, 04, 05, 06, 07, 08, 10) | ✅ validée |
-| 3 — Les 9 trios (Johnny, Tony, Harlow) | ✅ livrée, en attente de validation |
+| 3 — Les 9 trios (Johnny, Tony, Harlow) | ✅ validée |
 
 ## 6. Sunset City (la ville)
 
@@ -317,7 +317,7 @@ Commence par le jalon 1 :
 |---|---|---|
 | 1 — Johnny dans la ville | ✅ livré (v2 : manette PS5, « Formes fortes », vue 1re/3e personne) | Voir `README.md` (« Ce qui existe ») |
 | 2 — Ville vivante | ✅ livré | 9 pâtés + ceinture, cycle jour/nuit, néons, 48 piétons, mini-carte et plan, jazz procédural |
-| 3 — Voitures | à faire | |
+| 3 — Voitures | ✅ livré | Voiture de Johnny + 39 voitures garées + 14 dans le trafic ; conduite arcade, dérapages, chocs et dégâts, vol de voiture |
 | 4 — Discrétion | à faire | |
 | 5 — La bijouterie | à faire | |
 | 6 — Police | à faire | |
@@ -327,8 +327,13 @@ Commence par le jalon 1 :
 ### Notes de conception (choix faits pendant le développement)
 
 - Les maquettes `references/` ne sont pas encore dans le dépôt : le design des personnages suit le texte de la section 5.
-- Les actions manette qui n'ont pas encore de système derrière (viser, tirer, changer d'arme, roue de Tony, interagir) sont déjà branchées et affichent un petit message « arrive au jalon N » : le schéma de contrôle est complet dès le jalon 1.
+- Les actions manette qui n'ont pas encore de système derrière (viser, tirer, changer d'arme, roue de Tony) sont déjà branchées et affichent un petit message « arrive au jalon N » : le schéma de contrôle est complet dès le jalon 1.
 - Jalon 2 : le centre-ville est un quadrillage de 3 × 3 pâtés (les 26 bâtiments du jalon 1 sont gardés au centre), complété par un remplissage procédural à graine fixe : la ville est la même à chaque partie.
 - Jalon 2 : musique et ambiance synthétisées par la Web Audio API (compositions originales), pour éviter toute question de licence et garder le jeu sans téléchargement.
 - Jalon 2 : ouvrir le plan de la ville met la simulation en pause.
+- Jalon 3 : **conduite arcade « faite main »** plutôt qu'un vrai véhicule à suspensions Rapier : la voiture est un corps dynamique qui glisse à plat (pas de tonneau, pas de roue coincée dans un trottoir), et le jeu fixe lui-même sa vitesse avant, son adhérence latérale et sa rotation. Résultat : réactions immédiates, dérapages faciles au frein à main (ou en accélérant à fond dans un virage), et les murs arrêtent la voiture normalement grâce à la physique.
+- Jalon 3 : **dégâts visibles mais jamais punitifs** : les chocs cabossent la carrosserie à l'endroit touché, cassent les phares, puis le moteur fume. La voiture roule toujours.
+- Jalon 3 : **trafic sans IA lourde** : les voitures suivent des courbes sur le quadrillage des rues (conduite à droite), ralentissent derrière un obstacle, attendent aux carrefours occupés et klaxonnent si Johnny reste devant elles. Les piétons s'écartent d'un bond devant une voiture qui arrive.
+- Jalon 3 : **R3 / T klaxonne en voiture** (à pied, ces touches font ajuster le chapeau) ; **✕ / Espace = frein à main**.
+- Jalon 3 : on ne peut voler une voiture du trafic que si elle roule au pas (moins de 15 km/h).
 - Personnages : l'ancien modèle unique de Johnny (« Formes fortes » du jalon 1) est remplacé par les styles de la section 5 bis.

@@ -17,7 +17,17 @@ import type { CityPlan, WalkNode } from './CityPlan';
  * Déplacement : ils suivent le réseau des trottoirs (CityPlan.walk), marchent à droite, traversent
  * aux passages piétons, s'arrêtent devant les vitrines, s'écartent de Johnny et le regardent passer.
  * Physique : une capsule cinématique chacun, pour que Johnny ne les traverse pas.
+ * Voitures (jalon 3) : les voitures ne les percutent jamais ; un passant qui voit une voiture
+ * foncer sur lui fait un bond de côté, bras en l'air (cascade cartoon).
  */
+
+/** Une voiture qui roule : position et vitesse au sol. */
+export interface MovingCar {
+  x: number;
+  z: number;
+  vx: number;
+  vz: number;
+}
 
 const COUNT = 48;
 /** Groupe de collision des piétons (la caméra les ignore). */
@@ -40,6 +50,8 @@ interface Ped {
   wait: number;
   waitYaw: number | null;
   startle: number;
+  /** Bond de côté pour éviter une voiture : secondes restantes. */
+  dodge: number;
   torso: TorsoKind;
   scale: number;
   visible: boolean;
@@ -110,6 +122,7 @@ export class Pedestrians {
     armR: new THREE.Object3D(),
   };
   private tmp = new THREE.Vector3();
+  private cars: MovingCar[] = [];
   private toPlayer = new THREE.Vector3();
   private zero = new THREE.Matrix4().makeScale(0, 0, 0);
 
@@ -198,7 +211,7 @@ export class Pedestrians {
       );
       this.peds.push({
         pos, vel: new THREE.Vector3(), yaw: Math.atan2(b.x - a.x, b.z - a.z), speed: 1.05 + rnd() * 0.45,
-        from, to, offset: 0.35 + rnd() * 0.25, phase: rnd() * 10, headYaw: 0, wait: 0, waitYaw: null, startle: 0,
+        from, to, offset: 0.35 + rnd() * 0.25, phase: rnd() * 10, headYaw: 0, wait: 0, waitYaw: null, startle: 0, dodge: 0,
         torso, scale: 0.92 + rnd() * 0.16, visible: true, rank: rnd(), body: rb, slot,
       });
     }
@@ -210,7 +223,8 @@ export class Pedestrians {
     return this.peds.filter((p) => p.visible).length;
   }
 
-  update(dt: number, player: THREE.Vector3, night: number): void {
+  update(dt: number, player: THREE.Vector3, night: number, cars: MovingCar[] = []): void {
+    this.cars = cars;
     // La nuit, une partie des passants rentre chez soi (on ne les fait disparaître que loin de Johnny).
     const density = THREE.MathUtils.lerp(1, 0.4, night);
     for (const p of this.peds) {
@@ -271,8 +285,14 @@ export class Pedestrians {
     }
     p.startle = Math.max(0, p.startle - dt);
 
+    // Une voiture fonce droit sur nous ? On saute de côté.
+    if (p.dodge <= 0) this.watchCars(p);
     let moving = false;
-    if (p.wait > 0) {
+    if (p.dodge > 0) {
+      p.dodge -= dt;
+      p.vel.multiplyScalar(Math.exp(-2.5 * dt));
+      moving = true;
+    } else if (p.wait > 0) {
       p.wait -= dt;
       p.vel.multiplyScalar(Math.exp(-8 * dt));
       if (p.waitYaw !== null) p.yaw = turn(p.yaw, p.waitYaw, 4 * dt);
@@ -308,6 +328,8 @@ export class Pedestrians {
 
     p.pos.addScaledVector(p.vel, dt);
     p.pos.y = LAYOUT.curbHeight * (this.plan.isRoad(p.pos.x, p.pos.z) ? 0 : 1);
+    // Petit saut pendant l'esquive.
+    if (p.dodge > 0) p.pos.y += Math.sin(Math.min(1, (0.75 - p.dodge) / 0.45) * Math.PI) * 0.45 * (p.dodge < 0.75 ? 1 : 0);
     const speed = Math.hypot(p.vel.x, p.vel.z);
     if (moving && speed > 0.2) p.yaw = turn(p.yaw, Math.atan2(p.vel.x, p.vel.z), 6 * dt);
     p.phase += speed * dt * 5.2;
@@ -321,6 +343,35 @@ export class Pedestrians {
     p.headYaw += (look - p.headYaw) * (1 - Math.exp(-5 * dt));
 
     p.body.setNextKinematicTranslation({ x: p.pos.x, y: p.pos.y + 0.85, z: p.pos.z });
+  }
+
+  /**
+   * Regarde les voitures proches : si l'une d'elles va passer à moins de 2 m dans la seconde
+   * qui vient, on bondit perpendiculairement à sa trajectoire, du côté où l'on se trouve déjà.
+   */
+  private watchCars(p: Ped): void {
+    for (const c of this.cars) {
+      const rx = p.pos.x - c.x;
+      const rz = p.pos.z - c.z;
+      const v2 = c.vx * c.vx + c.vz * c.vz;
+      if (v2 < 9 || rx * rx + rz * rz > 400) continue;
+      // Moment où la voiture passera au plus près, et distance à ce moment-là.
+      const t = (rx * c.vx + rz * c.vz) / v2;
+      if (t < 0 || t > 1.1) continue;
+      const cx = rx - c.vx * t;
+      const cz = rz - c.vz * t;
+      if (cx * cx + cz * cz > 2.4 * 2.4) continue;
+      const v = Math.sqrt(v2);
+      // Côté de la trajectoire où l'on est (ou un côté au hasard si on est pile dessus).
+      let side = Math.sign(-c.vz * rx + c.vx * rz) || (rnd() < 0.5 ? -1 : 1);
+      if (Math.abs(-c.vz * rx + c.vx * rz) / v < 0.2) side = rnd() < 0.5 ? -1 : 1;
+      p.vel.set((-c.vz / v) * side * 6.5, 0, (c.vx / v) * side * 6.5);
+      p.dodge = 0.75;
+      p.startle = 0.7;
+      p.wait = 0.9;
+      p.waitYaw = Math.atan2(-rx, -rz);
+      return;
+    }
   }
 
   /** Les passants ne se marchent pas dessus. */

@@ -19,13 +19,24 @@ import { GLOW_LAYER } from '../world/NightLights';
 import { AudioSystem } from './Audio';
 import { StyleSelect } from '../ui/StyleSelect';
 import { findStyle } from '../characters/styles';
+import RAPIER from '@dimforge/rapier3d-compat';
+import { Vehicles } from '../vehicles/Vehicles';
+import type { Vehicle, DriveInput } from '../vehicles/Vehicle';
+import type { MovingCar } from '../world/Pedestrians';
+import { CAR_MARKER } from '../ui/MiniMap';
+
+/** Forme de test « Johnny tient-il ici ? » pour la sortie de voiture. */
+const EXIT_SHAPE = new RAPIER.Capsule(0.55, 0.3);
+/** Tout sauf les piétons (ils s'écartent tout seuls). */
+const EXIT_GROUPS = 0xfffffffd;
 
 /**
  * Chef d'orchestre : crée les systèmes et fait tourner la boucle de jeu.
  *  - physique et déplacements à pas fixe (1/60 s) → comportement identique à 30 ou 144 i/s ;
  *  - rendu à chaque image, avec interpolation entre deux pas physiques ;
  *  - menu pause (Options / Échap) et plan de la ville (M / pavé tactile) qui figent la simulation ;
- *  - cycle jour/nuit, piétons, mini-carte, musique et ambiance sonore (jalon 2).
+ *  - cycle jour/nuit, piétons, mini-carte, musique et ambiance sonore (jalon 2) ;
+ *  - voitures : monter / descendre, conduite arcade, trafic, chocs et dégâts (jalon 3).
  */
 export class Game {
   readonly scene = new THREE.Scene();
@@ -40,6 +51,7 @@ export class Game {
   readonly pedestrians: Pedestrians;
   readonly minimap: MiniMap;
   readonly audio = new AudioSystem();
+  readonly vehicles: Vehicles;
   /** Écran « Choisis ton style » (premier lancement, puis menu pause › Apparence). */
   readonly styleSelect: StyleSelect;
   private sky: Sky;
@@ -52,6 +64,11 @@ export class Game {
   /** Distance parcourue depuis le dernier bruit de pas. */
   private stride = 0;
   private soundHintShown = false;
+  /** Voiture devant laquelle Johnny se tient (invitation « monter »). */
+  private enterable: Vehicle | null = null;
+  private driveInput: DriveInput = { throttle: 0, brake: 0, steer: 0, handbrake: false };
+  private movingCars: MovingCar[] = [];
+  private lastPrompt = '';
 
   constructor(container: HTMLElement, readonly physics: Physics, private readonly hud: HUD) {
     this.renderer = new ToonRenderer(container);
@@ -66,6 +83,7 @@ export class Game {
     this.time = new TimeOfDay(this.sky, this.lighting, this.scene, this.city);
     this.pedestrians = new Pedestrians(this.scene, physics, this.city.plan);
     this.minimap = new MiniMap(hud.root, this.city);
+    this.vehicles = new Vehicles(this.scene, physics, this.city);
 
     this.player = new PlayerController(physics, new THREE.Vector3(SPAWN.x, 0.15, SPAWN.z), this.settings.data.characterStyle);
     this.scene.add(this.player.model.root);
@@ -152,6 +170,7 @@ export class Game {
 
   /** Rend une image sans démarrer la boucle (derrière l'affiche-titre). */
   renderOnce(): void {
+    this.vehicles.update(0, 1, this.player.position);
     this.pedestrians.update(0, this.player.position, this.time.night);
     this.camera.update(1 / 60, this.player.position, this.player.model.cameraHeights(), { yaw: 0, pitch: 0, zoom: 0 });
     this.sky.follow(this.camera.camera);
@@ -220,6 +239,7 @@ export class Game {
   private setMapOpen(open: boolean): void {
     if (open === this.minimap.isOpen) return;
     if (open) {
+      this.silenceCar();
       this.minimap.open();
       this.input.releasePointerLock();
     } else {
@@ -234,6 +254,7 @@ export class Game {
     if (this.paused === paused) return;
     this.paused = paused;
     if (paused) {
+      this.silenceCar();
       this.pause.show();
       this.input.releasePointerLock();
     } else {
@@ -255,10 +276,128 @@ export class Game {
   /** Actions de la manette déjà branchées mais dont le système arrive plus tard. */
   private comingSoon(): void {
     const i = this.input;
-    if (i.pressed('interact')) this.hud.toast('Interagir / monter en voiture : arrive au <b>jalon 3</b> (voitures)');
     if (i.pressed('crewWheel')) this.hud.toast('Roue de commandes de Tony : arrive avec <b>la bijouterie</b> (jalon 5)');
     if (i.pressed('aim') || i.pressed('shoot') || i.pressed('weaponPrev') || i.pressed('weaponNext')) {
       this.hud.toast('Armes : Johnny les prendra au mur d\'armes de la planque (<b>jalon 7</b>)');
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Voitures                                                            */
+  /* ------------------------------------------------------------------ */
+
+  get driving(): boolean {
+    return this.vehicles.driven !== null;
+  }
+
+  /** Coupe moteur, crissement et klaxon (pause, plan de la ville). */
+  private silenceCar(): void {
+    this.audio.setEngine(false, 0, 0);
+    this.audio.setSkid(0);
+    this.audio.setHorn(false);
+  }
+
+  /** Johnny monte dans une voiture (la sienne, une garée ou une du trafic : on vole le conducteur). */
+  private enterCar(v: Vehicle): void {
+    const stolen = v.mode === 'traffic';
+    this.vehicles.enter(v);
+    this.player.setDriving(true);
+    this.camera.setIgnoredCollider(v.collider);
+    this.audio.door();
+    this.input.rumble(0.2, 0.4, 80);
+    this.hud.setDriving(true);
+    this.hud.setPrompt('');
+    this.lastPrompt = '';
+    this.enterable = null;
+    if (stolen) this.hud.toast('Voiture <b>empruntée</b> — le conducteur file à pied !');
+    else if (v === this.vehicles.johnnysCar) this.hud.toast('Ta <b>vieille copine</b> démarre au quart de tour');
+  }
+
+  /** Johnny descend : on cherche une place libre à côté de la portière. */
+  private exitCar(): void {
+    const car = this.vehicles.driven!;
+    const world = this.physics.world;
+    const rot = { x: 0, y: 0, z: 0, w: 1 };
+    const isFree = (x: number, z: number) =>
+      world.intersectionWithShape({ x, y: 1.05, z }, rot, EXIT_SHAPE, undefined, EXIT_GROUPS, undefined, car.body) === null;
+    const spot = this.vehicles.exit(isFree);
+    const onRoof = spot.x === car.renderPos.x && spot.z === car.renderPos.z;
+    this.player.teleport(spot.x, onRoof ? 1.9 : 0.15, spot.z, spot.facing);
+    this.player.setDriving(false);
+    this.camera.setIgnoredCollider(this.player.collider);
+    this.camera.resetFov();
+    this.silenceCar();
+    this.audio.door();
+    this.hud.setDriving(false);
+  }
+
+  /** Commandes de conduite lues à la manette ou au clavier. */
+  private readDrive(): DriveInput {
+    const i = this.input;
+    const d = this.driveInput;
+    d.throttle = i.throttle();
+    d.brake = i.brake();
+    d.steer = i.steer();
+    d.handbrake = i.handbrake();
+    return d;
+  }
+
+  /** Klaxon d'une voiture du trafic : volume selon la distance, gauche/droite selon la caméra. */
+  private honkAt(x: number, z: number): void {
+    const cam = this.camera.camera.position;
+    const dx = x - cam.x;
+    const dz = z - cam.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist > 70) return;
+    const f = this.camera.forward();
+    // Droite de la caméra = (-f.z, f.x) dans le plan.
+    const pan = dist > 0.01 ? THREE.MathUtils.clamp((dx * -f.z + dz * f.x) / dist, -1, 1) : 0;
+    this.audio.honk(dist, pan);
+  }
+
+  /** Chocs de ce pas : son, vibration, et petit secouement si c'est Johnny. */
+  private handleImpacts(): void {
+    const cam = this.camera.camera.position;
+    for (const e of this.vehicles.afterStep(CONFIG.fixedStep)) {
+      if (e.mine) {
+        this.audio.crash(e.strength, 0);
+        const k = Math.min(1, e.strength / 14);
+        this.input.rumble(0.3 + k * 0.7, 0.5 + k * 0.5, 120 + k * 200);
+      } else {
+        const dist = Math.hypot(e.x - cam.x, e.z - cam.z);
+        if (dist < 60) this.audio.crash(e.strength * 0.7, dist);
+      }
+    }
+  }
+
+  /** Invitation « monter » quand Johnny est près d'une voiture. */
+  private updatePrompt(): void {
+    let html = '';
+    const v = this.enterable;
+    if (v) {
+      const key = this.input.lastDevice === 'gamepad' ? '<b class="k">□</b>' : '<b class="k">E</b>';
+      const what = v === this.vehicles.johnnysCar ? 'Monter dans <b>ta voiture</b>'
+        : v.mode === 'traffic' ? '<b>Voler</b> cette voiture' : 'Monter dans la voiture';
+      html = `${key} ${what}`;
+    }
+    if (html !== this.lastPrompt) {
+      this.lastPrompt = html;
+      this.hud.setPrompt(html);
+    }
+  }
+
+  /** Points de la mini-carte : la voiture de Johnny (s'il n'est pas dedans) et le trafic proche. */
+  private updateMapCars(): void {
+    const mine = this.vehicles.johnnysCar;
+    this.minimap.markers.length = 0;
+    if (this.vehicles.driven !== mine) {
+      this.minimap.markers.push({ x: mine.renderPos.x, z: mine.renderPos.z, ...CAR_MARKER });
+    }
+    const dots = this.minimap.carDots;
+    dots.length = 0;
+    for (const v of this.vehicles.all) {
+      if (v === mine || v === this.vehicles.driven) continue;
+      dots.push({ x: v.renderPos.x, z: v.renderPos.z });
     }
   }
 
@@ -324,39 +463,77 @@ export class Game {
       this.applySettings();
     }
     if (input.pressed('fps')) this.hud.toggleFps();
-    if (input.pressed('hatTip')) this.player.model.tipHat();
     if (input.pressed('toggleView')) this.toggleView();
     this.comingSoon();
-    this.player.handleInput(input);
+
+    // Monter / descendre (□ / E).
+    if (input.pressed('interact')) {
+      if (this.driving) this.exitCar();
+      else if (this.enterable) this.enterCar(this.enterable);
+    }
+    const car = this.vehicles.driven;
+    if (!car) {
+      if (input.pressed('hatTip')) this.player.model.tipHat();
+      this.player.handleInput(input);
+    } else {
+      // En voiture, ▲ / H klaxonne.
+      this.audio.setHorn(input.held('hatTip'));
+    }
 
     // Simulation à pas fixe.
     const firstPerson = this.camera.mode === 'first';
+    const drive = car ? this.readDrive() : null;
+    const peds = (fn: (x: number, z: number) => void) => this.pedestrians.forEachVisible(fn);
+    const honk = (x: number, z: number) => this.honkAt(x, z);
     this.accumulator += dt;
     const step = CONFIG.fixedStep;
     let steps = 0;
     while (this.accumulator >= step && steps < 5) {
-      this.player.fixedUpdate(step, input, this.camera.forward(), firstPerson ? this.camera.facingYaw() : null);
+      if (!car) this.player.fixedUpdate(step, input, this.camera.forward(), firstPerson ? this.camera.facingYaw() : null);
+      this.vehicles.fixedUpdate(step, drive, car ? null : this.player.position, peds, honk);
       this.physics.step(step);
+      this.handleImpacts();
       this.accumulator -= step;
       steps++;
     }
     if (steps === 5) this.accumulator = 0; // on ne rattrape pas un gros retard (onglet en pause)
+    const alpha = this.accumulator / step;
 
-    // Vibration à l'atterrissage, proportionnelle à la chute.
-    const impact = this.player.consumeLanding();
-    if (impact > 7) this.input.rumble(Math.min(1, (impact - 6) / 8), 0.2, 90);
-    if (impact > 3) this.audio.land(impact);
+    let facing: number;
+    if (car) {
+      this.vehicles.update(dt, alpha, this.camera.camera.position);
+      this.player.followCar(car.renderPos.x, car.renderPos.z, car.renderYaw);
+      this.camera.updateVehicle(dt, car.renderPos, car.renderYaw, car.forwardSpeed, input.consumeLook(dt));
+      this.player.model.root.visible = false;
+      this.audio.setEngine(true, Math.abs(car.forwardSpeed), drive!.throttle);
+      this.audio.setSkid(Math.abs(car.forwardSpeed) > 3 ? THREE.MathUtils.clamp((car.slip - 3) / 6, 0, 1) : 0);
+      this.hud.setSpeed(Math.abs(car.forwardSpeed) * 3.6);
+      facing = car.renderYaw + Math.PI / 2;
+    } else {
+      // Vibration à l'atterrissage, proportionnelle à la chute.
+      const impact = this.player.consumeLanding();
+      if (impact > 7) this.input.rumble(Math.min(1, (impact - 6) / 8), 0.2, 90);
+      if (impact > 3) this.audio.land(impact);
 
-    this.player.update(dt, this.accumulator / step);
-    this.camera.update(dt, this.player.position, this.player.model.cameraHeights(), input.consumeLook(dt));
-    // En vue subjective, on cache Johnny (sinon la caméra est dans sa tête).
-    this.player.model.root.visible = this.camera.firstPersonBlend < 0.6;
+      this.player.update(dt, alpha);
+      this.camera.update(dt, this.player.position, this.player.model.cameraHeights(), input.consumeLook(dt));
+      // En vue subjective, on cache Johnny (sinon la caméra est dans sa tête).
+      this.player.model.root.visible = this.camera.firstPersonBlend < 0.6;
+      this.vehicles.update(dt, alpha, this.camera.camera.position);
+      this.footsteps(dt);
+      facing = this.player.facing;
+      this.enterable = this.vehicles.nearestEnterable(this.player.position);
+    }
+    this.updatePrompt();
     this.sky.follow(this.camera.camera);
     this.lighting.follow(this.player.position);
     this.city.update(dt, this.elapsed);
-    this.pedestrians.update(dt, this.player.position, this.time.night);
-    this.footsteps(dt);
-    this.minimap.update(this.player.position, this.player.facing, this.camera.forward(), this.time.label, this.time.night);
+    const moving = this.movingCars;
+    moving.length = 0;
+    this.vehicles.forEachMoving((x, z, vx, vz) => moving.push({ x, z, vx, vz }));
+    this.pedestrians.update(dt, this.player.position, this.time.night, moving);
+    this.updateMapCars();
+    this.minimap.update(this.player.position, facing, this.camera.forward(), this.time.label, this.time.night);
 
     this.renderer.render(this.scene, this.camera.camera);
     const info = this.renderer.renderer.info.render;

@@ -7,6 +7,8 @@
  *    Le jour : un swing enlevé en fa majeur. La nuit : un blues lent en ré mineur, plus feutré.
  *  - Ambiance : rumeur de la ville, oiseaux le jour, grillons la nuit, klaxon lointain.
  *  - Bruitages : talons de Johnny sur le trottoir, réception de saut, clics du menu.
+ *  - Voitures (jalon 3) : moteur avec passages de vitesses, crissement des pneus, chocs de tôle,
+ *    klaxon de Johnny, klaxons du trafic (plus faibles avec la distance), portière.
  *
  * Les navigateurs interdisent de jouer du son avant une action du joueur (clic ou touche) :
  * le moteur audio ne démarre qu'à ce moment-là (`unlock`).
@@ -68,6 +70,7 @@ const NIGHT_TUNE: Tune = {
 };
 
 const midiToHz = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
+const THREE_clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 export class AudioSystem {
   private ctx: AudioContext | null = null;
@@ -100,6 +103,10 @@ export class AudioSystem {
   private nextHorn = 0;
   private humTarget = 0.1;
   private seed = 31337;
+  // Voiture de Johnny (sons continus, créés à la première utilisation).
+  private engine: { oscA: OscillatorNode; oscB: OscillatorNode; filter: BiquadFilterNode; gain: GainNode } | null = null;
+  private skid: { filter: BiquadFilterNode; gain: GainNode } | null = null;
+  private hornVoice: { gain: GainNode } | null = null;
 
   /** Vrai une fois le son démarré. */
   get running(): boolean {
@@ -204,6 +211,184 @@ export class AudioSystem {
     lp.type = 'lowpass';
     lp.frequency.value = 900;
     n.connect(lp).connect(this.env(t, v * 0.6, 0.002, 0.12)).connect(this.sfxBus);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Voitures                                                            */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * Moteur de la voiture de Johnny. `speed` en m/s (signée), `throttle` de 0 à 1.
+   * Le régime monte dans chaque rapport puis retombe au passage de la vitesse suivante :
+   * c'est ce « vroum… vroum » qui donne la sensation d'une boîte de vitesses.
+   */
+  setEngine(on: boolean, speed: number, throttle: number): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    if (!this.engine) {
+      if (!on) return;
+      const oscA = ctx.createOscillator();
+      oscA.type = 'sawtooth';
+      const oscB = ctx.createOscillator();
+      oscB.type = 'square';
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.Q.value = 2.5;
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      const mixB = ctx.createGain();
+      mixB.gain.value = 0.35;
+      oscA.connect(filter);
+      oscB.connect(mixB).connect(filter);
+      filter.connect(gain).connect(this.sfxBus);
+      oscA.start();
+      oscB.start();
+      this.engine = { oscA, oscB, filter, gain };
+    }
+    const t = ctx.currentTime;
+    const v = Math.abs(speed);
+    const gears = [0, 7, 13.5, 20, 26.5, 40];
+    let g = 0;
+    while (g < gears.length - 2 && v > gears[g + 1]) g++;
+    const inGear = THREE_clamp((v - gears[g]) / (gears[g + 1] - gears[g]), 0, 1);
+    const rpm = 0.22 + inGear * 0.7 + throttle * 0.08;
+    const f = 34 + rpm * 92;
+    const e = this.engine;
+    e.oscA.frequency.setTargetAtTime(f, t, 0.06);
+    e.oscB.frequency.setTargetAtTime(f * 0.5, t, 0.06);
+    e.filter.frequency.setTargetAtTime(260 + rpm * 700 + throttle * 900, t, 0.08);
+    e.gain.gain.setTargetAtTime(on ? 0.05 + throttle * 0.05 + rpm * 0.02 : 0, t, on ? 0.1 : 0.25);
+  }
+
+  /** Crissement des pneus : `amount` de 0 (rien) à 1 (gros dérapage). */
+  setSkid(amount: number): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    if (!this.skid) {
+      if (amount <= 0) return;
+      const src = ctx.createBufferSource();
+      src.buffer = this.noise;
+      src.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 2200;
+      filter.Q.value = 6;
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      src.connect(filter).connect(gain).connect(this.sfxBus);
+      src.start();
+      this.skid = { filter, gain };
+    }
+    const t = ctx.currentTime;
+    const a = THREE_clamp(amount, 0, 1);
+    this.skid.gain.gain.setTargetAtTime(a * 0.09, t, 0.05);
+    this.skid.filter.frequency.setTargetAtTime(1900 + a * 900 + this.rnd() * 150, t, 0.05);
+  }
+
+  /** Choc de tôle : coup sourd + bruit de carrosserie + petits tintements métalliques. */
+  crash(strength: number, distance = 0): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    const v = Math.min(0.55, 0.08 + strength * 0.03) / (1 + distance * 0.08);
+    if (v < 0.01) return;
+    const o = ctx.createOscillator();
+    o.frequency.setValueAtTime(95, t);
+    o.frequency.exponentialRampToValueAtTime(38, t + 0.25);
+    o.connect(this.env(t, v, 0.003, 0.28)).connect(this.sfxBus);
+    o.start(t);
+    o.stop(t + 0.35);
+    const n = this.noiseSource(t, 0.35);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 900 + this.rnd() * 500;
+    bp.Q.value = 0.8;
+    n.connect(bp).connect(this.env(t, v * 0.9, 0.002, 0.22)).connect(this.sfxBus);
+    for (let i = 0; i < 3; i++) {
+      const s = t + 0.01 + this.rnd() * 0.08;
+      const p = ctx.createOscillator();
+      p.type = 'triangle';
+      p.frequency.value = 1400 + this.rnd() * 2200;
+      p.connect(this.env(s, v * 0.18, 0.001, 0.12 + this.rnd() * 0.15)).connect(this.sfxBus);
+      p.start(s);
+      p.stop(s + 0.35);
+    }
+  }
+
+  /** Klaxon de Johnny : sonne tant que le bouton est tenu (deux notes, façon années 60). */
+  setHorn(on: boolean): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    if (!this.hornVoice) {
+      if (!on) return;
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1600;
+      lp.connect(gain).connect(this.sfxBus);
+      for (const f of [311, 392]) {
+        const o = ctx.createOscillator();
+        o.type = 'square';
+        o.frequency.value = f;
+        o.connect(lp);
+        o.start();
+      }
+      this.hornVoice = { gain };
+    }
+    this.hornVoice.gain.gain.setTargetAtTime(on ? 0.07 : 0, ctx.currentTime, on ? 0.015 : 0.03);
+  }
+
+  /** Coup de klaxon d'une voiture du trafic, à `distance` mètres (gauche/droite : `pan`). */
+  honk(distance: number, pan: number): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const vol = 0.09 / (1 + distance * 0.06);
+    if (vol < 0.006) return;
+    const t = ctx.currentTime;
+    const p = ctx.createStereoPanner();
+    p.pan.value = THREE_clamp(pan, -0.9, 0.9);
+    p.connect(this.sfxBus);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1200;
+    const g = ctx.createGain();
+    // « Pouet-pouet » : deux coups brefs.
+    g.gain.setValueAtTime(0.0001, t);
+    for (const [s, e] of [[0, 0.16], [0.24, 0.5]]) {
+      g.gain.setValueAtTime(0.0001, t + s);
+      g.gain.exponentialRampToValueAtTime(vol, t + s + 0.02);
+      g.gain.setValueAtTime(vol, t + e - 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + e);
+    }
+    lp.connect(g).connect(p);
+    const base = 330 + this.rnd() * 80;
+    for (const f of [base, base * 1.26]) {
+      const o = ctx.createOscillator();
+      o.type = 'square';
+      o.frequency.value = f;
+      o.connect(lp);
+      o.start(t);
+      o.stop(t + 0.55);
+    }
+  }
+
+  /** Portière qui claque. */
+  door(): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.frequency.setValueAtTime(160, t);
+    o.frequency.exponentialRampToValueAtTime(60, t + 0.09);
+    o.connect(this.env(t, 0.22, 0.002, 0.1)).connect(this.sfxBus);
+    o.start(t);
+    o.stop(t + 0.15);
+    const n = this.noiseSource(t, 0.08);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 2500;
+    n.connect(lp).connect(this.env(t, 0.12, 0.001, 0.05)).connect(this.sfxBus);
   }
 
   /** Petit « tic » de navigation dans les menus. */

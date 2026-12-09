@@ -14,6 +14,7 @@ import type { Device, Input } from '../core/Input';
 /** Lignes de l'aide : [ce que ça fait, touches clavier, boutons manette]. */
 const HELP_ROWS: [string, string, string][] = [
   ['Se déplacer', key('ZQSD') + ' ' + key('WASD'), pad('lstick')],
+  ['Monter en voiture', key('E'), pad('square')],
   ['Caméra', key('Souris'), pad('rstick')],
   ['Courir', key('Maj'), pad('L3') + ' <small>(clic)</small>'],
   ['Sauter', key('Espace'), pad('cross')],
@@ -24,6 +25,23 @@ const HELP_ROWS: [string, string, string][] = [
   ['Pause / réglages', key('Échap') + ' ' + key('P'), pad('options')],
   ["Masquer l'aide", key('H'), pad('create')],
 ];
+
+/** Aide en voiture (jalon 3). */
+const CAR_ROWS: [string, string, string][] = [
+  ['Accélérer', key('Z') + ' ' + key('W'), pad('R2')],
+  ['Freiner / reculer', key('S'), pad('L2')],
+  ['Tourner', key('Q') + key('D') + ' ' + key('A') + key('D'), pad('lstick')],
+  ['Frein à main (dérapage)', key('Espace'), pad('cross')],
+  ['Klaxon', key('T'), pad('R3')],
+  ['Caméra', key('Souris'), pad('rstick')],
+  ['Vue poursuite / capot', key('V'), pad('triangle')],
+  ['Descendre', key('E'), pad('square')],
+  ['Plan de la ville', key('M'), pad('touchpad')],
+  ['Pause / réglages', key('Échap') + ' ' + key('P'), pad('options')],
+];
+
+const rows = (list: [string, string, string][]) =>
+  list.map(([label, kb, gp]) => `<div class="row"><span class="what">${label}</span><span class="how">${hint(kb, gp)}</span></div>`).join('');
 
 export class HUD {
   readonly root: HTMLElement;
@@ -41,6 +59,13 @@ export class HUD {
   private lastToastTime = 0;
   private pointerLocked = false;
   private device: Device = 'keyboard';
+  private speedo!: HTMLElement;
+  private speedoNum!: HTMLElement;
+  private needle!: HTMLElement;
+  private prompt!: HTMLElement;
+  private promptHtml = '';
+  private helpMode: 'foot' | 'car' = 'foot';
+  private shownSpeed = -1;
 
   constructor(container: HTMLElement) {
     this.root = container;
@@ -57,14 +82,18 @@ export class HUD {
           <div class="poster-tag">Le braquage, c'est un art.</div>
           <button class="play" id="play">Jouer</button>
           <div class="poster-press">${hint('Cliquer ou ' + key('Entrée'), 'Appuyer sur ' + pad('cross'))}</div>
-          <div class="poster-note">Jalon 2 · Ville vivante · Clavier-souris ou manette PS5 · Avec le son 🎷</div>
+          <div class="poster-note">Jalon 3 · Voitures · Clavier-souris ou manette PS5 · Avec le son 🎷</div>
         </div>
       </div>
       <div class="hud hidden" id="hud">
         <div class="logo">SUNSET<span>CITY</span></div>
-        <div class="help" id="help">
-          ${HELP_ROWS.map(([label, kb, gp]) => `<div class="row"><span class="what">${label}</span><span class="how">${hint(kb, gp)}</span></div>`).join('')}
+        <div class="help" id="help">${rows(HELP_ROWS)}</div>
+        <div class="speedo hidden" id="speedo">
+          <div class="speedo-dial"></div><div class="speedo-red"></div>
+          <div class="speedo-num">0</div><div class="speedo-unit">KM/H</div>
+          <div class="speedo-needle"></div><div class="speedo-hub"></div>
         </div>
+        <div class="prompt hidden" id="prompt"></div>
         <div class="fps hidden" id="fps"></div>
         <div class="crosshint hidden" id="lockhint">Cliquer pour reprendre le contrôle de la caméra</div>
       </div>
@@ -78,6 +107,37 @@ export class HUD {
     this.toasts = this.root.querySelector('#toasts')!;
     this.padBadge = this.root.querySelector('#pad-badge')!;
     this.lockHint = this.root.querySelector('#lockhint')!;
+    this.speedo = this.root.querySelector('#speedo')!;
+    this.speedoNum = this.root.querySelector('.speedo-num')!;
+    this.needle = this.root.querySelector('.speedo-needle')!;
+    this.prompt = this.root.querySelector('#prompt')!;
+  }
+
+  /** Aide « à pied » ou « en voiture », et compteur de vitesse. */
+  setDriving(driving: boolean): void {
+    const mode = driving ? 'car' : 'foot';
+    if (mode === this.helpMode) return;
+    this.helpMode = mode;
+    this.help.innerHTML = rows(driving ? CAR_ROWS : HELP_ROWS);
+    this.speedo.classList.toggle('hidden', !driving);
+  }
+
+  /** Compteur : `kmh` de 0 à 120 (l'aiguille balaie 180°). */
+  setSpeed(kmh: number): void {
+    const v = Math.round(Math.abs(kmh));
+    if (v === this.shownSpeed) return;
+    this.shownSpeed = v;
+    this.speedoNum.textContent = String(v);
+    const a = -90 + Math.min(1, v / 120) * 180;
+    this.needle.style.transform = `rotate(${a}deg)`;
+  }
+
+  /** Invitation contextuelle (« □ Monter dans la voiture »), ou rien si `html` est vide. */
+  setPrompt(html: string): void {
+    if (html === this.promptHtml) return;
+    this.promptHtml = html;
+    this.prompt.classList.toggle('hidden', !html);
+    if (html) this.prompt.innerHTML = html;
   }
 
   setLoadingText(text: string): void {

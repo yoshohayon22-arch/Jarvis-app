@@ -36,10 +36,23 @@ Le jeu se joue entièrement au clavier-souris **ou** à la manette PS5 (DualSens
 | Menu pause et réglages | Échap ou P | Options |
 | Afficher / masquer l'aide | H | Create |
 | Images par seconde | F3 | — |
-| Interagir / monter en voiture | E | □ — *jalon 3* |
+| Monter / descendre de voiture | E | □ |
 | Plan de la ville (ouvrir / fermer) | M (ou Échap pour fermer) | Pavé tactile (ou ○ pour fermer) |
 | Viser · tirer · changer d'arme | clic droit · clic gauche · 1 / 2 | L2 · R2 · L1 / R1 — *jalon 7* |
 | Roue de commandes de Tony | Tab | Croix directionnelle — *jalon 5* |
+
+**En voiture**
+
+| Action | Clavier-souris | Manette PS5 |
+|---|---|---|
+| Accélérer | Z (AZERTY) / W (QWERTY) ou ↑ | R2 (analogique) |
+| Freiner, puis reculer | S ou ↓ | L2 (analogique) |
+| Tourner | Q / D (AZERTY) ou A / D (QWERTY) ou ← → | Stick gauche |
+| Frein à main (dérapage) | Espace | ✕ |
+| Klaxon | T | R3 |
+| Caméra (se recentre toute seule) | Souris | Stick droit |
+| Vue poursuite / vue capot | V | △ |
+| Descendre | E | □ |
 
 ZQSD et WASD marchent sans réglage : le jeu lit la *position* des touches, pas la lettre.
 
@@ -51,7 +64,7 @@ ZQSD et WASD marchent sans réglage : le jeu lit la *position* des touches, pas 
 
 **Le son** démarre au premier clic ou à la première touche du clavier (règle des navigateurs). Si vous lancez la partie à la manette, un message vous le rappelle.
 
-Les vibrations fonctionnent dans Chrome et Edge (pas encore dans Safari ni Firefox) : à l'atterrissage d'un grand saut pour l'instant, puis pendant les tirs, les chocs en voiture et les alarmes aux jalons suivants.
+Les vibrations fonctionnent dans Chrome et Edge (pas encore dans Safari ni Firefox) : à l'atterrissage d'un grand saut pour l'instant, les chocs en voiture, puis pendant les tirs et les alarmes aux jalons suivants.
 
 ## Ce qui existe
 
@@ -92,7 +105,9 @@ src/
   characters/             personnages : squelette commun (Rig), animations (Animator),
                           modèle interchangeable (CharacterModel), un fichier par style (styles/)
   player/                 Johnny : contrôleur de déplacement
-  vehicles/               modèle de voiture vintage (conduisible au jalon 3)
+  vehicles/               voitures : modèle vintage (VintageCarModel), conduite et dégâts
+                          (Vehicle), trafic (Traffic), fumée et faisceaux des phares
+                          (CarEffects), gestionnaire (Vehicles)
   ui/                     interface HTML/CSS (chargement, affiche, HUD, menu pause, mini-carte,
                           choix du style, icônes PS)
   data/                   palette, réglages, plan du centre-ville
@@ -101,6 +116,15 @@ src/
 Les dossiers `police/`, `heists/`, `missions/` et `crew/` prévus par le game design seront créés aux jalons concernés.
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
+
+### Voitures (jalon 3)
+
+- **La voiture de Johnny** (bleu nuit, toit crème, bande moutarde) est garée devant la planque, à quelques pas du départ ; elle apparaît en 🚗 doré sur la mini-carte quand il n'est pas dedans.
+- **Toutes les voitures se prennent** : les 39 voitures garées, et les 14 du trafic si elles roulent au pas (« Voler cette voiture » : le conducteur s'enfuit).
+- **Conduite arcade** : accélération franche, dérapage au frein à main ou en accélérant à fond dans un virage, fumée blanche aux roues, compteur de vitesse, caméra de poursuite qui recule et élargit le champ avec la vitesse, vue capot.
+- **Dégâts visibles, jamais punitifs** : tôle cabossée là où on a tapé, phares qui sautent, fumée sous le capot quand la voiture a beaucoup souffert. Les voitures du trafic percutées se cabossent aussi et leur conducteur reste sonné.
+- **Trafic** : 14 voitures qui roulent à droite, tournent aux carrefours, attendent leur tour, freinent derrière un obstacle et klaxonnent si on leur barre la route. Phares allumés la nuit.
+- **Sons synthétisés** : moteur avec passage des vitesses, crissement de pneus, chocs, klaxon deux tons, portières, klaxons du trafic placés gauche/droite.
 
 ### Choix techniques
 

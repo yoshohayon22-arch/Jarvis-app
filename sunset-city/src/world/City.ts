@@ -4,7 +4,7 @@ import { asphaltTexture, tileTexture } from '../core/CanvasTextures';
 import { StaticBatcher } from '../core/StaticBatcher';
 import type { Physics } from '../core/Physics';
 import { PALETTE } from '../data/palette';
-import { BUILDINGS, CLEAR_ZONES, LAYOUT, PARKED_CAR_COLORS } from '../data/downtown';
+import { BUILDINGS, CLEAR_ZONES, LAYOUT } from '../data/downtown';
 import { buildBuilding, type BuildContext, type BuildingDef } from './Buildings';
 import { WindowCollector } from './Windows';
 import { SignAtlas } from './SignAtlas';
@@ -16,7 +16,6 @@ import {
   addPalms, addStreetLamps, createBench, createCrate, createDumpster,
   createHydrant, createMailbox, createTrafficLight, createTrashCan, type Placement,
 } from './Props';
-import { createVintageCar, CAR_HALF_EXTENTS } from '../vehicles/VintageCarModel';
 
 let seed = 2024;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -30,6 +29,11 @@ export class City {
   readonly plan = new CityPlan();
   /** Tous les bâtiments de la ville (pour la carte). */
   readonly buildings: BuildingDef[];
+  /**
+   * Places de stationnement le long des trottoirs (rot = orientation de la voiture, avant vers +X
+   * local). Les voitures elles-mêmes sont créées par `vehicles/Vehicles.ts` : on peut les voler.
+   */
+  readonly parkingSpots: { x: number; z: number; rot: number }[] = [];
   private readonly batcher = new StaticBatcher();
   private skylineMaterial!: THREE.MeshBasicMaterial;
 
@@ -41,7 +45,7 @@ export class City {
     this.buildBuildings();
     this.buildStreetFurniture();
     this.buildAlley();
-    this.buildParkedCars();
+    this.chooseParkingSpots();
     this.buildBounds();
     this.buildSkyline();
     this.batcher.build(scene);
@@ -257,10 +261,10 @@ export class City {
   }
 
   /**
-   * Voitures garées le long des trottoirs : quelques places choisies à la main autour de la
-   * bijouterie, puis des places tirées au hasard dans le reste de la ville.
+   * Places des voitures garées le long des trottoirs : quelques places choisies à la main autour
+   * de la bijouterie, puis des places tirées au hasard dans le reste de la ville.
    */
-  private buildParkedCars(): void {
+  private chooseParkingSpots(): void {
     const { blockHalfX: bx, blockHalfZ: bz, roadWidth: rw } = LAYOUT;
     const lane = 1.35; // distance entre la bordure et le centre de la voiture
     const spots: { x: number; z: number; rot: number }[] = [
@@ -292,14 +296,18 @@ export class City {
         spots.push({ x, z, rot: side > 0 ? -Math.PI / 2 : Math.PI / 2 });
       }
     }
-    spots.forEach((s, i) => {
-      const [body, roof] = PARKED_CAR_COLORS[i % PARKED_CAR_COLORS.length];
-      const car = createVintageCar(body, roof);
-      car.root.position.set(s.x, 0, s.z);
-      car.root.rotation.y = s.rot;
-      this.batcher.add(car.root);
-      this.physics.addStaticBox({ x: s.x, y: CAR_HALF_EXTENTS.y, z: s.z }, CAR_HALF_EXTENTS, s.rot);
-    });
+    // On se gare dans le sens de la circulation (à droite) : on corrige l'orientation de chaque place.
+    for (const s of spots) {
+      const alongX = Math.abs(Math.sin(s.rot)) < 0.5;
+      if (alongX) {
+        const axis = roadZs.reduce((a, b) => (Math.abs(b - s.z) < Math.abs(a - s.z) ? b : a));
+        s.rot = s.z > axis ? 0 : Math.PI;
+      } else {
+        const axis = roadXs.reduce((a, b) => (Math.abs(b - s.x) < Math.abs(a - s.x) ? b : a));
+        s.rot = s.x > axis ? Math.PI / 2 : -Math.PI / 2;
+      }
+    }
+    this.parkingSpots.push(...spots);
   }
 
   /** Murs invisibles le long des façades extérieures (la ville est close par le boulevard). */

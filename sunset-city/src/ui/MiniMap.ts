@@ -19,6 +19,9 @@ const EXT_Z = LAYOUT.ringZ + 30;
 /** Rayon de la zone visible sur la mini-carte, en mètres. */
 const MINI_RANGE = 75;
 
+/** Marqueur de la voiture de Johnny. */
+export const CAR_MARKER = { icon: '🚗', color: '#e8b931', label: 'Ta voiture' };
+
 interface Landmark {
   x: number;
   z: number;
@@ -39,6 +42,10 @@ export class MiniMap {
   private landmarks: Landmark[];
   private frame = 0;
   isOpen = false;
+  /** Marqueurs mobiles (la voiture de Johnny quand il n'est pas dedans), mis à jour par le jeu. */
+  markers: Landmark[] = [];
+  /** Petits points des voitures qui roulent (trafic), mis à jour par le jeu. */
+  carDots: { x: number; z: number }[] = [];
 
   constructor(root: HTMLElement, city: City) {
     this.landmarks = LANDMARKS.flatMap((l) => {
@@ -63,7 +70,7 @@ export class MiniMap {
       <div class="bigmap-card">
         <div class="bigmap-title">PLAN DE SUNSET CITY</div>
         <canvas></canvas>
-        <div class="bigmap-legend">${this.landmarks.map((l) => `<span><i style="background:${l.color}">${l.icon}</i>${l.label}</span>`).join('')}</div>
+        <div class="bigmap-legend">${this.landmarks.map((l) => `<span><i style="background:${l.color}">${l.icon}</i>${l.label}</span>`).join('')}<span><i style="background:${CAR_MARKER.color}">${CAR_MARKER.icon}</i>${CAR_MARKER.label}</span></div>
         <div class="bigmap-hint">${hint(key('M') + ' ou ' + key('Échap') + ' fermer', pad('touchpad') + ' ou ' + pad('circle') + ' fermer')}</div>
       </div>`;
     root.appendChild(this.full);
@@ -174,7 +181,19 @@ export class MiniMap {
       }
       return [sx, sy] as const;
     };
-    for (const l of this.landmarks) {
+    // Voitures qui roulent : petits points (seulement celles qui sont dans le cadre).
+    g.fillStyle = '#1c1630';
+    for (const c of this.carDots) {
+      const dx = (c.x - player.x) * k;
+      const dz = (c.z - player.z) * k;
+      const sx = dx * cos - dz * sin;
+      const sy = dx * sin + dz * cos;
+      if (Math.hypot(sx, sy) > R - 4) continue;
+      g.beginPath();
+      g.arc(sx, sy, S * 0.018, 0, Math.PI * 2);
+      g.fill();
+    }
+    for (const l of [...this.landmarks, ...this.markers]) {
       const [sx, sy] = place(l.x, l.z, S * 0.07);
       this.icon(g, sx, sy, S * 0.055, l.color, l.icon);
     }
@@ -260,7 +279,7 @@ export class MiniMap {
     g.drawImage(this.base, 0, 0, W, H);
     const P = (x: number, z: number) => [(x + EXT_X) * k, (z + EXT_Z) * k] as const;
     const r = Math.max(9, W * 0.014);
-    for (const l of this.landmarks) {
+    for (const l of [...this.landmarks, ...this.markers]) {
       const [x, y] = P(l.x, l.z);
       this.icon(g, x, y, r, l.color, l.icon);
     }

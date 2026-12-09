@@ -74,6 +74,9 @@ export const CLEAR_ZONES = [
   { x: -130.9, z: -16, r: 3.5 },
   { x: -130.9, z: 16, r: 3.5 },
   { x: -132, z: 0, r: 5 },
+  // Villa Montclair (jalon 12) : la camionnette de Tony et la grille des jardiniers.
+  { x: -179.5, z: 23.35, r: 5.5 },
+  { x: -175, z: 19.8, r: 3 },
 ];
 
 export const BUILDINGS: BuildingDef[] = [

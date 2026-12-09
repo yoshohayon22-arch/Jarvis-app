@@ -20,7 +20,7 @@ import { StandardInterior } from './StandardInterior';
 import { TonyVan } from './TonyVan';
 import { Minigames } from './Minigames';
 import { buildDisguise, fitToHead } from './Disguise';
-import { BUILDINGS } from '../data/downtown';
+import { missionFootprint } from '../missions/site';
 
 /**
  * Le moteur des casses (jalon 5, rendu générique au jalon 8). Il ne connaît aucune mission :
@@ -201,8 +201,7 @@ export class Heist {
   /** Construit l'intérieur d'une mission et ses repères photographiables. */
   private install(def: MissionDef): Site {
     const { scene, physics, stealth } = this.host;
-    const bld = BUILDINGS.find((b) => b.id === def.building);
-    if (!bld) throw new Error(`Mission ${def.id} : bâtiment « ${def.building} » introuvable.`);
+    const bld = missionFootprint(def);
     const target = def.loot.find((l) => l.target);
     if (!target) throw new Error(`Mission ${def.id} : aucun butin n'a « target: true ».`);
     const interior = def.buildInterior ? def.buildInterior({ scene, physics, mission: def }) : new StandardInterior(scene, physics, def);
@@ -493,6 +492,9 @@ export class Heist {
         run: () => this.toggleDisguise(),
       };
     }
+    // Une action propre à l'intérieur (la grille des jardiniers de la villa…).
+    const extra = s.interior.interaction?.(p);
+    if (extra) return extra;
     // Le côté « ruelle » du mur arrière : -dir en z.
     const out = -s.dir;
     const outside = (p.z - s.door.z) * out > 0;
@@ -518,10 +520,12 @@ export class Heist {
         if (!s.interior.isUnlocked(l.id)) return { id: l.id, label: 'Crocheter le <b>coffre</b>', hold: 0, run: () => this.openSafe(l) };
         return { id: l.id, label: `Prendre <b>${l.label}</b>`, hold: 0, run: () => this.take(l) };
       }
-      const reach = l.reach ?? (l.kind === 'pedestal' ? 1.35 : l.kind === 'grab' ? 1.2 : 1.5);
+      const reach = l.reach ?? (l.kind === 'pedestal' ? 1.35 : l.kind === 'grab' ? 1.2 : l.kind === 'painting' ? 1.6 : 1.5);
       if (!near(l.x, l.z, reach)) continue;
-      const hold = l.hold ?? (l.kind === 'pedestal' ? 2.2 : l.kind === 'grab' ? 1.0 : 1.5);
-      const label = l.kind === 'grab' ? `Prendre <b>${l.label}</b>` : l.kind === 'pedestal' ? `Découper la vitrine (${l.label})` : `Découper ${l.label}`;
+      const hold = l.hold ?? (l.kind === 'pedestal' ? 2.2 : l.kind === 'grab' ? 1.0 : l.kind === 'painting' ? 2.6 : 1.5);
+      const label = l.kind === 'grab' ? `Prendre <b>${l.label}</b>`
+        : l.kind === 'pedestal' ? `Découper la vitrine (${l.label})`
+          : l.kind === 'painting' ? `Découper la toile (<b>${l.label}</b>)` : `Découper ${l.label}`;
       return { id: l.id, label, hold, run: () => this.take(l) };
     }
     return null;

@@ -4,7 +4,7 @@ import type { Approach } from './Newspaper';
 import type { GearId, HeistCard, UpgradeId } from '../data/progress';
 import { findMission } from '../missions';
 import type { MissionDef } from '../missions/types';
-import { BUILDINGS } from '../data/downtown';
+import { missionFootprint } from '../missions/site';
 
 /**
  * Le tableau des plans (jalon 7), façon liège avec polaroïds et ficelles rouges.
@@ -282,7 +282,7 @@ export class PlanBoard {
  * photographié, punaisé.
  */
 function planSvg(m: MissionDef, pins: IntelPin[]): string {
-  const bld = BUILDINGS.find((b) => b.id === m.building)!;
+  const bld = missionFootprint(m);
   const front = bld.facing === 'S' ? bld.z1 : bld.z0;
   const back = bld.facing === 'S' ? bld.z0 : bld.z1;
   // Cadre : le bâtiment, plus 4 m de chaque côté (la ruelle et la rue).
@@ -315,9 +315,14 @@ function planSvg(m: MissionDef, pins: IntelPin[]): string {
   }
   const lblBack = sz(back === bld.z0 ? Z0 + 3 : Z1 - 2);
   const lblFront = sz(front === bld.z1 ? Z1 - 2 : Z0 + 3);
-  out += `<text x="${sx(X0 + 0.5)}" y="${lblBack}" font-size="11" fill="#5a4e3c">RUELLE</text>`;
-  out += `<text x="${sx(X0 + 0.5)}" y="${lblFront}" font-size="11" fill="#5a4e3c">RUE</text>`;
-  if (part) {
+  out += `<text x="${sx(X0 + 0.5)}" y="${lblBack}" font-size="11" fill="#5a4e3c">${m.plan?.back ?? 'RUELLE'}</text>`;
+  out += `<text x="${sx(X0 + 0.5)}" y="${lblFront}" font-size="11" fill="#5a4e3c">${m.plan?.front ?? 'RUE'}</text>`;
+  // Plan sur mesure (la villa) : ses cloisons et le nom de ses pièces.
+  for (const [ax, az, bx, bz] of m.plan?.walls ?? []) {
+    out += `<line x1="${sx(ax)}" y1="${sz(az)}" x2="${sx(bx)}" y2="${sz(bz)}" stroke="#1c1630" stroke-width="2" stroke-dasharray="6 4"/>`;
+  }
+  for (const r of m.plan?.rooms ?? []) out += `<text x="${sx(r.x)}" y="${sz(r.z)}" font-size="10" fill="#7a6a58" text-anchor="middle">${r.label}</text>`;
+  if (part && !m.plan?.rooms) {
     const shopZ = (part.at + front) / 2;
     const backZ = (part.at + back) / 2;
     out += `<text x="${sx(bld.x0 + 0.4)}" y="${sz(shopZ)}" font-size="10" fill="#7a6a58">boutique</text>`;

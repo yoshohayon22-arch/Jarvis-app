@@ -106,8 +106,8 @@ export interface HeistCard {
  * gros coups du game design, encore en préparation. Triés par réputation requise.
  */
 const FUTURE: HeistCard[] = [
-  { id: 'villa', title: 'La Villa Montclair', district: 'Beaux quartiers', target: 'Collection d\'art', rep: 100, playable: false,
-    prize: 'Un Rembrandt' },
+  { id: 'villa', title: 'La Villa Montclair', district: 'Palm Heights', target: 'Collection d\'art', rep: 100, playable: false,
+    prize: 'La Dame au flamant' },
   { id: 'fourgon', title: 'Le Fourgon blindé', district: 'En ville', target: 'Fourgon de la Sunset Bank', rep: 180, playable: false,
     prize: 'La paie des dockers' },
   { id: 'casino', title: 'Le Casino Royal Flamingo', district: 'Le Strip', target: 'Salle des coffres', rep: 300, playable: false,

@@ -122,10 +122,11 @@ src/
   casino/                 casino Royal Flamingo (jalon 10) : salle de jeu en 3D (CasinoInterior),
                           interactions (Casino), symboles des machines à sous en SVG (symbols)
   missions/               les casses, un fichier de données chacun (jalon 8) : format commenté
-                          (types.ts), registre (index.ts), bijouterie, disquaire ; mode d'emploi
+                          (types.ts), registre (index.ts), bijouterie, disquaire, villa ; mode d'emploi
                           pour en ajouter un : src/missions/README.md
   heists/                 moteur des casses, sans aucune mission en dur (Heist), intérieur bâti
-                          depuis les données (StandardInterior) et ses outils (InteriorKit),
+                          depuis les données (StandardInterior), butin et meubles partagés
+                          (Furnishing), outils (InteriorKit),
                           répliques par défaut (lines), camionnette de Tony (TonyVan), mini-jeux
                           (Minigames), déguisement (Disguise)
   ui/                     interface HTML/CSS (chargement, affiche, HUD, menu pause, mini-carte,
@@ -142,12 +143,20 @@ src/
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT` : colonnes, rangées et bords de la ville), les quartiers (`DISTRICTS`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
 
+### La villa Montclair : « La Dame au flamant » (jalon 12)
+
+- **Casse n° 2**, débloqué à **100 de réputation** : au tableau des plans de la planque, choisissez « La Villa Montclair ». Tony gare sa camionnette au coin sud-ouest du domaine, à Palm Heights.
+- **De nuit seulement**, en douce ou en force. Le portail est blindé : passez par la **grille des jardiniers**, dans le mur sud (maintenir E pour couper le cadenas), suivez l'allée de service jusqu'au **boîtier d'alarme** et à la **porte de la cuisine**.
+- **Le rez-de-chaussée se visite** : cuisine, salon (cheminée, piano), hall (escalier, lustre), **galerie** (la Dame au flamant derrière son cordon, l'œuf sur son socle, une marine) et bureau (bibliothèque, coffre). Bruno fait l'enfilade des pièces, Marcel tourne entre la galerie et le hall ; deux caméras.
+- **Butin** : « La Dame au flamant » d'Aurelio Monti (maintenir E pour découper la toile ; le cadre reste vide), l'œuf orné, la marine, les bijoux de Madame et les obligations du coffre.
+- Retour au Moonlight Jazz : une du journal (« LA DAME S'EST ENVOLÉE »), bilan, puis Harlow fait les cent pas devant le domaine.
+
 ### Palm Heights, les beaux quartiers (jalon 11)
 
 - **Un 3e quartier**, à l'ouest du centre-ville (au-delà de la rue x = -123, derrière le Moonlight Jazz) : en y entrant, l'annonce « 🌴 Palm Heights » s'affiche. Sur la carte (M), le quartier est vert.
 - **Des villas** en trois styles : moderniste des années 60 (toit plat qui déborde, baies vitrées, mur de pierre), hacienda (tuiles, galerie à arcades, jarres) et néo-coloniale (deux étages, portique à colonnes, volets). Chacune a sa pelouse rayée, ses haies, ses piliers à lanternes, son allée, sa piscine derrière la maison (éclairée par le fond la nuit) et souvent une voiture de luxe dans l'allée, qu'on peut voler.
 - **On entre dans les jardins** par le chemin ou l'allée (ouvertures dans la haie) ; on passe sous les arcades jusqu'à la porte. Les maisons ne se visitent pas.
-- **Le domaine Montclair** occupe le pâté du milieu, face au centre-ville : mur d'enceinte, portail en fer forgé fermé, caméra, plaque « VILLA MONTCLAIR », fontaine, demeure à six colonnes, grande piscine et pavillon. C'est la cible du prochain casse (jalon 12) : pour l'instant, on le regarde de la rue.
+- **Le domaine Montclair** occupe le pâté du milieu, face au centre-ville : mur d'enceinte, portail en fer forgé fermé, caméra, plaque « VILLA MONTCLAIR », fontaine, demeure à six colonnes, grande piscine et pavillon. C'est la cible du casse n° 2 (jalon 12).
 - Au-delà du boulevard, d'autres villas ferment l'horizon. Le trafic passe à 24 voitures et les piétons à 72.
 
 ### Le Strip (jalon 9)

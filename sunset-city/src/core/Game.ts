@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG, PALETTE } from '../data/palette';
-import { BUILDINGS, DISTRICTS, SPAWN } from '../data/downtown';
+import { DISTRICTS, SPAWN } from '../data/downtown';
 import { Physics } from './Physics';
 import { Input } from './Input';
 import { Settings } from './Settings';
@@ -38,6 +38,7 @@ import { ProgressHUD } from '../ui/ProgressHUD';
 import type { IntelPin } from '../ui/PlanBoard';
 import { HIDEOUT } from '../data/hideout';
 import { findMission } from '../missions';
+import { missionFootprint } from '../missions/site';
 import { HEISTS } from '../data/progress';
 
 /** Forme de test « Johnny tient-il ici ? » pour la sortie de voiture. */
@@ -409,8 +410,8 @@ export class Game {
   /** Ce qui a été photographié sur les lieux d'une mission, pour le plan punaisé au tableau. */
   private intel(id: string): IntelPin[] {
     const m = findMission(id);
-    const b = m ? BUILDINGS.find((x) => x.id === m.building) : undefined;
-    if (!b) return [];
+    if (!m) return [];
+    const b = missionFootprint(m);
     // Le bâtiment, et un peu de rue et de ruelle autour.
     const inShop = (p: THREE.Vector3) => p.x > b.x0 - 4 && p.x < b.x1 + 4 && p.z > b.z0 - 5.5 && p.z < b.z1 + 6;
     const pins: IntelPin[] = [];

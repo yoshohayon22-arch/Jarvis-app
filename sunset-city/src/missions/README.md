@@ -17,10 +17,13 @@ ligne de code 3D.
 ```
 src/missions/
 ├── types.ts            ← le format (MissionDef et ses morceaux), commenté champ par champ
-├── index.ts            ← le registre : MISSIONS = [BIJOUTERIE, DISQUAIRE]
+├── index.ts            ← le registre : MISSIONS = [BIJOUTERIE, DISQUAIRE, VILLA]
+├── site.ts             ← l'emprise d'une mission (footprint, ou celle de son bâtiment)
 ├── disquaire.ts        ← mission « données seules » (intérieur standard)
 ├── bijouterie.ts       ← mission avec un intérieur sur mesure (hook buildInterior)
-└── bijouterie.decor.ts ← cet intérieur sur mesure
+├── bijouterie.decor.ts ← cet intérieur sur mesure
+├── villa.ts            ← mission hors du centre-ville, sans bâtiment (footprint)
+└── villa.decor.ts      ← la demeure : cinq pièces, grille à cadenas (interaction)
 ```
 
 ## En 6 étapes
@@ -68,7 +71,7 @@ Remplis les champs suivants :
   - les sols (`damier`, `parquet`, `beton`, `moquette`), les couleurs et les plafonniers.
 - **`alarm`** : le boîtier d'alarme, sur le mur extérieur côté ruelle, près de la porte de service.
 - **`loot`** : liste du butin. **Exactement un** élément a `target: true` : c'est l'objet à
-  rapporter à la planque pour réussir le coup. Il y a quatre types :
+  rapporter à la planque pour réussir le coup. Il y a cinq types :
 
   | `kind` | ce qui se passe |
   |--------|-----------------|
@@ -76,11 +79,16 @@ Remplis les champs suivants :
   | `showcase` | vitrine basse : on découpe le verre en maintenant E |
   | `pedestal` | objet seul sous une cloche de verre, sur un socle |
   | `grab` | à ramasser en maintenant E (bac, tiroir, étagère) |
+  | `painting` | tableau accroché au mur : on découpe la toile en maintenant E, le cadre reste (`size` = largeur × hauteur, `facing` = vers la pièce) |
 
-  `item` choisit l'objet modélisé : `jewels`, `diamond`, `sax`, `records`, `cash`, `gold` ou `trophy`.
+  `item` choisit l'objet modélisé : `jewels`, `diamond`, `sax`, `records`, `cash`, `gold`, `trophy` ou `egg` ;
+  pour un `painting`, il choisit la toile : `portrait`, `seascape` (ou un paysage de palmiers par défaut).
   `mark` rend l'objet photographiable et l'affiche sur le plan du tableau.
 - **`props`** (facultatif) : le décor, pris dans un catalogue : `counter`, `register`, `shelf`,
-  `recordBin`, `crate`, `desk`, `plant`, `poster` (avec `text`), `speaker`, `rug`, `sofa`, `lamp`.
+  `recordBin`, `crate`, `desk`, `plant`, `poster` (avec `text`), `speaker`, `rug`, `sofa`, `lamp`,
+  et pour une maison : `piano`, `bookcase`, `armchair`, `table`, `lowTable`, `statue`, `fireplace`,
+  `stove`, `fridge`, `cabinet`, `stairs`, `chandelier` (`length` = hauteur sous plafond), `frame`
+  (`text` = la toile), `window` (avec rideaux), `console`.
   Les meubles ont des collisions.
 
 ### 4. La zone de discrétion
@@ -119,7 +127,7 @@ export const MISSIONS: MissionDef[] = [BIJOUTERIE, DISQUAIRE, MON_COUP];
 ```
 
 Pour transformer un des coups « à venir » du tableau (`FUTURE` dans `src/data/progress.ts` :
-`villa`, `fourgon`, `casino`, `banque`), reprends le même `id` : la mission remplace
+`fourgon`, `casino`, `banque`…), reprends le même `id` : la mission remplace
 automatiquement la fiche grisée.
 
 C'est fini. Lance `npm run dev`, monte la réputation si besoin
@@ -142,6 +150,29 @@ buildInterior: ({ scene, physics, mission }) => new MonDecor(scene, physics, mis
 
 Les outils communs (porte animée, `Builder`, textures damier et parquet, vitres) sont dans
 `src/heists/InteriorKit.ts`. Prends `bijouterie.decor.ts` comme modèle.
+
+## Une cible sans bâtiment : `footprint` (la villa)
+
+Une mission n'est pas obligée de vivre dans un immeuble de `downtown.ts`. La villa Montclair
+donne directement son emprise au sol :
+
+```ts
+footprint: { x0: -174, x1: -162, z0: -15.5, z1: 15.5, facing: 'N' },
+```
+
+`facing` dit où est la façade (`'N'` : l'arrière, côté porte de service, est au sud). Le moteur,
+le plan du tableau et les renseignements de Tony lisent cette emprise via `missionFootprint()`
+(`site.ts`) ; sans `footprint`, c'est celle du `building`.
+
+Le plan punaisé au tableau peut aussi être décrit par la mission (`plan`) : noms des côtés
+(`front`, `back`, par exemple « JARDIN » et « ALLÉE DE SERVICE »), pièces nommées (`rooms`) et
+cloisons en tirets (`walls`).
+
+Un intérieur sur mesure peut enfin proposer **ses propres actions** avec `interaction(p)` : il
+reçoit la position de Johnny et renvoie `{ id, label, hold, run }` (ou `null`). C'est ainsi que
+la villa fait « Couper le cadenas » de la grille des jardiniers. Le butin, l'alarme et les
+meubles se posent avec `Furnishing` (`src/heists/Furnishing.ts`), le même code que l'intérieur
+standard : prends `villa.decor.ts` comme modèle.
 
 ## Vérifier
 

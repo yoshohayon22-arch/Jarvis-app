@@ -4,7 +4,7 @@ import { stripeTexture } from '../core/CanvasTextures';
 import { PALETTE } from '../data/palette';
 import { LAYOUT } from '../data/downtown';
 import {
-  HEIGHTS_EDGE, HEIGHTS_SIGNS, LUXURY_CAR_COLORS, MONTCLAIR, VILLA_LOOKS, type VillaStyle,
+  HEIGHTS_EDGE, HEIGHTS_SIGNS, LUXURY_CAR_COLORS, MANSION, MONTCLAIR, VILLA_LOOKS, type VillaStyle,
 } from '../data/heights';
 import { box, darken, type BuildContext, type Facing } from './Buildings';
 import { HEIGHTS_FRAME_X, type CityPlan, type Rect } from './CityPlan';
@@ -594,7 +594,16 @@ export class Villas {
     this.wallX(-hw, -3.3, f - 0.3, wh);
     this.wallX(3.3, hw, f - 0.3, wh);
     this.wallX(-hw, hw, -f + 0.3, wh);
-    this.wallZ(-f + 0.6, f - 0.6, -hw + 0.3, wh);
+    // Mur sud (côté rue), percé de la grille des jardiniers (jalon 12) : la grille elle-même
+    // est animée par l'intérieur de la mission.
+    const pz = MANSION.postern.x - m.x0 - D / 2;
+    const ph = MANSION.postern.width / 2;
+    this.wallZ(-f + 0.6, pz - ph, -hw + 0.3, wh);
+    this.wallZ(pz + ph, f - 0.6, -hw + 0.3, wh);
+    for (const s of [-1, 1]) {
+      this.solidBox(0.75, wh + 0.4, 0.75, STONE, -hw + 0.3, (wh + 0.4) / 2, pz + s * (ph + 0.37));
+      this.put(sphere(0.25, STONE_DARK, -hw + 0.3, wh + 0.6, pz + s * (ph + 0.37)));
+    }
     this.wallZ(-f + 0.6, f - 0.6, hw - 0.3, wh);
     this.mapRect(-hw, hw, f - 0.6, f, STONE);
     for (const s of [-1, 1]) {
@@ -642,14 +651,16 @@ export class Villas {
     this.ctx.physics.addStaticCylinder(this.world(0, 0.6, 12), 0.6, 3.1);
     this.fountainJet(this.world(0, 3.05, 12));
 
-    // La demeure : corps central à deux étages, deux ailes, portique à six colonnes.
+    // La demeure : corps central à deux étages, deux ailes, portique à six colonnes. Le
+    // rez-de-chaussée est creux (murs et pièces : `missions/villa.decor.ts`) ; ici, l'étage.
     const H = 8;
-    this.solidBox(20, H, 12, '#fbf6ec', 0, H / 2, -4);
+    const up = MANSION.upper - GROUND;
+    this.solidBox(20, H - up, 12, '#fbf6ec', 0, (H + up) / 2, -4);
     this.put(box(20.6, 0.4, 12.6, '#ffffff', 0, H + 0.2, -4));
     const roof = this.put(hipRoof(21.4, 13.4, 3.2, '#4a4f6a'));
     roof.position.set(0, H + 0.4, -4);
     for (const s of [-1, 1]) {
-      this.solidBox(5.5, 5, 8.5, '#f3ead8', s * 12.75, 2.5, -3.75);
+      this.solidBox(5.5, 5 - up, 8.5, '#f3ead8', s * 12.75, (5 + up) / 2, -3.75);
       this.put(box(5.9, 0.6, 8.9, '#ffffff', s * 12.75, 5.3, -3.75));
       this.window(s * 12.75, 2.4, 0.56, 1.4, 2.4, '#ffffff');
       this.put(chimney(s * 7, H + 2.2, -6));
@@ -689,7 +700,8 @@ export class Villas {
     this.mapRect(10.7, 15.7, -25.5, -19.5, '#fbf6ec');
     for (let z = -26; z <= 22; z += 5.5) {
       if (z > -9 && z < 1.5) continue;
-      this.cypress(-hw + 1.8, z);
+      // Côté sud, l'allée de service (de la grille à la cuisine) reste dégagée.
+      if (z < -17 || z > -9) this.cypress(-hw + 1.8, z);
       if (z < -19 || z > -18) this.cypress(hw - 1.8, z);
     }
     this.palm(-11, 14);

@@ -44,6 +44,54 @@ export const MONTCLAIR = {
   owner: 'Victor Montclair',
 };
 
+/**
+ * La demeure Montclair, dans le repère du monde (jalon 12). Son rez-de-chaussée est creux :
+ * `Villas.ts` construit l'étage, le toit, le portique et les façades ; l'intérieur de la mission
+ * (`missions/villa.decor.ts`) construit les murs du rez-de-chaussée, les pièces et le butin.
+ *
+ *   ouest (jardin, piscine)                      est (cour, fontaine, portail)
+ *          x -174          x -172 …… x -163,5        x -162
+ *   z -15,5          ┌──────── bureau ────────┐              aile nord
+ *   z -10   ┌────────┴──────────[ ]───────────┴────┐
+ *           │ galerie : « La Dame au flamant »     │
+ *   z -3    ├──────────────────[ ]─────────────────┤
+ *           │ hall, grand escalier       (entrée) ║
+ *   z  3    ├──────────────────[ ]─────────────────┤
+ *           │ salon : cheminée, piano              │
+ *   z 10    └────────┬──────────[ ]───────────┬────┘
+ *   z 15,5           └──── cuisine ─[service]─┘              aile sud
+ *                    allée de service, puis le mur du domaine (z 17,4) et sa grille
+ *
+ * Toutes les portes intérieures sont alignées en x = -166 (une enfilade) : les gardes
+ * traversent la maison en ligne droite.
+ */
+export const MANSION = {
+  /** Corps central. */
+  x0: -174,
+  x1: -162,
+  z0: -10,
+  z1: 10,
+  /** Les deux ailes (bureau au nord, cuisine au sud). */
+  wingX0: -172,
+  wingX1: -163.5,
+  wingZ: 15.5,
+  /** Épaisseur des murs extérieurs. */
+  wall: 0.3,
+  /** Sol des pièces (au-dessus de la pelouse du domaine), plafond, et dessous de l'étage. */
+  floor: 0.21,
+  ceiling: 4.35,
+  upper: 4.55,
+  /** Cloisons du corps central : galerie | hall | salon. */
+  partitions: [-3, 3] as const,
+  /** L'enfilade : x des portes intérieures, et leur taille. */
+  enfilade: -166,
+  innerDoor: { width: 1.6, height: 2.9 },
+  /** Porte de service de la cuisine, dans le mur sud de l'aile sud. */
+  kitchenDoor: { x: -168, width: 1.4, height: 2.5 },
+  /** La grille des jardiniers, dans le mur sud du domaine (z 17,4 → 18). */
+  postern: { x: -176, z: 17.7, width: 1.4 },
+};
+
 /** Couleurs des voitures de luxe garées dans les allées (carrosserie / toit). */
 export const LUXURY_CAR_COLORS: [string, string][] = [
   ['#fbf6ec', '#d9c08a'],

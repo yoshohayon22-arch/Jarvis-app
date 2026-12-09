@@ -31,10 +31,14 @@ export type LootKind =
   /** Objet seul sous une cloche de verre, sur une colonne : on découpe le verre. */
   | 'pedestal'
   /** À ramasser (bac, tiroir, étagère) : on maintient E, pas de verre à casser. */
-  | 'grab';
+  | 'grab'
+  /** Tableau accroché au mur (jalon 12) : on découpe la toile en maintenant E ; le cadre reste. */
+  | 'painting';
 
 /** Ce qu'on voit dans la vitrine, sur le socle ou dans le coffre (intérieur standard). */
-export type ItemKind = 'jewels' | 'diamond' | 'sax' | 'records' | 'cash' | 'gold' | 'trophy';
+export type ItemKind = 'jewels' | 'diamond' | 'sax' | 'records' | 'cash' | 'gold' | 'trophy'
+  /** Jalon 12 : un œuf d'or émaillé (socle), et deux toiles pour les tableaux. */
+  | 'egg' | 'portrait' | 'seascape';
 
 export interface LootDef {
   id: string;
@@ -51,8 +55,11 @@ export interface LootDef {
   hold?: number;
   /** Distance à laquelle on peut agir (défaut selon le type). */
   reach?: number;
-  /** Coffre : côté de la porte (le coffre est adossé au mur derrière). Défaut : 0 (porte au sud). */
+  /** Coffre : côté de la porte (le coffre est adossé au mur derrière). Défaut : 0 (porte au sud).
+   *  Tableau : le côté vers lequel il regarde (il est accroché au mur derrière). */
   facing?: number;
+  /** Tableau : largeur et hauteur de la toile, en mètres (défaut 1,2 × 1,5). */
+  size?: [number, number];
   /** Intérieur standard : ce qu'on voit dedans. */
   item?: ItemKind;
   /** Nom sur la photo de repérage et le plan du tableau (sans lui, on ne peut pas le photographier). */
@@ -81,7 +88,10 @@ export type FloorStyle = 'damier' | 'parquet' | 'beton' | 'moquette';
 /** Éléments de décor du catalogue de l'intérieur standard (voir `heists/StandardInterior.ts`). */
 export type PropKind =
   | 'counter' | 'register' | 'shelf' | 'recordBin' | 'crate' | 'desk' | 'plant' | 'poster'
-  | 'speaker' | 'rug' | 'sofa' | 'lamp';
+  | 'speaker' | 'rug' | 'sofa' | 'lamp'
+  // Jalon 12 : le mobilier de la villa.
+  | 'piano' | 'bookcase' | 'armchair' | 'table' | 'lowTable' | 'statue' | 'fireplace' | 'stove'
+  | 'fridge' | 'cabinet' | 'stairs' | 'chandelier' | 'frame' | 'window' | 'console';
 
 export interface PropDef {
   kind: PropKind;
@@ -163,6 +173,30 @@ export interface Headline {
   body: string;
 }
 
+/**
+ * Une action qu'un intérieur sur mesure propose en plus de celles du moteur (jalon 12 : la
+ * grille des jardiniers de la villa). `hold` = secondes à maintenir E (0 = un simple appui).
+ */
+export interface ExtraInteraction {
+  id: string;
+  label: string;
+  hold: number;
+  run: () => void;
+}
+
+/**
+ * L'emprise d'une mission quand elle n'est pas une boutique de `downtown.ts` (jalon 12 : la
+ * villa). `facing` dit seulement de quel côté est l'arrière : la porte de service et le boîtier
+ * d'alarme sont sur le mur opposé (au sud si `facing` = 'N').
+ */
+export interface Footprint {
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+  facing: 'N' | 'S';
+}
+
 /** Ce que reçoit un intérieur sur mesure (hook `buildInterior`). */
 export interface InteriorContext {
   scene: THREE.Scene;
@@ -189,6 +223,8 @@ export interface MissionInterior {
   /** Tout remettre en place (nouvelle tentative). */
   reset(): void;
   update(dt: number): void;
+  /** Action propre à cet intérieur, là où se tient Johnny (pendant la mission seulement). */
+  interaction?(p: THREE.Vector3): ExtraInteraction | null;
 }
 
 export interface MissionDef {
@@ -209,7 +245,14 @@ export interface MissionDef {
   approaches?: Approach[];
 
   /** Le bâtiment de `data/downtown.ts` (il doit avoir `interior`) : il donne l'emprise et la façade. */
-  building: string;
+  building?: string;
+  /** … ou une emprise libre, hors du centre-ville (jalon 12 ; demande un `buildInterior`). */
+  footprint?: Footprint;
+  /**
+   * Le plan punaisé au tableau (facultatif) : noms des côtés, pièces et cloisons à dessiner.
+   * Par défaut : « RUE », « RUELLE », « boutique » et « réserve ».
+   */
+  plan?: { front?: string; back?: string; rooms?: { label: string; x: number; z: number }[]; walls?: [number, number, number, number][] };
   shell: ShellDef;
   /** Heures d'ouverture. Sans elles, c'est toujours fermé (on ne vient que de nuit, en douce). */
   hours?: { opens: number; closes: number };

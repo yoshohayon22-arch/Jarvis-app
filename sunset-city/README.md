@@ -150,6 +150,16 @@ src/
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT` : colonnes, rangées et bords de la ville), les quartiers (`DISTRICTS`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
 
+### La banque : « Les lingots de la réserve » (jalon 18)
+
+- **Casse n° 5**, débloqué à **350 de réputation** : au tableau des plans, choisissez « La Banque de Sunset City ». Tony attend avec sa camionnette **sur l'avenue à l'est**, au débouché de la ruelle de Diamond Row. Le coup se fait de nuit.
+- **Entrer** : par la ruelle, derrière la banque. Le boîtier d'alarme est à droite de la porte verte « LIVRAISONS ». Coupez les fils, puis forcez la porte (maintenir E) ou demandez à Tony de l'ouvrir. Attention à Lou et à la caméra de la ruelle.
+- **Les lasers** : la porte de service donne sur le couloir de la chambre forte. Devant la porte ronde, un champ de **lasers rouges** : y entrer allumé déclenche l'alarme (**3 étoiles**). Le boîtier qui les commande est dans le **bureau du directeur** (porte « DIRECTION », mur du fond) : maintenez **E** devant lui, le voyant passe au vert.
+- **La porte ronde**, deux façons : fouillez le **bureau du directeur** (maintenir E) pour trouver la **combinaison**, puis composez-la devant la porte (discret) ; ou **percez** la porte (6 secondes, sans la combinaison) : ça s'entend, les deux gardiens viennent voir à la porte du couloir.
+- **Dans la chambre forte** : le chariot de **lingots** (150 000 $, la cible), les **coffrets des clients** (30 000 $), les **liasses** de l'étagère (22 000 $). En bonus dans le bureau : le petit **coffre du directeur** (molette).
+- **Les gardes** : Walt (moustache) tourne dans le hall et derrière les guichets, Ernie fait la ronde des employés, du couloir et du bureau. Trois caméras : le hall, l'espace des employés, la porte ronde.
+- **Modifier** : la mission est dans `src/missions/banque.ts`, le plan dans `src/data/banque.ts`, l'intérieur (lasers, porte ronde, butin) dans `src/missions/banque.decor.ts`.
+
 ### L'entrepôt des Moretti : « La cargaison des Moretti » (jalon 17)
 
 - **Casse n° 4**, débloqué à **260 de réputation** : au tableau des plans, choisissez « L'Entrepôt du port ». Tony attend avec sa camionnette **sur le quai**, derrière l'entrepôt n° 7 (le hangar vert olive « MORETTI IMPORT-EXPORT »). Le coup se fait de nuit.

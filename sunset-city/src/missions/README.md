@@ -17,7 +17,7 @@ ligne de code 3D.
 ```
 src/missions/
 ├── types.ts            ← le format (MissionDef et ses morceaux), commenté champ par champ
-├── index.ts            ← le registre : MISSIONS = [BIJOUTERIE, DISQUAIRE, VILLA, FOURGON, ENTREPOT]
+├── index.ts            ← le registre : MISSIONS = [BIJOUTERIE, DISQUAIRE, VILLA, FOURGON, ENTREPOT, BANQUE]
 ├── site.ts             ← l'emprise d'une mission (footprint, ou celle de son bâtiment)
 ├── disquaire.ts        ← mission « données seules » (intérieur standard)
 ├── bijouterie.ts       ← mission avec un intérieur sur mesure (hook buildInterior)
@@ -26,7 +26,9 @@ src/missions/
 ├── villa.decor.ts      ← la demeure : cinq pièces, grille à cadenas (interaction)
 ├── fourgon.ts          ← une cible qui roule : itinéraire, arrêts, gardes (heists/Convoy.ts)
 ├── entrepot.ts         ← un hangar creux du port (footprint) : trois gardes, deux caméras
-└── entrepot.decor.ts   ← l'entrepôt : cage à cadenas (interaction), bureau, caisses, butin sur mesure
+├── entrepot.decor.ts   ← l'entrepôt : cage à cadenas (interaction), bureau, caisses, butin sur mesure
+├── banque.ts           ← un bâtiment du centre-ville (building) : deux gardiens, trois caméras, 3 étoiles
+└── banque.decor.ts     ← la banque : lasers (update), porte ronde (combinaison ou perceuse), chambre forte
 ```
 
 ## En 6 étapes

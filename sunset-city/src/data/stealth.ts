@@ -114,7 +114,7 @@ export const STEALTH_ZONES: StealthZoneDef[] = [
     ],
     lamps: [
       { x: -6.2, z: 2.5, nx: 0, nz: -1 }, // porte de service de Diamond Row
-      { x: 21, z: 2.5, nx: 0, nz: -1 }, // porte de la banque
+      { x: 22.6, z: 2.5, nx: 0, nz: -1 }, // porte de service de la banque
       { x: -21, z: -2.5, nx: 0, nz: 1 }, // arrière de l'hôtel
     ],
     guards: [

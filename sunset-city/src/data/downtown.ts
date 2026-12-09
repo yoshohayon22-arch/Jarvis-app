@@ -96,7 +96,7 @@ export const BUILDINGS: BuildingDef[] = [
     sign: { text: 'DIAMOND ROW', fg: '#ffe08a', bg: '#2d2366', border: '#ffe08a' }, awning: [P.neonPink, '#ffffff'] },
   { id: 'barber', x0: 5, x1: 12, z0: 2.5, z1: 18, height: 8, color: P.coral, trim: P.cream, facing: 'S', interior: 4.8, style: 'barber',
     sign: { text: 'BARBER', fg: '#ffffff', bg: '#3a6ea5', border: '#ffffff' }, awning: [P.sky, '#ffffff'] },
-  { id: 'bank', x0: 12, x1: 30, z0: 2.5, z1: 18, height: 16, color: P.sand, trim: P.cream, facing: 'S', style: 'bank',
+  { id: 'bank', x0: 12, x1: 30, z0: 2.5, z1: 18, height: 16, color: P.sand, trim: P.cream, facing: 'S', style: 'bank', interior: 4.8,
     sign: { text: 'BANK OF SUNSET CITY', fg: '#b8860b', bg: '#fff7e0', border: '#b8860b' } },
 
   // ---------------- Rangée nord du pâté central (façades vers le nord) ----------------

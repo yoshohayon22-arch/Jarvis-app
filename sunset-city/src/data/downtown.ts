@@ -5,6 +5,10 @@ import type { BuildingDef } from '../world/Buildings';
  * Centre-ville de Sunset City — jalon 2 : une grille de 3 × 3 îlots entourée d'un boulevard
  * circulaire, lui-même bordé d'une rangée de façades qui ferme la ville.
  *
+ * Jalon 9 : la ville s'agrandit vers l'est avec Le Strip, deux colonnes d'îlots de plus
+ * (x 130 → 280). Entre elles, le boulevard des casinos (x = 205) : trois casinos et deux hôtels
+ * faits main se font face, avec un panneau « Bienvenue » à chaque bout.
+ *
  * Repère : X = est, Z = sud, Y = haut. Unité = mètre.
  *
  *   ┌──────────────── façades extérieures ─────────────────┐
@@ -28,18 +32,26 @@ export const LAYOUT = {
   roadWidth: 14,
   alleyHalf: 2.5,
   curbHeight: 0.15,
-  /** Colonnes et rangées d'îlots : bords extérieurs des trottoirs. */
-  columns: [[-116, -48], [-34, 34], [48, 116]] as [number, number][],
+  /**
+   * Colonnes et rangées d'îlots : bords extérieurs des trottoirs. Les trois premières colonnes
+   * sont le centre-ville ; les deux dernières (jalon 9) sont Le Strip, de part et d'autre du
+   * boulevard des casinos (x = 205).
+   */
+  columns: [[-116, -48], [-34, 34], [48, 116], [130, 198], [212, 280]] as [number, number][],
   rows: [[-80, -36], [-22, 22], [36, 80]] as [number, number][],
-  /** Bord extérieur du boulevard circulaire. */
-  ringX: 130,
-  ringZ: 94,
+  /** Bords extérieurs du boulevard circulaire (la ville n'est plus centrée sur x = 0). */
+  ring: { x0: -130, x1: 294, z0: -94, z1: 94 },
   /** Profondeur de la bande de façades qui entoure le boulevard. */
   frameDepth: 24,
   /** Limites jouables (murs invisibles) : le trottoir extérieur du boulevard. */
-  boundX: 134,
-  boundZ: 98,
+  bound: { x0: -134, x1: 298, z0: -98, z1: 98 },
 };
+
+/** Vrai si le point est dans la ville jouable, à `margin` mètres près (négatif = plus loin dedans). */
+export function inBounds(x: number, z: number, margin = 0): boolean {
+  const b = LAYOUT.bound;
+  return x > b.x0 - margin && x < b.x1 + margin && z > b.z0 - margin && z < b.z1 + margin;
+}
 
 /** Point d'apparition de Johnny : trottoir sud, face à Diamond Row. */
 // Côté bordure du trottoir sud : la caméra a la place de reculer sans buter sur la façade du café.
@@ -49,6 +61,9 @@ export const SPAWN = { x: -2, z: 36.7 };
 export const CLEAR_ZONES = [
   { x: -2, z: 22, r: 6 }, // devant Diamond Row
   { x: SPAWN.x, z: SPAWN.z, r: 3.5 },
+  // Panneaux « Bienvenue sur le Strip » (jalon 9).
+  { x: 192, z: 78.6, r: 4 },
+  { x: 218, z: -78.6, r: 4 },
 ];
 
 export const BUILDINGS: BuildingDef[] = [
@@ -114,6 +129,47 @@ export const BUILDINGS: BuildingDef[] = [
   { id: 'corner-nw', x0: -70, x1: -52, z0: -58, z1: -40, height: 18, color: P.mustard, trim: P.cream, facing: 'S', noStorefront: true },
   { id: 'corner-se', x0: 52, x1: 70, z0: 40, z1: 58, height: 14, color: P.mint, trim: P.coral, facing: 'N', noStorefront: true },
   { id: 'corner-sw', x0: -70, x1: -52, z0: 40, z1: 58, height: 26, color: P.flamingo, trim: P.cream, facing: 'N', style: 'deco', noStorefront: true },
+
+  // ================= LE STRIP (jalon 9) : le boulevard des casinos, x = 205 =================
+  // Côté ouest du boulevard (façades vers l'est). Le pylône est du côté opposé au panneau
+  // « Bienvenue » (pylonSide : +1 = vers le nord pour une façade à l'est).
+  { id: 'lucky-comet', x0: 164, x1: 194, z0: -76, z1: -40, height: 13, color: '#2d2366', trim: P.mustard, facing: 'E', style: 'casino',
+    sign: { text: 'LUCKY COMET', fg: '#7ff0ff', bg: '#1c1630', border: '#ff4f9a' },
+    strip: { accent: '#7ff0ff', tower: 34, towerColor: '#3b3f8f', pylonSide: -1, topper: 'comet',
+      pylon: { text: 'CASINO', fg: '#ffe066', bg: '#2d2366', border: '#7ff0ff' } } },
+  { id: 'golden-cactus', x0: 164, x1: 194, z0: -18, z1: 18, height: 12, color: P.sand, trim: '#3fae6a', facing: 'E', style: 'casino',
+    sign: { text: 'GOLDEN CACTUS', fg: '#2b8a55', bg: '#fff3d1', border: '#e8b931' },
+    strip: { accent: '#8ee0bd', tower: 26, towerColor: P.peach, pylonSide: 1, topper: 'cactus',
+      pylon: { text: 'JACKPOT', fg: '#e8b931', bg: '#1c1630', border: '#8ee0bd' } } },
+  { id: 'hotel-saturne', x0: 164, x1: 194, z0: 40, z1: 76, height: 10, color: P.sky, trim: P.cream, facing: 'E', style: 'hotel',
+    sign: { text: 'HOTEL SATURNE', fg: '#ff8c42', bg: '#1c1630', border: '#ffb88a' },
+    strip: { accent: '#ff8c42', tower: 50, towerColor: P.cream, pylonSide: 1, topper: 'planet',
+      pylon: { text: 'HOTEL', fg: '#ffffff', bg: '#ff8c42', border: '#ffffff' } } },
+  // Côté est du boulevard (façades vers l'ouest : pylonSide +1 = vers le sud).
+  { id: 'ace-of-clubs', x0: 216, x1: 246, z0: -76, z1: -40, height: 12, color: '#f6e7c8', trim: '#e63946', facing: 'W', style: 'casino',
+    sign: { text: 'ACE OF CLUBS', fg: '#1c1630', bg: '#fff7e0', border: '#e63946' },
+    strip: { accent: '#e63946', tower: 28, towerColor: '#c7604a', pylonSide: 1, topper: 'club',
+      pylon: { text: 'POKER', fg: '#ffffff', bg: '#e63946', border: '#ffffff' } } },
+  { id: 'royal-flamingo', x0: 216, x1: 246, z0: -18, z1: 18, height: 14, color: P.flamingo, trim: P.cream, facing: 'W', style: 'casino',
+    sign: { text: 'ROYAL FLAMINGO', fg: '#ff4f9a', bg: '#fff3d1', border: '#2ec4b6' },
+    strip: { accent: P.neonPink, tower: 44, towerColor: '#ffc2d6', pylonSide: -1, topper: 'flamingo',
+      pylon: { text: 'CASINO', fg: '#fff6d6', bg: '#ff4f9a', border: '#fff6d6' } } },
+  { id: 'sunset-palms', x0: 216, x1: 246, z0: 40, z1: 76, height: 10, color: P.mint, trim: P.cream, facing: 'W', style: 'hotel',
+    sign: { text: 'SUNSET PALMS', fg: '#2ec4b6', bg: '#fff7e0', border: '#ff8c42' },
+    strip: { accent: P.turquoise, tower: 38, towerColor: P.mint, pylonSide: -1, topper: 'star',
+      pylon: { text: 'PISCINE', fg: '#ffffff', bg: '#2ec4b6', border: '#ffe066' } } },
+];
+
+/** Les panneaux « Bienvenue sur le Strip », aux deux bouts du boulevard (rot : 0 = face au sud). */
+export const WELCOME_SIGNS = [
+  { x: 192, z: 78.6, rot: 0 },
+  { x: 218, z: -78.6, rot: Math.PI },
+];
+
+/** Les quartiers (bandes est-ouest) : leur nom s'affiche quand Johnny passe de l'un à l'autre. */
+export const DISTRICTS: { id: string; name: string; icon: string; x0: number; x1: number }[] = [
+  { id: 'centre', name: 'Centre-ville', icon: '🏙️', x0: -Infinity, x1: 123 },
+  { id: 'strip', name: 'Le Strip', icon: '🎰', x0: 123, x1: Infinity },
 ];
 
 /** Couleurs des voitures garées (bicolores : carrosserie / toit). */
@@ -204,4 +260,6 @@ export const LANDMARKS: { id: string; label: string; icon: string; color: string
   { id: 'cinema', label: 'Cinéma Royale', icon: '▶', color: '#ff8c42' },
   { id: 'diner', label: "Molly's Diner", icon: '☕', color: '#2ec4b6' },
   { id: 'motel', label: 'Sunrise Motel', icon: 'M', color: '#ff4f9a' },
+  { id: 'royal-flamingo', label: 'Le Strip · Royal Flamingo', icon: '♠', color: '#ff4f9a' },
+  { id: 'hotel-saturne', label: 'Hôtel Saturne', icon: 'S', color: '#ff8c42' },
 ];

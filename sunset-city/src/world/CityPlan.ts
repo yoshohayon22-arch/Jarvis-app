@@ -35,7 +35,7 @@ export interface WalkNode {
   links: { to: number; crossing: boolean }[];
 }
 
-const { columns, rows, ringX, ringZ, frameDepth, roadWidth: RW, sidewalk: SW } = LAYOUT;
+const { columns, rows, ring, frameDepth, roadWidth: RW, sidewalk: SW } = LAYOUT;
 
 /** Distance entre le bord du trottoir et la ligne de marche des piétons. */
 export const WALK_INSET = 2.1;
@@ -55,18 +55,17 @@ export class CityPlan {
 
   constructor() {
     for (const [x0, x1] of columns) for (const [z0, z1] of rows) this.blocks.push({ x0, x1, z0, z1, kind: 'block' });
-    const fx = ringX + frameDepth;
-    const fz = ringZ + frameDepth;
+    const fd = frameDepth;
     this.blocks.push(
-      { x0: -fx, x1: fx, z0: -fz, z1: -ringZ, kind: 'frame' },
-      { x0: -fx, x1: fx, z0: ringZ, z1: fz, kind: 'frame' },
-      { x0: -fx, x1: -ringX, z0: -ringZ, z1: ringZ, kind: 'frame' },
-      { x0: ringX, x1: fx, z0: -ringZ, z1: ringZ, kind: 'frame' },
+      { x0: ring.x0 - fd, x1: ring.x1 + fd, z0: ring.z0 - fd, z1: ring.z0, kind: 'frame' },
+      { x0: ring.x0 - fd, x1: ring.x1 + fd, z0: ring.z1, z1: ring.z1 + fd, kind: 'frame' },
+      { x0: ring.x0 - fd, x1: ring.x0, z0: ring.z0, z1: ring.z1, kind: 'frame' },
+      { x0: ring.x1, x1: ring.x1 + fd, z0: ring.z0, z1: ring.z1, kind: 'frame' },
     );
 
     // Axes des rues : entre deux colonnes d'îlots, plus le boulevard tout autour.
-    this.roadXs = [-ringX + RW / 2, ...columns.slice(1).map(([x0], i) => (columns[i][1] + x0) / 2), ringX - RW / 2];
-    this.roadZs = [-ringZ + RW / 2, ...rows.slice(1).map(([z0], i) => (rows[i][1] + z0) / 2), ringZ - RW / 2];
+    this.roadXs = [ring.x0 + RW / 2, ...columns.slice(1).map(([x0], i) => (columns[i][1] + x0) / 2), ring.x1 - RW / 2];
+    this.roadZs = [ring.z0 + RW / 2, ...rows.slice(1).map(([z0], i) => (rows[i][1] + z0) / 2), ring.z1 - RW / 2];
     for (const x of this.roadXs) {
       for (const z of this.roadZs) {
         const probe = RW / 2 + 3;
@@ -86,7 +85,7 @@ export class CityPlan {
 
   /** Vrai sur la chaussée (dans la ville et hors des trottoirs). */
   isRoad(x: number, z: number): boolean {
-    if (Math.abs(x) >= ringX || Math.abs(z) >= ringZ) return false;
+    if (x <= ring.x0 || x >= ring.x1 || z <= ring.z0 || z >= ring.z1) return false;
     return !this.blocks.some((b) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1);
   }
 
@@ -105,13 +104,12 @@ export class CityPlan {
       }
     }
     // Façades extérieures, tournées vers le boulevard : plus hautes, elles ferment l'horizon.
-    const bx = LAYOUT.boundX;
-    const bz = LAYOUT.boundZ;
+    const b = LAYOUT.bound;
     const d = 16;
-    this.fillSide({ x0: -bx, x1: bx, z0: -bz - d, z1: -bz }, 'S', d, true, taken, out);
-    this.fillSide({ x0: -bx, x1: bx, z0: bz, z1: bz + d }, 'N', d, true, taken, out);
-    this.fillSide({ x0: -bx - d, x1: -bx, z0: -bz, z1: bz }, 'E', d, true, taken, out);
-    this.fillSide({ x0: bx, x1: bx + d, z0: -bz, z1: bz }, 'W', d, true, taken, out);
+    this.fillSide({ x0: b.x0, x1: b.x1, z0: b.z0 - d, z1: b.z0 }, 'S', d, true, taken, out);
+    this.fillSide({ x0: b.x0, x1: b.x1, z0: b.z1, z1: b.z1 + d }, 'N', d, true, taken, out);
+    this.fillSide({ x0: b.x0 - d, x1: b.x0, z0: b.z0, z1: b.z1 }, 'E', d, true, taken, out);
+    this.fillSide({ x0: b.x1, x1: b.x1 + d, z0: b.z0, z1: b.z1 }, 'W', d, true, taken, out);
     return out;
   }
 
@@ -244,17 +242,17 @@ export class CityPlan {
     }
 
     // Trottoir extérieur du boulevard : une grande boucle, avec un nœud en face de chaque îlot.
-    const ox = ringX + i;
-    const oz = ringZ + i;
-    const xs = [-ox, ...this.blocks.filter((b) => b.kind === 'block').flatMap((b) => [b.x0 + i, b.x1 - i]), ox];
-    const zs = [-oz, ...this.blocks.filter((b) => b.kind === 'block').flatMap((b) => [b.z0 + i, b.z1 - i]), oz];
+    const ox = [ring.x0 - i, ring.x1 + i];
+    const oz = [ring.z0 - i, ring.z1 + i];
+    const xs = [ox[0], ...this.blocks.filter((b) => b.kind === 'block').flatMap((b) => [b.x0 + i, b.x1 - i]), ox[1]];
+    const zs = [oz[0], ...this.blocks.filter((b) => b.kind === 'block').flatMap((b) => [b.z0 + i, b.z1 - i]), oz[1]];
     const uniq = (v: number[]) => [...new Set(v.map((n) => Math.round(n * 100) / 100))].sort((a, b) => a - b);
-    for (const sz of [-1, 1]) {
-      const line = uniq(xs).map((x) => add(x, sz * oz));
+    for (const z of oz) {
+      const line = uniq(xs).map((x) => add(x, z));
       for (let k = 0; k + 1 < line.length; k++) link(line[k], line[k + 1], false);
     }
-    for (const sx of [-1, 1]) {
-      const line = uniq(zs).map((z) => add(sx * ox, z));
+    for (const x of ox) {
+      const line = uniq(zs).map((z) => add(x, z));
       for (let k = 0; k + 1 < line.length; k++) link(line[k], line[k + 1], false);
     }
 

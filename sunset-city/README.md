@@ -102,7 +102,8 @@ src/
                           son (Audio = musique et ambiance synthétisées)
   world/                  ville : plan (CityPlan), bâtiments, fenêtres, enseignes (SignAtlas),
                           néons et lumières de nuit (NightLights), mobilier, ciel, éclairage,
-                          heure du jour (TimeOfDay), piétons
+                          heure du jour (TimeOfDay), piétons ; casinos et hôtels du Strip,
+                          ampoules en chenillard, panneau d'accueil (StripBuildings)
   characters/             personnages : squelette commun (Rig), animations (Animator),
                           modèle interchangeable (CharacterModel), un fichier par style (styles/)
   player/                 Johnny : contrôleur de déplacement
@@ -134,7 +135,16 @@ src/
 
 **Ajouter un casse** : un fichier de données dans `src/missions/` et une ligne dans `src/missions/index.ts`, sans toucher au moteur. Le pas-à-pas est dans [`src/missions/README.md`](src/missions/README.md). Le dossier `crew/` prévu par le game design sera créé au jalon de l'équipe.
 
-**Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
+**Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT` : colonnes, rangées et bords de la ville), les quartiers (`DISTRICTS`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
+
+### Le Strip (jalon 9)
+
+- **Un 2e quartier**, à l'est du centre-ville : la ville passe de 3 à 5 colonnes de pâtés. En franchissant la rue x = 123, une annonce « 🎰 Le Strip » s'affiche (et « 🏙️ Centre-ville » au retour).
+- **Le boulevard des casinos** (x = 205, en rose sur la carte) : 4 casinos et 2 hôtels inventés (Lucky Comet, Golden Cactus, Hôtel Saturne, Ace of Clubs, Royal Flamingo, Sunset Palms). Chacun a une marquise cerclée d'ampoules qui défilent en chenillard, une entrée dorée et un tapis rouge, une tour illuminée en retrait, un pylône-enseigne au bord du trottoir et une figure animée au sommet (étoile, comète, cactus, flamant, trèfle, planète à anneau).
+- **Deux panneaux « Bienvenue sur le Strip de Sunset City »**, aux deux bouts du boulevard.
+- **Carte** : noms des quartiers en haut du plan (touche M), Royal Flamingo ♠ et Hôtel Saturne S signalés.
+- Le trafic (20 voitures), les piétons (64), les places de parking, la police et la mini-carte couvrent toute la ville agrandie.
+- Les casinos ne se visitent pas encore.
 
 ### Le Saxophone d'or et le système de missions (jalon 8)
 

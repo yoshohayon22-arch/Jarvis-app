@@ -7,6 +7,7 @@ import type { StaticBatcher } from '../core/StaticBatcher';
 import type { WindowCollector } from './Windows';
 import type { SignAtlas } from './SignAtlas';
 import { registerNightBrightness, registerNightEmissive, type HaloCollector, type NeonCollector } from './NightLights';
+import { addStripFront, type BulbChaser, type StripDef } from './StripBuildings';
 
 /**
  * Générateur de bâtiments cartoon à partir d'une simple description (BuildingDef).
@@ -15,7 +16,7 @@ import { registerNightBrightness, registerNightEmissive, type HaloCollector, typ
  */
 
 export type Facing = 'N' | 'S' | 'E' | 'W';
-export type BuildingStyle = 'shop' | 'deco' | 'bank' | 'diner' | 'cinema' | 'police' | 'jewelry' | 'barber';
+export type BuildingStyle = 'shop' | 'deco' | 'bank' | 'diner' | 'cinema' | 'police' | 'jewelry' | 'barber' | 'casino' | 'hotel';
 
 export interface SignDef {
   text: string;
@@ -50,6 +51,8 @@ export interface BuildingDef {
    * qui s'y déroule (jalon 8 : `src/missions/`).
    */
   interior?: number;
+  /** Casino ou hôtel du Strip (jalon 9) : tour, marquise, pylône lumineux, figure au sommet. */
+  strip?: StripDef;
 }
 
 export interface BuildContext {
@@ -61,6 +64,8 @@ export interface BuildContext {
   signs: SignAtlas;
   neon: NeonCollector;
   halos: HaloCollector;
+  /** Ampoules qui clignotent en chenillard (marquises des casinos du Strip). */
+  bulbs: BulbChaser;
   /** Objets animés (enseigne qui tourne, diamant…) : appelés à chaque image. */
   animated: ((dt: number, time: number) => void)[];
   /** Vrai si l'espace devant une façade est dégagé (pas collé à un autre bâtiment). */
@@ -81,7 +86,7 @@ function scaleUV(geo: THREE.BufferGeometry, sx: number, sy: number): THREE.Buffe
 
 const glassCache = new Map<string, THREE.MeshToonMaterial>();
 /** Matériaux de vitrine partagés : ciel du soir, lumière chaude (diner) ou or (bijouterie). */
-function shopGlass(kind: 'sky' | 'warm' | 'gold'): THREE.MeshToonMaterial {
+export function shopGlass(kind: 'sky' | 'warm' | 'gold'): THREE.MeshToonMaterial {
   let mat = glassCache.get(kind);
   if (!mat) {
     const [top, bottom] = kind === 'gold' ? ['#fff0b8', '#e0a63a'] : kind === 'warm' ? ['#ffe7a8', '#f0a050'] : ['#b9a6ee', '#3b3f7a'];
@@ -119,7 +124,7 @@ function awningMaterial(c1: string, c2: string): THREE.MeshToonMaterial {
  * Panneau d'enseigne : plaque de fond + face imprimée (non éclairée, couleurs vives),
  * encadrée d'un tube de néon et d'un halo qui s'allument à la tombée de la nuit.
  */
-function makeSign(def: SignDef, width: number, height: number, backing: string, ctx: BuildContext): THREE.Group {
+export function makeSign(def: SignDef, width: number, height: number, backing: string, ctx: BuildContext): THREE.Group {
   const g = new THREE.Group();
   const plate = new THREE.Mesh(new THREE.BoxGeometry(width + 0.2, height + 0.2, 0.18), toon(backing));
   g.add(plate);
@@ -132,7 +137,7 @@ function makeSign(def: SignDef, width: number, height: number, backing: string, 
   return g;
 }
 
-function box(w: number, h: number, d: number, color: string | THREE.Material, x: number, y: number, z: number): THREE.Mesh {
+export function box(w: number, h: number, d: number, color: string | THREE.Material, x: number, y: number, z: number): THREE.Mesh {
   const mat = typeof color === 'string' ? toon(color) : color;
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y, z);
@@ -163,9 +168,11 @@ export function buildBuilding(def: BuildingDef, ctx: BuildContext): void {
   if (!def.interior) g.add(box(W + 0.12, 0.5, D + 0.12, darken(def.color, 0.75), 0, 0.25, 0));
 
   // --- Rez-de-chaussée -------------------------------------------------------------
-  const hasStorefront = !def.noStorefront && style !== 'bank';
+  const onStrip = style === 'casino' || style === 'hotel';
+  const hasStorefront = !def.noStorefront && style !== 'bank' && !onStrip;
   if (hasStorefront) addStorefront(g, def, W, front, style, ctx);
   if (style === 'bank') addBankFront(g, def, W, H, front, ctx);
+  if (onStrip && def.strip) addStripFront(g, def, W, H, D, front, ctx);
   if (style === 'deco') addDecoDetails(g, def, W, H, D, front);
   if (style === 'diner') {
     for (const y of [0.85, 3.95]) g.add(box(W + 0.08, 0.14, D + 0.08, PALETTE.chrome, 0, y, 0));
@@ -188,7 +195,7 @@ export function buildBuilding(def: BuildingDef, ctx: BuildContext): void {
     sign.position.set(0, H + 0.6 + sh / 2 + 0.6, front - 1.2);
     g.add(sign);
     for (const x of [-sw * 0.35, sw * 0.35]) g.add(box(0.15, 1.4, 0.15, PALETTE.darkMetal, x, H + 0.9, front - 1.35));
-  } else if (style !== 'deco' && rnd() < 0.55) {
+  } else if (style !== 'deco' && !onStrip && rnd() < 0.55) {
     addWaterTank(g, (rnd() - 0.5) * W * 0.5, H + 0.4, -D * 0.2);
   }
   if (rnd() < 0.7) g.add(box(1.4, 0.9, 1.1, '#b9bfcc', (rnd() - 0.5) * W * 0.6, H + 0.85, (rnd() - 0.5) * D * 0.4));
@@ -223,7 +230,7 @@ export function storefrontLayout(def: BuildingDef): { door: { at: number; width:
   return { door: { at: cx + sign * doorX, width: doorW }, windows, y0: 0.8, y1: 3.4 };
 }
 
-function darken(color: string, k: number): string {
+export function darken(color: string, k: number): string {
   return '#' + new THREE.Color(color).multiplyScalar(k).getHexString();
 }
 
@@ -474,6 +481,8 @@ function addWindows(g: THREE.Group, def: BuildingDef, W: number, D: number, H: n
     const normal = new THREE.Vector3(Math.sin(face.angle), 0, Math.cos(face.angle));
     const probe = face.center.clone().addScaledVector(normal, 1.2).setY(6).applyMatrix4(g.matrixWorld);
     if (!ctx.isOpen(probe)) return;
+    // Casinos du Strip : la façade porte l'enseigne géante, pas de fenêtres.
+    if ((style === 'casino' || style === 'hotel') && faceIndex === 0) return;
     let cols = Math.floor((face.width - 1.6) / spacing);
     // Les immeubles Art déco ont une ailette au centre de la façade : nombre pair de colonnes.
     if (style === 'deco' && faceIndex === 0 && cols % 2 === 1) cols -= 1;

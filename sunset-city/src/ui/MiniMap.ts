@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BUILDINGS, LANDMARKS, LAYOUT } from '../data/downtown';
+import { BUILDINGS, DISTRICTS, LANDMARKS, LAYOUT } from '../data/downtown';
 import { STEALTH_ZONES } from '../data/stealth';
 import type { City } from '../world/City';
 import { hint, key, pad } from './Glyphs';
@@ -15,8 +15,9 @@ import { hint, key, pad } from './Glyphs';
 /** Pixels par mètre du plan de base. */
 const PPM = 3;
 /** Étendue dessinée (mètres) : toute la ville et un peu de marge. */
-const EXT_X = LAYOUT.ringX + 30;
-const EXT_Z = LAYOUT.ringZ + 30;
+const EXT = { x0: LAYOUT.ring.x0 - 30, x1: LAYOUT.ring.x1 + 30, z0: LAYOUT.ring.z0 - 30, z1: LAYOUT.ring.z1 + 30 };
+const EXT_W = EXT.x1 - EXT.x0;
+const EXT_H = EXT.z1 - EXT.z0;
 /** Rayon de la zone visible sur la mini-carte, en mètres. */
 const MINI_RANGE = 75;
 
@@ -91,35 +92,40 @@ export class MiniMap {
 
   private drawBase(city: City): HTMLCanvasElement {
     const c = document.createElement('canvas');
-    c.width = EXT_X * 2 * PPM;
-    c.height = EXT_Z * 2 * PPM;
+    c.width = EXT_W * PPM;
+    c.height = EXT_H * PPM;
     const g = c.getContext('2d')!;
-    const X = (x: number) => (x + EXT_X) * PPM;
-    const Z = (z: number) => (z + EXT_Z) * PPM;
+    const X = (x: number) => (x - EXT.x0) * PPM;
+    const Z = (z: number) => (z - EXT.z0) * PPM;
+    const { ring, bound } = LAYOUT;
     const rect = (x0: number, z0: number, x1: number, z1: number) => g.fillRect(X(x0), Z(z0), (x1 - x0) * PPM, (z1 - z0) * PPM);
 
     g.fillStyle = '#2a2440';
     g.fillRect(0, 0, c.width, c.height);
     // Chaussée.
     g.fillStyle = '#5b5172';
-    rect(-LAYOUT.ringX, -LAYOUT.ringZ, LAYOUT.ringX, LAYOUT.ringZ);
+    rect(ring.x0, ring.z0, ring.x1, ring.z1);
     // Lignes jaunes au milieu des rues.
     g.strokeStyle = 'rgba(255, 210, 63, 0.55)';
     g.lineWidth = 1;
     g.setLineDash([6, 6]);
     for (const x of city.plan.roadXs) {
       g.beginPath();
-      g.moveTo(X(x), Z(-LAYOUT.ringZ));
-      g.lineTo(X(x), Z(LAYOUT.ringZ));
+      g.moveTo(X(x), Z(ring.z0));
+      g.lineTo(X(x), Z(ring.z1));
       g.stroke();
     }
     for (const z of city.plan.roadZs) {
       g.beginPath();
-      g.moveTo(X(-LAYOUT.ringX), Z(z));
-      g.lineTo(X(LAYOUT.ringX), Z(z));
+      g.moveTo(X(ring.x0), Z(z));
+      g.lineTo(X(ring.x1), Z(z));
       g.stroke();
     }
     g.setLineDash([]);
+    // Le boulevard du Strip (jalon 9) : la chaussée des casinos est teintée de rose.
+    g.fillStyle = 'rgba(255, 79, 154, 0.35)';
+    const strip = city.plan.roadXs.find((x) => x > 200 && x < 210);
+    if (strip !== undefined) rect(strip - LAYOUT.roadWidth / 2, ring.z0, strip + LAYOUT.roadWidth / 2, ring.z1);
     // Trottoirs.
     g.fillStyle = '#d9c7a6';
     for (const b of city.plan.blocks) rect(b.x0, b.z0, b.x1, b.z1);
@@ -149,12 +155,25 @@ export class MiniMap {
       }
       g.restore();
     }
+    // Noms des quartiers, en grand, au-dessus de la ville.
+    g.font = `${14 * PPM}px Bungee, sans-serif`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    for (const d of DISTRICTS) {
+      const x0 = Math.max(d.x0, ring.x0);
+      const x1 = Math.min(d.x1, ring.x1);
+      g.lineWidth = 4 * PPM;
+      g.strokeStyle = 'rgba(28, 22, 48, 0.85)';
+      g.strokeText(d.name.toUpperCase(), X((x0 + x1) / 2), Z(ring.z0 - 15));
+      g.fillStyle = d.id === 'strip' ? '#ff8fb8' : '#f6e7c8';
+      g.fillText(d.name.toUpperCase(), X((x0 + x1) / 2), Z(ring.z0 - 15));
+    }
     // Hors de la ville : voile sombre.
     g.fillStyle = 'rgba(28, 22, 48, 0.55)';
-    g.fillRect(0, 0, c.width, Z(-LAYOUT.boundZ));
-    g.fillRect(0, Z(LAYOUT.boundZ), c.width, c.height);
-    g.fillRect(0, Z(-LAYOUT.boundZ), X(-LAYOUT.boundX), Z(LAYOUT.boundZ) - Z(-LAYOUT.boundZ));
-    g.fillRect(X(LAYOUT.boundX), Z(-LAYOUT.boundZ), c.width, Z(LAYOUT.boundZ) - Z(-LAYOUT.boundZ));
+    g.fillRect(0, 0, c.width, Z(bound.z0));
+    g.fillRect(0, Z(bound.z1), c.width, c.height);
+    g.fillRect(0, Z(bound.z0), X(bound.x0), Z(bound.z1) - Z(bound.z0));
+    g.fillRect(X(bound.x1), Z(bound.z0), c.width, Z(bound.z1) - Z(bound.z0));
     return c;
   }
 
@@ -187,7 +206,7 @@ export class MiniMap {
     g.save();
     g.rotate(rot);
     g.scale(k / PPM, k / PPM);
-    g.drawImage(this.base, -(player.x + EXT_X) * PPM, -(player.z + EXT_Z) * PPM);
+    g.drawImage(this.base, -(player.x - EXT.x0) * PPM, -(player.z - EXT.z0) * PPM);
     g.restore();
 
     // Lieux importants : icônes toujours droites, bloquées au bord si elles sont hors champ.
@@ -357,11 +376,11 @@ export class MiniMap {
     this.isOpen = true;
     this.full.classList.remove('hidden');
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.min(window.innerWidth * 0.86, (window.innerHeight * 0.68 * EXT_X) / EXT_Z);
+    const w = Math.min(window.innerWidth * 0.86, (window.innerHeight * 0.68 * EXT_W) / EXT_H);
     this.fullCanvas.style.width = `${w}px`;
-    this.fullCanvas.style.height = `${(w * EXT_Z) / EXT_X}px`;
+    this.fullCanvas.style.height = `${(w * EXT_H) / EXT_W}px`;
     this.fullCanvas.width = Math.round(w * dpr);
-    this.fullCanvas.height = Math.round(((w * EXT_Z) / EXT_X) * dpr);
+    this.fullCanvas.height = Math.round(((w * EXT_H) / EXT_W) * dpr);
   }
 
   close(): void {
@@ -373,10 +392,10 @@ export class MiniMap {
     const g = this.fullCtx;
     const W = this.fullCanvas.width;
     const H = this.fullCanvas.height;
-    const k = W / (EXT_X * 2);
+    const k = W / EXT_W;
     g.clearRect(0, 0, W, H);
     g.drawImage(this.base, 0, 0, W, H);
-    const P = (x: number, z: number) => [(x + EXT_X) * k, (z + EXT_Z) * k] as const;
+    const P = (x: number, z: number) => [(x - EXT.x0) * k, (z - EXT.z0) * k] as const;
     const r = Math.max(9, W * 0.014);
     if (this.search) {
       const [x, y] = P(this.search.x, this.search.z);

@@ -18,7 +18,7 @@ const JOHNNY_CAR: [string, string, string] = ['#26305e', PALETTE.cream, PALETTE.
 /** Elle attend Johnny juste en face, de l'autre côté de la rue. */
 export const JOHNNY_CAR_SPOT = { x: SPAWN.x + 9, z: 34.65, rot: Math.PI };
 
-const TRAFFIC_COUNT = 14;
+const TRAFFIC_COUNT = 20;
 const TRAFFIC_COLORS: [string, string][] = [
   ...PARKED_CAR_COLORS,
   [PALETTE.mustard, '#1c1630'], // taxi

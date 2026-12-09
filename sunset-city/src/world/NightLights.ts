@@ -69,6 +69,15 @@ export class NeonCollector {
     }
   }
 
+  /** Un tube droit de `w` × `h`, centré en (x, y, z) dans le repère du parent (casinos du Strip). */
+  tube(parent: THREE.Object3D, w: number, h: number, x: number, y: number, z: number, color: THREE.ColorRepresentation): void {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.09));
+    m.position.set(x, y, z);
+    m.userData.skipBatch = true;
+    parent.add(m);
+    this.meshes.push({ mesh: m, color: new THREE.Color(color) });
+  }
+
   build(scene: THREE.Scene): void {
     if (this.meshes.length === 0) return;
     const geos: THREE.BufferGeometry[] = [];

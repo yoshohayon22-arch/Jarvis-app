@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG, PALETTE } from '../data/palette';
-import { BUILDINGS, SPAWN } from '../data/downtown';
+import { BUILDINGS, DISTRICTS, SPAWN } from '../data/downtown';
 import { Physics } from './Physics';
 import { Input } from './Input';
 import { Settings } from './Settings';
@@ -92,6 +92,8 @@ export class Game {
   private paused = false;
   /** Distance parcourue depuis le dernier bruit de pas. */
   private stride = 0;
+  /** Quartier où se trouve Johnny (pour annoncer son nom au changement). */
+  private district = 'centre';
   private soundHintShown = false;
   /** Voiture devant laquelle Johnny se tient (invitation « monter »). */
   private enterable: Vehicle | null = null;
@@ -795,6 +797,20 @@ export class Game {
     this.hud.setStealth(zone, state);
   }
 
+  /**
+   * Le nom du quartier s'affiche quand Johnny passe de l'un à l'autre (jalon 9). Une marge de
+   * 3 m évite que le message clignote si l'on fait des allers-retours sur la frontière.
+   */
+  private updateDistrict(): void {
+    const x = this.player.position.x;
+    const cur = DISTRICTS.find((d) => d.id === this.district);
+    if (cur && x > cur.x0 - 3 && x < cur.x1 + 3) return;
+    const next = DISTRICTS.find((d) => x >= d.x0 && x < d.x1);
+    if (!next || next.id === this.district) return;
+    this.district = next.id;
+    this.hud.toast(`${next.icon} <b>${next.name}</b>`, 3500);
+  }
+
   /** Un bruit de talon à chaque foulée (plus longue en courant). */
   private footsteps(dt: number): void {
     const speed = this.player.groundSpeed;
@@ -883,6 +899,7 @@ export class Game {
 
     const escorting = this.updateEscort(dt);
     this.updatePhoto(dt);
+    this.updateDistrict();
 
     // Souris / stick droit : la caméra… sauf pendant la molette du coffre, qu'ils font tourner.
     const look = input.consumeLook(dt);

@@ -4,10 +4,11 @@ import { asphaltTexture, tileTexture } from '../core/CanvasTextures';
 import { StaticBatcher } from '../core/StaticBatcher';
 import type { Physics } from '../core/Physics';
 import { PALETTE } from '../data/palette';
-import { BUILDINGS, CLEAR_ZONES, LAYOUT } from '../data/downtown';
+import { BUILDINGS, CLEAR_ZONES, inBounds, LAYOUT, WELCOME_SIGNS } from '../data/downtown';
 import { MISSIONS } from '../missions';
 import { buildBuilding, type BuildContext, type BuildingDef } from './Buildings';
 import { WindowCollector } from './Windows';
+import { BulbChaser, buildWelcomeSign } from './StripBuildings';
 import { SignAtlas } from './SignAtlas';
 import { CityPlan, type Rect } from './CityPlan';
 import {
@@ -65,14 +66,14 @@ export class City {
 
   private buildGround(): void {
     const tex = asphaltTexture(PALETTE.asphalt, '#8d8093');
-    const size = 1200;
+    const size = 1600;
     const geo = new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2);
     const uv = geo.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (size / 10), uv.getY(i) * (size / 10));
     const ground = new THREE.Mesh(geo, toonTextured(tex));
     ground.receiveShadow = true;
     this.scene.add(ground);
-    this.physics.addStaticBox({ x: 0, y: -0.5, z: 0 }, { x: 600, y: 0.5, z: 600 });
+    this.physics.addStaticBox({ x: 0, y: -0.5, z: 0 }, { x: 800, y: 0.5, z: 800 });
   }
 
   private buildSidewalks(): void {
@@ -97,7 +98,7 @@ export class City {
 
   /** Lignes jaunes centrales et passages piétons, en instanciation. */
   private buildRoadMarkings(): void {
-    const { roadWidth: rw, ringX, ringZ } = LAYOUT;
+    const { roadWidth: rw, ring } = LAYOUT;
     const { roadXs, roadZs } = this.plan;
     const dashes: THREE.Matrix4[] = [];
     const stripes: THREE.Matrix4[] = [];
@@ -105,13 +106,13 @@ export class City {
       new THREE.Matrix4().compose(new THREE.Vector3(x, 0.012, z), new THREE.Quaternion(), new THREE.Vector3(sx, 1, sz));
 
     for (const z of roadZs) {
-      for (let x = -ringX + 3; x < ringX - 3; x += 6) {
+      for (let x = ring.x0 + 3; x < ring.x1 - 3; x += 6) {
         if (roadXs.some((rx) => Math.abs(x - rx) < rw / 2 + 4)) continue;
         dashes.push(mk(x, z, 3, 0.22));
       }
     }
     for (const x of roadXs) {
-      for (let z = -ringZ + 3; z < ringZ - 3; z += 6) {
+      for (let z = ring.z0 + 3; z < ring.z1 - 3; z += 6) {
         if (roadZs.some((rz) => Math.abs(z - rz) < rw / 2 + 4)) continue;
         dashes.push(mk(x, z, 0.22, 3));
       }
@@ -150,14 +151,18 @@ export class City {
       signs,
       neon,
       halos,
+      bulbs: new BulbChaser(),
       animated: this.animated,
       isOpen: (p) => {
         // L'arrière des façades extérieures donne sur le vide : pas de fenêtres.
-        if (Math.abs(p.x) > LAYOUT.boundX + 0.5 || Math.abs(p.z) > LAYOUT.boundZ + 0.5) return false;
+        if (!inBounds(p.x, p.z, 0.5)) return false;
         return !footprints.some((b) => p.x > b.x0 - 0.2 && p.x < b.x1 + 0.2 && p.z > b.z0 - 0.2 && p.z < b.z1 + 0.2);
       },
     };
     for (const def of this.buildings) buildBuilding(def, ctx);
+    // Le Strip (jalon 9) : le panneau de bienvenue, à chaque bout du boulevard des casinos.
+    for (const w of WELCOME_SIGNS) buildWelcomeSign(ctx, w.x, w.z, w.rot);
+    ctx.bulbs.build(this.scene, this.animated);
     windows.build(this.scene);
     signs.finish();
     neon.build(this.scene);
@@ -170,7 +175,6 @@ export class City {
     const palms: Placement[] = [];
     const smalls: (() => THREE.Group)[] = [createHydrant, createBench, createTrashCan, createMailbox];
     const y = LAYOUT.curbHeight;
-    const { boundX, boundZ } = LAYOUT;
     const isBlocked = (x: number, z: number) => CLEAR_ZONES.some((c) => Math.hypot(x - c.x, z - c.z) < c.r);
 
     for (const b of this.plan.blocks) {
@@ -190,7 +194,7 @@ export class City {
           // Seulement les bordures qui donnent sur une rue, à l'intérieur de la zone jouable.
           if (!this.plan.isRoad(p.x + e.n.x * 2.5, p.z + e.n.z * 2.5)) continue;
           if (isBlocked(p.x, p.z)) continue;
-          if (Math.abs(p.x) > boundX - 1 || Math.abs(p.z) > boundZ - 1) continue;
+          if (!inBounds(p.x, p.z, -1)) continue;
           if (k % 2 === 0) lamps.push({ x: p.x, z: p.z, rotY, y });
           else palms.push({ x: p.x - e.n.x * 0.3, z: p.z - e.n.z * 0.3, y });
           // De temps en temps, un petit objet entre deux lampadaires.
@@ -232,7 +236,7 @@ export class City {
         const x = c.x + sx * o;
         const z = c.z + sz * o;
         if (this.plan.isRoad(x, z) || isBlocked(x, z)) continue;
-        if (Math.abs(x) > boundX - 1 || Math.abs(z) > boundZ - 1) continue;
+        if (!inBounds(x, z, -1)) continue;
         const light = createTrafficLight();
         light.position.set(x, y, z);
         light.rotation.y = Math.atan2(-sx, -sz);
@@ -285,17 +289,17 @@ export class City {
       this.plan.intersections.every((c) => Math.abs(x - c.x) > rw / 2 + 6 || Math.abs(z - c.z) > rw / 2 + 6);
     const free = (x: number, z: number) => !nearVan(x, z) && spots.every((s) => Math.hypot(s.x - x, s.z - z) > 7);
     let tries = 0;
-    while (spots.length < 40 && tries++ < 600) {
+    while (spots.length < 56 && tries++ < 900) {
       const alongX = rnd() < 0.55;
       const side = rnd() < 0.5 ? -1 : 1;
       if (alongX) {
         const z = roadZs[Math.floor(rnd() * roadZs.length)] + side * (rw / 2 - lane);
-        const x = (rnd() * 2 - 1) * (LAYOUT.ringX - 8);
+        const x = LAYOUT.ring.x0 + 8 + rnd() * (LAYOUT.ring.x1 - LAYOUT.ring.x0 - 16);
         if (!this.plan.isRoad(x, z) || !farFromCrossings(x, z) || !free(x, z)) continue;
         spots.push({ x, z, rot: side > 0 ? 0 : Math.PI });
       } else {
         const x = roadXs[Math.floor(rnd() * roadXs.length)] + side * (rw / 2 - lane);
-        const z = (rnd() * 2 - 1) * (LAYOUT.ringZ - 8);
+        const z = LAYOUT.ring.z0 + 8 + rnd() * (LAYOUT.ring.z1 - LAYOUT.ring.z0 - 16);
         if (!this.plan.isRoad(x, z) || !farFromCrossings(x, z) || !free(x, z)) continue;
         spots.push({ x, z, rot: side > 0 ? -Math.PI / 2 : Math.PI / 2 });
       }
@@ -316,11 +320,13 @@ export class City {
 
   /** Murs invisibles le long des façades extérieures (la ville est close par le boulevard). */
   private buildBounds(): void {
-    const { boundX: X, boundZ: Z } = LAYOUT;
-    for (const s of [-1, 1]) {
-      this.physics.addStaticBox({ x: s * (X + 0.5), y: 10, z: 0 }, { x: 0.5, y: 20, z: Z + 1 });
-      this.physics.addStaticBox({ x: 0, y: 10, z: s * (Z + 0.5) }, { x: X + 1, y: 20, z: 0.5 });
-    }
+    const { x0, x1, z0, z1 } = LAYOUT.bound;
+    const cx = (x0 + x1) / 2;
+    const cz = (z0 + z1) / 2;
+    const hx = (x1 - x0) / 2;
+    const hz = (z1 - z0) / 2;
+    for (const x of [x0 - 0.5, x1 + 0.5]) this.physics.addStaticBox({ x, y: 10, z: cz }, { x: 0.5, y: 20, z: hz + 1 });
+    for (const z of [z0 - 0.5, z1 + 0.5]) this.physics.addStaticBox({ x: cx, y: 10, z }, { x: hx + 1, y: 20, z: 0.5 });
   }
 
   /**
@@ -353,12 +359,16 @@ export class City {
     };
     const inst = new THREE.InstancedMesh(geo, mat, count);
     let placed = 0;
+    // Le centre de la ville (elle s'étend plus à l'est depuis le jalon 9).
+    const ox = (LAYOUT.ring.x0 + LAYOUT.ring.x1) / 2;
+    const near = (x: number, z: number) =>
+      x > LAYOUT.ring.x0 - 50 && x < LAYOUT.ring.x1 + 50 && z > LAYOUT.ring.z0 - 50 && z < LAYOUT.ring.z1 + 50;
     while (placed < count) {
       const a = rnd() * Math.PI * 2;
       const r = 200 + rnd() * 150;
-      const x = Math.cos(a) * r;
+      const x = ox + Math.cos(a) * (r + 80);
       const z = Math.sin(a) * r;
-      if (Math.abs(x) < LAYOUT.ringX + 50 && Math.abs(z) < LAYOUT.ringZ + 50) continue;
+      if (near(x, z)) continue;
       const w = 14 + rnd() * 20;
       const h = 25 + rnd() * 70 * (r < 270 ? 1 : 0.75);
       inst.setMatrixAt(placed, new THREE.Matrix4().compose(

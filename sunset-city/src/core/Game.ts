@@ -25,8 +25,10 @@ import type { Vehicle, DriveInput } from '../vehicles/Vehicle';
 import type { MovingCar } from '../world/Pedestrians';
 import { CAR_MARKER } from '../ui/MiniMap';
 import { Stealth, type JohnnyState } from '../stealth/Stealth';
-import { Guard } from '../stealth/Guard';
 import type { StealthZoneDef } from '../data/stealth';
+import { JewelryHeist } from '../heists/JewelryHeist';
+import { HeistHUD } from '../ui/HeistHUD';
+import { LINES } from '../data/jewelry';
 
 /** Forme de test « Johnny tient-il ici ? » pour la sortie de voiture. */
 const EXIT_SHAPE = new RAPIER.Capsule(0.55, 0.3);
@@ -40,7 +42,8 @@ const EXIT_GROUPS = 0xfffffffd;
  *  - menu pause (Options / Échap) et plan de la ville (M / pavé tactile) qui figent la simulation ;
  *  - cycle jour/nuit, piétons, mini-carte, musique et ambiance sonore (jalon 2) ;
  *  - voitures : monter / descendre, conduite arcade, trafic, chocs et dégâts (jalon 3) ;
- *  - discrétion : gardes, caméras, détection, alarme et appareil photo de repérage (jalon 4).
+ *  - discrétion : gardes, caméras, détection, alarme et appareil photo de repérage (jalon 4) ;
+ *  - le coup de la bijouterie : mission, roue de Tony, mini-jeux, police, une du journal (jalon 5).
  */
 export class Game {
   readonly scene = new THREE.Scene();
@@ -57,6 +60,9 @@ export class Game {
   readonly audio = new AudioSystem();
   readonly vehicles: Vehicles;
   readonly stealth: Stealth;
+  /** Le coup de la bijouterie (jalon 5) et son interface. */
+  readonly heist: JewelryHeist;
+  readonly heistUI: HeistHUD;
   /** Écran « Choisis ton style » (premier lancement, puis menu pause › Apparence). */
   readonly styleSelect: StyleSelect;
   private sky: Sky;
@@ -109,22 +115,39 @@ export class Game {
         this.input.rumble(0.5, 0.7, 220);
         if (byCamera) this.tip('camera', '📻 <b>Tony</b> : Une caméra t\'a vu ! Sors de son champ, les gardes arrivent.');
       },
-      onAlarm: (on) => {
+      onAlarm: (on, zone) => {
         this.audio.setAlarm(on);
+        this.heist.onAlarm(on, zone);
         this.hud.setAlarm(on);
         if (on) this.input.rumble(0.8, 0.9, 400);
         else this.tip('calme', '📻 <b>Tony</b> : C\'est bon, ils ont lâché l\'affaire. Respire.');
       },
-      onCaught: (exit) => this.escorted(exit),
+      onCaught: (exit) => {
+        // Pris avec le butin pendant la mission : c'est la mission qui gère (échec).
+        if (!this.heist.onCaught()) this.escorted(exit);
+      },
       onEnterZone: (zone, entered) => this.zoneChanged(zone, entered),
     });
 
     this.player = new PlayerController(physics, new THREE.Vector3(SPAWN.x, 0.15, SPAWN.z), this.settings.data.characterStyle);
     this.scene.add(this.player.model.root);
     // Les styles en aplats (low-poly, cubique…) se dessinent sans contour cartoon.
-    this.player.model.onStyleChange = () => this.syncOutlines();
-    this.syncOutlines();
+    this.player.model.onStyleChange = () => {
+      this.heist?.refreshStyle();
+      this.syncOutlines();
+    };
     this.styleSelect = new StyleSelect(hud.root, (confirm) => this.audio.uiTick(confirm));
+
+    // --- Le coup de la bijouterie (jalon 5) ---------------------------------------
+    this.heistUI = new HeistHUD(hud.root);
+    this.heist = new JewelryHeist({
+      scene: this.scene, physics, stealth: this.stealth, input: this.input, audio: this.audio, hud, ui: this.heistUI,
+      time: this.time,
+      johnnyModel: () => this.player.model,
+      styleId: () => this.settings.data.characterStyle,
+      placeJohnny: (x, z, facing) => this.placeJohnny(x, z, facing),
+    });
+    this.syncOutlines();
 
     this.camera = new PlayerCamera(physics, window.innerWidth / window.innerHeight);
     this.camera.setIgnoredCollider(this.player.collider);
@@ -224,7 +247,8 @@ export class Game {
 
   /** Indique au rendu quels objets dessiner sans contour. */
   private syncOutlines(): void {
-    this.renderer.noOutline = this.player.model.noOutline ? [this.player.model.root] : [];
+    const list = [this.player.model, this.heist.van.tony, this.heist.harlow].filter((m) => m.noOutline);
+    this.renderer.noOutline = list.map((m) => m.root);
   }
 
   /** Applique et sauvegarde un style de personnage. */
@@ -313,7 +337,8 @@ export class Game {
   /** Actions de la manette déjà branchées mais dont le système arrive plus tard. */
   private comingSoon(): void {
     const i = this.input;
-    if (i.pressed('crewWheel')) this.hud.toast('Roue de commandes de Tony : arrive avec <b>la bijouterie</b> (jalon 5)');
+    // La roue de Tony n'existe que pendant la mission (sinon : « va le voir »).
+    if (i.pressed('crewWheel') && !this.heist.active) this.heistUI.radio('Tony', LINES.notOnline, true);
     if (i.pressed('weaponPrev') || i.pressed('weaponNext')) {
       this.hud.toast('Armes : Johnny les prendra au mur d\'armes de la planque (<b>jalon 7</b>)');
     }
@@ -368,6 +393,14 @@ export class Game {
     this.hud.setDriving(false);
   }
 
+  /** Remet Johnny à pied en `x, z` (fin ou échec de mission). */
+  private placeJohnny(x: number, z: number, facing: number): void {
+    if (this.driving) this.exitCar();
+    this.endPhoto();
+    this.player.teleport(x, 0.15, z, facing);
+    this.camera.yaw = facing + Math.PI;
+  }
+
   /** Commandes de conduite lues à la manette ou au clavier. */
   private readDrive(): DriveInput {
     const i = this.input;
@@ -408,10 +441,10 @@ export class Game {
   }
 
   /** Invitation « monter » quand Johnny est près d'une voiture. */
-  private updatePrompt(): void {
-    let html = '';
+  private updatePrompt(heistPrompt: string): void {
+    let html = heistPrompt;
     const v = this.enterable;
-    if (v) {
+    if (!html && v) {
       const key = this.input.lastDevice === 'gamepad' ? '<b class="k">□</b>' : '<b class="k">E</b>';
       const what = v === this.vehicles.johnnysCar ? 'Monter dans <b>ta voiture</b>'
         : v.mode === 'traffic' ? '<b>Voler</b> cette voiture' : 'Monter dans la voiture';
@@ -463,7 +496,10 @@ export class Game {
 
   /** Johnny entre dans une zone privée (ou en sort). */
   private zoneChanged(zone: StealthZoneDef, entered: boolean): void {
-    if (entered) {
+    if (entered && !this.stealth.isPrivate(zone, this.player.position)) {
+      // Boutique ouverte : pas de conseil de discrétion, on est un client.
+      this.hud.toast(`<b>${zone.label}</b> : ouvert au public`, 2500);
+    } else if (entered) {
       this.hud.toast(`Zone privée : <b>${zone.label}</b>`, 2500);
       const pad = this.input.lastDevice === 'gamepad';
       this.tip('zone', `📻 <b>Tony</b> : Doucement, gamin. Accroupis-toi (<b class="k">${pad ? '○' : 'C'}</b>), `
@@ -514,7 +550,7 @@ export class Game {
 
   /** Mode repérage : L2 / clic droit tenu = viseur ; R2 / clic gauche = photo (marque la cible). */
   private updatePhoto(dt: number): void {
-    const want = !this.driving && this.escortTimer <= 0 && this.input.held('aim');
+    const want = !this.driving && this.escortTimer <= 0 && !this.heist.locksPlayer && this.input.held('aim');
     if (want && !this.photoMode) {
       this.photoMode = true;
       this.player.aiming = true;
@@ -541,7 +577,7 @@ export class Game {
         }
       }
     }
-    const name = target ? (target instanceof Guard ? `Garde ${target.def.name}` : 'Caméra') : '';
+    const name = target ? this.stealth.nameOf(target) : '';
     const key = `${name}|${target?.marked ?? false}`;
     if (key !== this.lastViewfinder) {
       this.lastViewfinder = key;
@@ -552,8 +588,9 @@ export class Game {
   /** Badge de discrétion (en haut de l'écran) dans une zone privée. */
   private updateStealthHud(): void {
     const s = this.stealth;
-    let state: 'hidden' | 'shadow' | 'exposed' | 'watched' | 'spotted' = 'hidden';
+    let state: 'hidden' | 'shadow' | 'exposed' | 'watched' | 'spotted' | 'public' = 'hidden';
     if (s.alarm || s.maxAwareness >= 1) state = 'spotted';
+    else if (s.publicHere) state = 'public';
     else if (s.maxAwareness > 0.04) state = 'watched';
     else if (s.exposure > 0.05) state = 'exposed';
     else if (s.inShadow) state = 'shadow';
@@ -607,6 +644,13 @@ export class Game {
       input.endFrame();
       return;
     }
+    // --- Une du journal (fin de la bijouterie) : le monde attend --------------------
+    if (this.heist.newspaper.isOpen) {
+      this.heist.newspaper.update(input);
+      this.renderer.render(this.scene, this.camera.camera);
+      input.endFrame();
+      return;
+    }
     if (input.pressed('pause')) {
       this.setPaused(true);
       input.endFrame();
@@ -632,15 +676,28 @@ export class Game {
     const escorting = this.updateEscort(dt);
     this.updatePhoto(dt);
 
+    // Souris / stick droit : la caméra… sauf pendant la molette du coffre, qu'ils font tourner.
+    const look = input.consumeLook(dt);
+    let mouseTurn = 0;
+    if (this.heist.minigameActive) {
+      mouseTurn = -look.yaw * 7;
+      look.yaw = look.pitch = look.zoom = 0;
+    }
+    // La mission passe en premier (parler à Tony, crocheter le coffre…).
+    const heistPrompt = this.heist.update(dt, this.driving ? this.vehicles.driven!.renderPos : this.player.position,
+      this.driving, !escorting && !this.photoMode, mouseTurn);
+    const locked = this.heist.locksPlayer;
+    this.player.locked = locked;
+
     // Monter / descendre (□ / E).
-    if (!escorting && !this.photoMode && input.pressed('interact')) {
+    if (!escorting && !this.photoMode && !locked && !this.heist.consumedInteract && input.pressed('interact')) {
       if (this.driving) this.exitCar();
       else if (this.enterable) this.enterCar(this.enterable);
     }
     const car = this.vehicles.driven;
     if (!car) {
-      if (input.pressed('hatTip') && !this.photoMode) this.player.model.tipHat();
-      if (!escorting) this.player.handleInput(input);
+      if (input.pressed('hatTip') && !this.photoMode && !locked) this.player.model.tipHat();
+      if (!escorting && !locked) this.player.handleInput(input);
     } else {
       // En voiture, ▲ / H klaxonne.
       this.audio.setHorn(input.held('hatTip'));
@@ -679,7 +736,7 @@ export class Game {
     if (car) {
       this.vehicles.update(dt, alpha, this.camera.camera.position);
       this.player.followCar(car.renderPos.x, car.renderPos.z, car.renderYaw);
-      this.camera.updateVehicle(dt, car.renderPos, car.renderYaw, car.forwardSpeed, input.consumeLook(dt));
+      this.camera.updateVehicle(dt, car.renderPos, car.renderYaw, car.forwardSpeed, look);
       this.player.model.root.visible = false;
       this.audio.setEngine(true, Math.abs(car.forwardSpeed), drive!.throttle);
       this.audio.setSkid(Math.abs(car.forwardSpeed) > 3 ? THREE.MathUtils.clamp((car.slip - 3) / 6, 0, 1) : 0);
@@ -692,7 +749,7 @@ export class Game {
       if (impact > 3) this.audio.land(impact);
 
       this.player.update(dt, alpha);
-      this.camera.update(dt, this.player.position, this.player.model.cameraHeights(), input.consumeLook(dt));
+      this.camera.update(dt, this.player.position, this.player.model.cameraHeights(), look);
       // En vue subjective, on cache Johnny (sinon la caméra est dans sa tête).
       this.player.model.root.visible = this.camera.firstPersonBlend < 0.6;
       this.vehicles.update(dt, alpha, this.camera.camera.position);
@@ -700,7 +757,7 @@ export class Game {
       facing = this.player.facing;
       this.enterable = this.vehicles.nearestEnterable(this.player.position);
     }
-    this.updatePrompt();
+    this.updatePrompt(heistPrompt);
     this.sky.follow(this.camera.camera);
     this.lighting.follow(this.player.position);
     this.city.update(dt, this.elapsed);
@@ -709,6 +766,8 @@ export class Game {
     this.vehicles.forEachMoving((x, z, vx, vz) => moving.push({ x, z, vx, vz }));
     this.pedestrians.update(dt, this.player.position, this.time.night, moving);
     this.updateMapCars();
+    const wp = this.heist.waypoint();
+    if (wp) this.minimap.markers.push(wp);
     this.stealth.update(dt, alpha, this.player.position);
     this.updateStealthHud();
     this.minimap.threats = this.stealth.markedOnMap();

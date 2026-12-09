@@ -40,6 +40,8 @@ export class PlayerController {
   crouching = false;
   /** Johnny regarde dans le viseur de son appareil photo (jalon 4) : il ne court pas. */
   aiming = false;
+  /** Johnny est occupé (mini-jeu de Tony, roue de commandes) : il ne bouge plus mais reste soumis à la gravité. */
+  locked = false;
   /** Vitesse verticale au dernier atterrissage (lue une fois par le jeu pour les vibrations). */
   private landingImpact = 0;
   private sinceGrounded = 0;
@@ -87,13 +89,13 @@ export class PlayerController {
    * `lookYaw` : en vue à la 1re personne, Johnny regarde là où regarde la caméra (sinon null).
    */
   fixedUpdate(dt: number, input: Input, forward: THREE.Vector3, lookYaw: number | null): void {
-    const axis = input.move();
+    const axis = this.locked ? { x: 0, y: 0 } : input.move();
     const right = new THREE.Vector3(-forward.z, 0, forward.x);
     const wish = new THREE.Vector3().addScaledVector(forward, axis.y).addScaledVector(right, axis.x);
     if (wish.lengthSq() > 1) wish.normalize();
     // Courir annule l'accroupi.
     // (On ne court pas l'œil collé au viseur de l'appareil photo.)
-    const running = input.sprinting() && wish.lengthSq() > 0.01 && !this.aiming;
+    const running = !this.locked && input.sprinting() && wish.lengthSq() > 0.01 && !this.aiming;
     if (running) this.crouching = false;
     const speed = this.crouching ? MOVE.crouchSpeed : running ? MOVE.runSpeed : MOVE.walkSpeed;
     // Au stick, l'amplitude compte : pousser à moitié = marcher lentement.

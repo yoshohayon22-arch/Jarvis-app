@@ -36,11 +36,11 @@ Le jeu se joue entièrement au clavier-souris **ou** à la manette PS5 (DualSens
 | Menu pause et réglages | Échap ou P | Options |
 | Afficher / masquer l'aide | H | Create |
 | Images par seconde | F3 | — |
-| Monter / descendre de voiture | E | □ |
+| Interagir (parler à Tony, crocheter, découper…) · monter / descendre de voiture | E (maintenir pour certaines actions) | □ (idem) |
 | Plan de la ville (ouvrir / fermer) | M (ou Échap pour fermer) | Pavé tactile (ou ○ pour fermer) |
 | Appareil photo (repérage) : viser · photographier | clic droit (maintenu) · clic gauche | L2 (maintenu) · R2 |
 | Changer d'arme | 1 / 2 | L1 / R1 — *jalon 7* |
-| Roue de commandes de Tony | Tab | Croix directionnelle — *jalon 5* |
+| Roue de commandes de Tony (pendant la mission) | Tab, puis ↑ → ↓ ← (ou ZQSD) | Croix directionnelle (un bouton = un ordre) |
 
 **En voiture**
 
@@ -112,14 +112,30 @@ src/
   stealth/                discrétion : gardes (Guard, GuardModel), caméras de surveillance
                           (SecurityCamera), cônes de vision (VisionCone), bulles « ? » / « ! »
                           (Indicators), chef d'orchestre (Stealth)
+  heists/                 casses : intérieur de la bijouterie (JewelryInterior), camionnette de
+                          Tony (TonyVan), mini-jeux (Minigames), mission (JewelryHeist)
   ui/                     interface HTML/CSS (chargement, affiche, HUD, menu pause, mini-carte,
-                          choix du style, icônes PS)
-  data/                   palette, réglages, plan du centre-ville, zones privées (stealth.ts)
+                          choix du style, icônes PS, radio et roue de Tony (HeistHUD), une du journal)
+  data/                   palette, réglages, plan du centre-ville, zones privées (stealth.ts),
+                          mission de la bijouterie (jewelry.ts : plan, butin, gardes, répliques)
 ```
 
-Les dossiers `police/`, `heists/`, `missions/` et `crew/` prévus par le game design seront créés aux jalons concernés.
+Les dossiers `police/`, `missions/` et `crew/` prévus par le game design seront créés aux jalons concernés.
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
+
+### La bijouterie (jalon 5)
+
+- **Tony vous attend** devant sa camionnette « Russo TV », garée en face de Diamond Row (📻 sur la mini-carte). Parlez-lui (E / □) : il donne le plan à la radio (encadré en haut à gauche), et le déguisement s'il fait jour. Un panneau d'objectif (en haut à droite) suit le butin, et une ★ sur la carte montre où aller.
+- **L'intérieur de Diamond Row** : boutique (damier, murs bordeaux, 3 petites vitrines, la vitrine principale avec la Rivière de Saphirs, comptoir et vendeur) et arrière-boutique (« Réservé au personnel » : étagères, bureau, coffre Mosler avec le Cœur de Sunset). On le voit à travers la vitrine.
+- **Ouverte de 8 h à 20 h**, fermée la nuit (changez l'heure dans le menu pause pour choisir). Trois approches :
+  - *Nuit, discrète* : ruelle → boîtier d'alarme (mini-jeu des fils : couper la LIGNE COMMISSARIAT puis la SIRÈNE) → Tony ouvre la porte de service → éviter Bruno et la caméra de la réserve → crocheter le coffre.
+  - *Jour, déguisé* : on entre en client. Derrière le comptoir et dans la réserve, c'est interdit : diversion de Tony (tout le monde regarde dehors) et caméras coupées.
+  - *En force* : forcer la porte, découper les vitrines sous leur nez… l'alarme part au commissariat, la police boucle le quartier 45 s plus tard (compte à rebours, sirène) : il faut être à plus de 80 m.
+- **Mini-jeu du coffre** : tourner la molette (← → / souris / stick, Maj ou L1 pour aller lentement), écouter le « clac » et la jauge du stéthoscope, valider chaque chiffre (E / ✕). Une erreur remet la molette à zéro.
+- **Vitrines** (bonus) : maintenir E près d'une vitrine pour découper le verre.
+- **Fin** : apportez le Cœur de Sunset au Moonlight Jazz (la planque) → une du journal selon votre approche, sauvegarde, puis l'inspecteur Harlow vient rôder devant la boutique. Tony propose de rejouer le coup.
+- **Échec** (arrêté, ou pris par un garde avec le butin) : retour à la camionnette, tout est remis en place.
 
 ### Discrétion (jalon 4)
 

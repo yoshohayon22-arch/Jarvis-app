@@ -14,6 +14,8 @@ export interface GuardLook {
   skin: string;
   hair: string;
   mustache: boolean;
+  /** Vendeur de la bijouterie (jalon 5) : chemise, gilet, nœud papillon, lunettes ; ni casquette ni lampe. */
+  vendor?: boolean;
 }
 
 const C = {
@@ -26,6 +28,10 @@ const C = {
   shoes: '#17151c',
   eyes: '#17151c',
   torch: '#3a3a44',
+  shirt: '#f4efe6',
+  vest: '#7a2338',
+  vestDark: '#5a1828',
+  vendorTrousers: '#3a3346',
 };
 
 /** Verre de la lampe torche : allumé la nuit (le jeu règle sa couleur). */
@@ -49,8 +55,9 @@ export function buildGuard(look: GuardLook): { rig: CharacterRig; torchTip: THRE
     eyeY: 1.7,
   }, 'post', { pocketHand: false, swagger: 0.15, hat: false, noReferencePose: true });
 
-  const uniform = toon2(C.uniform);
-  const trousers = toon2(C.trousers);
+  const vendor = !!look.vendor;
+  const uniform = toon2(vendor ? C.shirt : C.uniform);
+  const trousers = toon2(vendor ? C.vendorTrousers : C.trousers);
   const skin = toon2(look.skin);
 
   // --- Jambes et chaussures ---------------------------------------------------------------
@@ -64,14 +71,27 @@ export function buildGuard(look: GuardLook): { rig: CharacterRig; torchTip: THRE
   // --- Buste : veste d'uniforme, ceinturon, insigne, poches de poitrine --------------------
   const torso = part(rig.torso, capsule(0.215, 0.3), uniform, 0, 0.33, 0);
   torso.scale.set(1, 1, 0.78);
-  const belt = part(rig.torso, new THREE.CylinderGeometry(0.205, 0.205, 0.08, 20), toon2(C.belt), 0, 0.06, 0);
-  belt.scale.set(1.04, 1, 0.82);
-  part(rig.torso, new THREE.BoxGeometry(0.07, 0.05, 0.03), toon2(C.gold), 0, 0.06, 0.17);
-  const badge = part(rig.torso, new THREE.CylinderGeometry(0.04, 0.04, 0.02, 6).rotateX(Math.PI / 2), toon2(C.gold), -0.1, 0.46, 0.155);
-  badge.rotation.z = Math.PI / 6;
-  for (const x of [-0.1, 0.1]) part(rig.torso, new THREE.BoxGeometry(0.1, 0.08, 0.02), toon2(C.uniformDark), x, 0.38, 0.158);
-  // Col et cravate sombre.
-  part(rig.torso, new THREE.BoxGeometry(0.05, 0.16, 0.02), toon2(C.trousers), 0, 0.5, 0.158);
+  if (vendor) {
+    // Gilet bordeaux boutonné et nœud papillon (pas d'insigne ni de ceinturon).
+    const vest = part(rig.torso, capsule(0.222, 0.22), toon2(C.vest), 0, 0.28, 0.0);
+    vest.scale.set(1, 1, 0.8);
+    for (const y of [0.18, 0.28, 0.38]) part(rig.torso, sphere(0.016), toon2(C.gold), 0, y, 0.178);
+    part(rig.torso, new THREE.BoxGeometry(0.05, 0.08, 0.02), toon2(C.vestDark), 0, 0.06, 0.17);
+    for (const s of [-1, 1]) {
+      const wing = part(rig.torso, new THREE.ConeGeometry(0.035, 0.07, 4).rotateZ(s * Math.PI / 2), toon2('#1c1630'), s * 0.035, 0.53, 0.16);
+      wing.scale.set(1, 1, 0.5);
+    }
+  }
+  const belt = vendor ? null : part(rig.torso, new THREE.CylinderGeometry(0.205, 0.205, 0.08, 20), toon2(C.belt), 0, 0.06, 0);
+  if (belt) {
+    belt.scale.set(1.04, 1, 0.82);
+    part(rig.torso, new THREE.BoxGeometry(0.07, 0.05, 0.03), toon2(C.gold), 0, 0.06, 0.17);
+    const badge = part(rig.torso, new THREE.CylinderGeometry(0.04, 0.04, 0.02, 6).rotateX(Math.PI / 2), toon2(C.gold), -0.1, 0.46, 0.155);
+    badge.rotation.z = Math.PI / 6;
+    for (const x of [-0.1, 0.1]) part(rig.torso, new THREE.BoxGeometry(0.1, 0.08, 0.02), toon2(C.uniformDark), x, 0.38, 0.158);
+    // Col et cravate sombre.
+    part(rig.torso, new THREE.BoxGeometry(0.05, 0.16, 0.02), toon2(C.trousers), 0, 0.5, 0.158);
+  }
 
   // --- Bras ; la main droite tient la lampe torche, pointée vers l'avant ---------------------
   for (const [arm, elbow, hand] of [[rig.armL, rig.elbowL, rig.handL], [rig.armR, rig.elbowR, rig.handR]] as const) {
@@ -82,6 +102,7 @@ export function buildGuard(look: GuardLook): { rig: CharacterRig; torchTip: THRE
   const torch = new THREE.Group();
   torch.position.set(0, -0.06, 0.06);
   rig.handR.add(torch);
+  torch.visible = !vendor;
   part(torch, new THREE.CylinderGeometry(0.032, 0.03, 0.22, 10).rotateX(Math.PI / 2), toon2(C.torch), 0, 0, 0.06);
   part(torch, new THREE.CylinderGeometry(0.045, 0.034, 0.06, 12).rotateX(Math.PI / 2), toon2(C.torch), 0, 0, 0.19);
   const lens = new THREE.Mesh(new THREE.CircleGeometry(0.04, 12), TORCH_LENS);
@@ -117,6 +138,16 @@ export function buildGuard(look: GuardLook): { rig: CharacterRig; torchTip: THRE
   // Cheveux courts sur la nuque.
   const hair = part(head, sphere(0.15), toon2(look.hair), 0, 0.2, -0.03);
   hair.scale.set(1.02, 0.85, 0.95);
+
+  if (vendor) {
+    // Raie sur le côté (cheveux plaqués) et lunettes rondes.
+    const top = part(head, sphere(0.158), toon2(look.hair), 0.01, 0.25, -0.01);
+    top.scale.set(1.02, 0.55, 1.0);
+    const rim = toon2('#2a2230');
+    for (const x of [-0.058, 0.058]) part(head, new THREE.TorusGeometry(0.036, 0.008, 6, 16), rim, x, 0.205, 0.152);
+    part(head, new THREE.BoxGeometry(0.04, 0.008, 0.008), rim, 0, 0.21, 0.155);
+    return { rig, torchTip };
+  }
 
   // --- Casquette : calotte, bandeau, visière, insigne -----------------------------------------
   const cap = rig.hat;

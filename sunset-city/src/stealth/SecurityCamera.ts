@@ -36,6 +36,10 @@ export class SecurityCamera {
   marked = false;
   /** Après une alarme, elle reste rouge un moment. */
   alertTimer = 0;
+  /** Coupée à distance par Tony (jalon 5) : secondes restantes. Elle ne voit plus rien. */
+  disabledTimer = 0;
+  /** Toujours vrai pour une caméra (même interface que les gardes). */
+  readonly active = true;
   private time = 0;
   private sweepPhase = 0;
 
@@ -90,10 +94,23 @@ export class SecurityCamera {
     return out.copy(this.pos);
   }
 
+  get disabled(): boolean {
+    return this.disabledTimer > 0;
+  }
+
   fixedUpdate(dt: number, johnny: THREE.Vector3): void {
     this.time += dt;
     const d = this.def;
     if (this.alertTimer > 0) this.alertTimer -= dt;
+    if (this.disabledTimer > 0) {
+      // Coupée : elle pique du nez, immobile.
+      this.disabledTimer -= dt;
+      this.awareness = 0;
+      this.alertTimer = 0;
+      this.seesJohnny = false;
+      this.state = 'calm';
+      return;
+    }
     if (this.seesJohnny && this.awareness > STEALTH.show) {
       // Elle suit Johnny (sans dépasser ses butées).
       const want = Math.atan2(johnny.x - this.pos.x, johnny.z - this.pos.z);
@@ -116,7 +133,7 @@ export class SecurityCamera {
     this.head.rotation.y = this.facing;
     // Voyant : clignote doucement au calme, vite en soupçon, fixe en alerte.
     const rate = this.state === 'alert' ? 0 : this.state === 'suspicious' ? 6 : 1.2;
-    const on = rate === 0 || Math.sin(this.time * rate * Math.PI * 2) > 0;
+    const on = !this.disabled && (rate === 0 || Math.sin(this.time * rate * Math.PI * 2) > 0);
     this.led.material = on ? LED_ON : LED_OFF;
   }
 }

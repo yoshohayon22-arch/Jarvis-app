@@ -5,6 +5,7 @@ import { StaticBatcher } from '../core/StaticBatcher';
 import type { Physics } from '../core/Physics';
 import { PALETTE } from '../data/palette';
 import { BUILDINGS, CLEAR_ZONES, LAYOUT } from '../data/downtown';
+import { VAN } from '../data/jewelry';
 import { buildBuilding, type BuildContext, type BuildingDef } from './Buildings';
 import { WindowCollector } from './Windows';
 import { SignAtlas } from './SignAtlas';
@@ -275,11 +276,14 @@ export class City {
       { x: bx + lane, z: -9, rot: -Math.PI / 2 }, { x: bx + lane, z: 11, rot: -Math.PI / 2 },
       { x: -bx - lane, z: -13, rot: Math.PI / 2 }, { x: -bx - rw + lane, z: 7, rot: -Math.PI / 2 },
     ];
+    // La camionnette de Tony occupe sa place devant la bijouterie (jalon 5) : pas de voiture garée dessus.
+    const nearVan = (x: number, z: number) => Math.hypot(VAN.x - x, VAN.z - z) < 7;
+    for (let i = spots.length - 1; i >= 0; i--) if (nearVan(spots[i].x, spots[i].z)) spots.splice(i, 1);
     // Places générées : le long d'une rue, loin des carrefours et des autres voitures.
     const { roadXs, roadZs } = this.plan;
     const farFromCrossings = (x: number, z: number) =>
       this.plan.intersections.every((c) => Math.abs(x - c.x) > rw / 2 + 6 || Math.abs(z - c.z) > rw / 2 + 6);
-    const free = (x: number, z: number) => spots.every((s) => Math.hypot(s.x - x, s.z - z) > 7);
+    const free = (x: number, z: number) => !nearVan(x, z) && spots.every((s) => Math.hypot(s.x - x, s.z - z) > 7);
     let tries = 0;
     while (spots.length < 40 && tries++ < 600) {
       const alongX = rnd() < 0.55;

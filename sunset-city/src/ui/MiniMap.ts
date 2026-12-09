@@ -48,7 +48,7 @@ export class MiniMap {
   /** Petits points des voitures qui roulent (trafic), mis à jour par le jeu. */
   carDots: { x: number; z: number }[] = [];
   /** Gardes et caméras marqués à l'appareil photo (jalon 4), mis à jour par le jeu. */
-  threats: { x: number; z: number; kind: 'guard' | 'camera'; alert: boolean }[] = [];
+  threats: { x: number; z: number; kind: 'guard' | 'camera' | 'item'; alert: boolean }[] = [];
 
   constructor(root: HTMLElement, city: City) {
     this.landmarks = LANDMARKS.flatMap((l) => {
@@ -261,15 +261,23 @@ export class MiniMap {
   }
 
   /** Garde (rond) ou caméra (carré) marqué ; plus gros et clignotant en alerte. */
-  private threat(g: CanvasRenderingContext2D, x: number, y: number, r: number, t: { kind: 'guard' | 'camera'; alert: boolean }): void {
+  private threat(g: CanvasRenderingContext2D, x: number, y: number, r: number, t: { kind: 'guard' | 'camera' | 'item'; alert: boolean }): void {
     const blink = t.alert && Math.floor(performance.now() / 250) % 2 === 0;
     const size = t.alert ? r * 1.35 : r;
     g.fillStyle = '#1c1630';
     g.strokeStyle = '#1c1630';
     g.lineWidth = 3;
-    g.fillStyle = blink ? '#fff6df' : '#ff3b4f';
+    g.fillStyle = blink ? '#fff6df' : t.kind === 'item' ? '#ffd23f' : '#ff3b4f';
     g.beginPath();
     if (t.kind === 'camera') g.rect(x - size, y - size, size * 2, size * 2);
+    else if (t.kind === 'item') {
+      // Objet repéré (coffre, sortie, alarme) : petit losange jaune.
+      g.moveTo(x, y - size * 1.2);
+      g.lineTo(x + size, y);
+      g.lineTo(x, y + size * 1.2);
+      g.lineTo(x - size, y);
+      g.closePath();
+    }
     else g.arc(x, y, size, 0, Math.PI * 2);
     g.stroke();
     g.fill();

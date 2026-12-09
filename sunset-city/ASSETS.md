@@ -14,7 +14,7 @@ Les polices sont empaquetées par Vite : aucun appel réseau à Google pendant l
 
 ## Modèles 3D, textures, sons, musique
 
-**Jalons 1 à 4 : aucun fichier externe.** Tout est généré par le code :
+**Jalons 1 à 5 : aucun fichier externe.** Tout est généré par le code :
 
 - Johnny, les bâtiments, les voitures vintage, les palmiers et le mobilier urbain sont construits à partir de formes géométriques Three.js (`src/characters/`, `src/world/`, `src/vehicles/`).
 - Les textures (enseignes, stores rayés, tissu à rayures, dalles, asphalte, vitres) sont dessinées dans un `<canvas>` (`src/core/CanvasTextures.ts`, `src/world/SignAtlas.ts`).
@@ -22,6 +22,7 @@ Les polices sont empaquetées par Vite : aucun appel réseau à Google pendant l
 - **Musique et sons (jalon 2)** : synthétisés en direct par la Web Audio API (`src/core/Audio.ts`). Les deux morceaux (« Sunset Strut », swing de jour, et « Neon Blues », ballade de nuit) sont des compositions originales écrites pour le jeu sous forme de grilles d'accords et de motifs ; piano électrique, contrebasse, batterie aux balais et vibraphone sont des instruments synthétiques. Bruits de pas, oiseaux, grillons, klaxons lointains et bruit de ville sont aussi générés. Aucun enregistrement, aucun sample : pas de question de licence.
 - **Sons des voitures (jalon 3)** : moteur, crissement de pneus, chocs, klaxons et portières sont eux aussi synthétisés (`src/core/Audio.ts`). Les voitures, leurs dégâts, la fumée et les faisceaux des phares sont faits en code (`src/vehicles/`). Aucun nouvel asset externe.
 
+- **Bijouterie (jalon 5)** : intérieur de Diamond Row, vitrines, bijoux, coffre, camionnette « Russo TV », déguisement, boîtier d'alarme sont faits en code (`src/heists/`) ; damier, panneaux, logo de la maison et peinture de la camionnette sont dessinés dans un `<canvas>`. Les mini-jeux et la une du journal sont en HTML/SVG (`src/heists/Minigames.ts`, `src/ui/Newspaper.ts`). Pince coupante, déclics de la molette, coffre qui s'ouvre, verre découpé, bip radio, sirène de police et petite fanfare sont synthétisés (`src/core/Audio.ts`). Aucun nouvel asset externe.
 - **Discrétion (jalon 4)** : gardes, caméras de surveillance, cônes de vision, bulles « ? » / « ! », panneaux « PRIVÉ » et bande au sol sont faits en code (`src/stealth/`, textures dessinées dans un `<canvas>`). « Hein ? », sifflet, alarme et déclencheur de l'appareil photo sont synthétisés (`src/core/Audio.ts`). Aucun nouvel asset externe.
 
 Sources libres envisagées pour la suite (musique, sons, modèles plus détaillés) : Kenney (CC0), Quaternius (CC0), Poly Pizza (filtrer CC0), freesound.org (filtrer CC0).

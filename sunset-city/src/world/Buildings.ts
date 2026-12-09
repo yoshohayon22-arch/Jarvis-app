@@ -44,6 +44,12 @@ export interface BuildingDef {
   awning?: [string, string];
   /** Pas de vitrine au rez-de-chaussée (immeuble de bureaux, arrière). */
   noStorefront?: boolean;
+  /**
+   * Rez-de-chaussée visitable (jalon 5) : le volume plein ne commence qu'à cette hauteur.
+   * Les murs, la porte et l'aménagement du rez-de-chaussée sont construits ailleurs
+   * (pour la bijouterie : `src/heists/JewelryInterior.ts`).
+   */
+  interior?: number;
 }
 
 export interface BuildContext {
@@ -86,6 +92,13 @@ function shopGlass(kind: 'sky' | 'warm' | 'gold'): THREE.MeshToonMaterial {
     glassCache.set(kind, mat);
   }
   return mat;
+}
+
+/** Vitre transparente légèrement dorée (vitrines d'un bâtiment visitable). */
+let clearGlassMat: THREE.MeshBasicMaterial | null = null;
+function clearGlass(): THREE.MeshBasicMaterial {
+  clearGlassMat ??= new THREE.MeshBasicMaterial({ color: '#fff2c8', transparent: true, opacity: 0.16, depthWrite: false });
+  return clearGlassMat;
 }
 
 const awningCache = new Map<string, THREE.MeshToonMaterial>();
@@ -143,10 +156,11 @@ export function buildBuilding(def: BuildingDef, ctx: BuildContext): void {
   g.updateMatrixWorld();
 
   // --- Volume principal, corniche et soubassement ---------------------------------
-  g.add(box(W, H, D, def.color, 0, H / 2, 0));
+  const base = def.interior ?? 0;
+  g.add(box(W, H - base, D, def.color, 0, base + (H - base) / 2, 0));
   g.add(box(W + 0.5, 0.45, D + 0.5, def.trim, 0, H - 0.1, 0));
   g.add(box(W + 0.2, 0.3, D + 0.2, def.trim, 0, H + 0.25, 0));
-  g.add(box(W + 0.12, 0.5, D + 0.12, darken(def.color, 0.75), 0, 0.25, 0));
+  if (!def.interior) g.add(box(W + 0.12, 0.5, D + 0.12, darken(def.color, 0.75), 0, 0.25, 0));
 
   // --- Rez-de-chaussée -------------------------------------------------------------
   const hasStorefront = !def.noStorefront && style !== 'bank';
@@ -187,7 +201,7 @@ export function buildBuilding(def: BuildingDef, ctx: BuildContext): void {
   addWindows(g, def, W, D, H, ctx, style);
 
   ctx.batcher.add(g);
-  ctx.physics.addStaticBox({ x: cx, y: H / 2, z: cz }, { x: (def.x1 - def.x0) / 2, y: H / 2, z: (def.z1 - def.z0) / 2 });
+  ctx.physics.addStaticBox({ x: cx, y: base + (H - base) / 2, z: cz }, { x: (def.x1 - def.x0) / 2, y: (H - base) / 2, z: (def.z1 - def.z0) / 2 });
 }
 
 function darken(color: string, k: number): string {
@@ -203,7 +217,8 @@ function addStorefront(g: THREE.Group, def: BuildingDef, W: number, front: numbe
   const doorW = 1.4;
   const segments: [number, number][] = [[-W / 2 + 0.5, doorX - doorW / 2 - 0.25], [doorX + doorW / 2 + 0.25, W / 2 - 0.5]];
   const glassColor = style === 'jewelry' ? '#ffe6a8' : style === 'diner' ? '#ffd889' : PALETTE.glassSky;
-  const glass = shopGlass(style === 'jewelry' ? 'gold' : style === 'diner' ? 'warm' : 'sky');
+  // Bâtiment visitable : une vraie vitre, à travers laquelle on voit l'intérieur.
+  const glass = def.interior ? clearGlass() : shopGlass(style === 'jewelry' ? 'gold' : style === 'diner' ? 'warm' : 'sky');
   for (const [a, b] of segments) {
     const w = b - a;
     if (w < 0.8) continue;
@@ -217,12 +232,15 @@ function addStorefront(g: THREE.Group, def: BuildingDef, W: number, front: numbe
     const n = Math.floor(w / 2.2);
     for (let i = 1; i <= n; i++) g.add(box(0.1, 2.6, 0.14, def.trim, a + (w * i) / (n + 1), 2.1, z + 0.08));
   }
-  g.add(box(doorW + 0.3, 3.0, 0.08, def.trim, doorX, 1.5, z + 0.02));
-  g.add(box(doorW, 2.7, 0.12, darken(def.color, 0.45), doorX, 1.35, z + 0.06));
-  g.add(box(doorW * 0.6, 1.2, 0.13, glassColor, doorX, 1.9, z + 0.08));
-  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), toon(PALETTE.mustard));
-  knob.position.set(doorX + doorW * 0.35, 1.25, z + 0.16);
-  g.add(knob);
+  // Bâtiment visitable : la vraie porte (qui s'ouvre) est construite avec l'intérieur.
+  if (!def.interior) {
+    g.add(box(doorW + 0.3, 3.0, 0.08, def.trim, doorX, 1.5, z + 0.02));
+    g.add(box(doorW, 2.7, 0.12, darken(def.color, 0.45), doorX, 1.35, z + 0.06));
+    g.add(box(doorW * 0.6, 1.2, 0.13, glassColor, doorX, 1.9, z + 0.08));
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), toon(PALETTE.mustard));
+    knob.position.set(doorX + doorW * 0.35, 1.25, z + 0.16);
+    g.add(knob);
+  }
 
   // Store banne rayé, incliné.
   if (def.awning) {

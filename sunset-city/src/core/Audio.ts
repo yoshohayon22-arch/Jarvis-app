@@ -110,6 +110,7 @@ export class AudioSystem {
   private skid: { filter: BiquadFilterNode; gain: GainNode } | null = null;
   private hornVoice: { gain: GainNode } | null = null;
   private alarmVoice: { gain: GainNode } | null = null;
+  private sirenVoice: { gain: GainNode } | null = null;
 
   /** Vrai une fois le son démarré. */
   get running(): boolean {
@@ -509,6 +510,167 @@ export class AudioSystem {
       lfo.start(t + s);
       o.stop(t + e + 0.02);
       lfo.stop(t + e + 0.02);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Bijouterie (jalon 5)                                                */
+  /* ------------------------------------------------------------------ */
+
+  /** Coup de pince coupante sur un fil. */
+  snip(): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    const n = this.noiseSource(t, 0.05);
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 2500;
+    n.connect(hp).connect(this.env(t, 0.25, 0.001, 0.04)).connect(this.sfxBus);
+    const o = ctx.createOscillator();
+    o.type = 'square';
+    o.frequency.setValueAtTime(900, t);
+    o.frequency.exponentialRampToValueAtTime(300, t + 0.05);
+    o.connect(this.env(t, 0.05, 0.001, 0.05)).connect(this.sfxBus);
+    o.start(t);
+    o.stop(t + 0.08);
+  }
+
+  /** Déclic de la molette du coffre ; `loud` = le cliquetis plus net d'un bon chiffre. */
+  dialClick(loud = false): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    const n = this.noiseSource(t, 0.02);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = loud ? 1400 : 4200;
+    bp.Q.value = loud ? 4 : 2;
+    n.connect(bp).connect(this.env(t, loud ? 0.45 : 0.07, 0.001, loud ? 0.05 : 0.015)).connect(this.sfxBus);
+    if (loud) {
+      const o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.value = 620;
+      o.connect(this.env(t, 0.06, 0.001, 0.08)).connect(this.sfxBus);
+      o.start(t);
+      o.stop(t + 0.1);
+    }
+  }
+
+  /** Le coffre s'ouvre : gros « clonk » du pêne puis grincement de la porte. */
+  safeOpen(): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(140, t);
+    o.frequency.exponentialRampToValueAtTime(55, t + 0.25);
+    o.connect(this.env(t, 0.35, 0.002, 0.3)).connect(this.sfxBus);
+    o.start(t);
+    o.stop(t + 0.35);
+    const creak = ctx.createOscillator();
+    creak.type = 'sawtooth';
+    creak.frequency.setValueAtTime(210, t + 0.3);
+    creak.frequency.linearRampToValueAtTime(160, t + 1.3);
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 23;
+    const depth = ctx.createGain();
+    depth.gain.value = 40;
+    lfo.connect(depth).connect(creak.frequency);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 900;
+    bp.Q.value = 3;
+    creak.connect(bp).connect(this.env(t + 0.3, 0.06, 0.2, 0.8)).connect(this.sfxBus);
+    creak.start(t + 0.3);
+    lfo.start(t + 0.3);
+    creak.stop(t + 1.4);
+    lfo.stop(t + 1.4);
+  }
+
+  /** Verre découpé puis vitre qu'on retire (petits tintements). */
+  glassCut(): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    for (let i = 0; i < 5; i++) {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = 2600 + this.rnd() * 2600;
+      const at = t + i * 0.05 + this.rnd() * 0.03;
+      o.connect(this.env(at, 0.05, 0.001, 0.25)).connect(this.sfxBus);
+      o.start(at);
+      o.stop(at + 0.3);
+    }
+  }
+
+  /** Bip de la radio de Tony (avant une réplique). */
+  radioBlip(): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    const n = this.noiseSource(t, 0.12);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1800;
+    bp.Q.value = 0.8;
+    n.connect(bp).connect(this.env(t, 0.05, 0.005, 0.1)).connect(this.sfxBus);
+    const o = ctx.createOscillator();
+    o.type = 'square';
+    o.frequency.value = 1320;
+    o.connect(this.env(t + 0.02, 0.025, 0.002, 0.06)).connect(this.sfxBus);
+    o.start(t + 0.02);
+    o.stop(t + 0.1);
+  }
+
+  /** Sirène de police au loin (deux tons qui alternent), tant qu'elle est allumée. */
+  setSiren(on: boolean): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    if (!this.sirenVoice) {
+      if (!on) return;
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      const o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.value = 700;
+      const lfo = ctx.createOscillator();
+      lfo.type = 'square';
+      lfo.frequency.value = 1.4;
+      const depth = ctx.createGain();
+      depth.gain.value = 120;
+      lfo.connect(depth).connect(o.frequency);
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1600;
+      o.connect(lp).connect(gain).connect(this.sfxBus);
+      o.start();
+      lfo.start();
+      this.sirenVoice = { gain };
+    }
+    this.sirenVoice.gain.gain.setTargetAtTime(on ? 0.05 : 0, ctx.currentTime, on ? 0.5 : 0.4);
+  }
+
+  /** Petite fanfare de cuivres : le coup a réussi. */
+  fanfare(): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    const notes: [number, number, number][] = [[0, 67, 0.14], [0.16, 72, 0.14], [0.32, 76, 0.14], [0.5, 79, 0.6]];
+    for (const [at, midi, dur] of notes) {
+      for (const detune of [-6, 6]) {
+        const o = ctx.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+        o.detune.value = detune;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 2200;
+        o.connect(lp).connect(this.env(t + at, 0.05, 0.02, dur)).connect(this.sfxBus);
+        o.start(t + at);
+        o.stop(t + at + dur + 0.1);
+      }
     }
   }
 

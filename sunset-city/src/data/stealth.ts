@@ -1,3 +1,5 @@
+import { JEWELRY_ZONE } from './jewelry';
+
 /**
  * Zones surveillées de la ville (jalon 4 — Discrétion).
  *
@@ -28,6 +30,15 @@ export interface GuardDef {
   route: PatrolPoint[];
   /** Moustache, pour les distinguer un peu. */
   mustache?: boolean;
+  /**
+   * Rôle (jalon 5) : `guard` (par défaut) poursuit Johnny et l'attrape ; `vendor` (vendeur)
+   * ne court pas : il appuie sur le bouton d'alarme et reste derrière son comptoir.
+   */
+  role?: 'guard' | 'vendor';
+  /** Présent seulement boutique ouverte (`open`) ou fermée (`closed`) ; toujours sinon. */
+  when?: 'open' | 'closed';
+  /** Ronde quand la boutique est fermée (sinon : la même que `route`). */
+  routeClosed?: PatrolPoint[];
 }
 
 export interface CameraDef {
@@ -63,6 +74,15 @@ export interface StealthZoneDef {
   lamps: { x: number; z: number; nx: number; nz: number }[];
   guards: GuardDef[];
   cameras: CameraDef[];
+  /** Panneaux « PRIVÉ » et bande au sol aux entrées (vrai par défaut ; faux pour un intérieur). */
+  signs?: boolean;
+  /** Lumières sans lampe murale (veilleuses d'un intérieur) : on y est visible la nuit. */
+  lights?: { x: number; z: number }[];
+  /**
+   * Portes intérieures (jalon 5) : passage dans un mur parallèle à l'axe X, situé en `z`.
+   * Un garde qui veut passer de l'autre côté du mur passe par là.
+   */
+  portals?: { x: number; z: number }[];
 }
 
 const EAST = Math.PI / 2;
@@ -89,7 +109,7 @@ export const STEALTH_ZONES: StealthZoneDef[] = [
       { x: 30, z: 0, outX: 1, outZ: 0, width: 5 },
     ],
     lamps: [
-      { x: -1.5, z: 2.5, nx: 0, nz: -1 }, // porte de service de Diamond Row
+      { x: -6.2, z: 2.5, nx: 0, nz: -1 }, // porte de service de Diamond Row
       { x: 21, z: 2.5, nx: 0, nz: -1 }, // porte de la banque
       { x: -21, z: -2.5, nx: 0, nz: 1 }, // arrière de l'hôtel
     ],
@@ -126,6 +146,9 @@ export const STEALTH_ZONES: StealthZoneDef[] = [
     ],
   },
 ];
+
+// L'intérieur de la bijouterie (jalon 5) est décrit avec le reste de la mission.
+STEALTH_ZONES.push(JEWELRY_ZONE);
 
 /** Réglages de la perception (vision, ouïe, vitesse de détection). */
 export const STEALTH = {

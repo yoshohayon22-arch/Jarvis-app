@@ -58,7 +58,7 @@ export const BUILDINGS: BuildingDef[] = [
     roofSign: { text: "MOLLY'S", fg: '#fff6d6', bg: '#ff4f9a', border: '#ffe9a8' }, awning: [P.neonPink, P.cream] },
   { id: 'tailor', x0: -18, x1: -9, z0: 2.5, z1: 18, height: 10, color: P.mustard, trim: P.cream, facing: 'S',
     sign: { text: "SAL'S TAILOR", fg: '#2d2366', bg: '#f6e7c8', border: '#2d2366' }, awning: [P.slate, P.cream] },
-  { id: 'diamond-row', x0: -9, x1: 5, z0: 2.5, z1: 18, height: 11, color: P.cream, trim: P.neonPink, facing: 'S', style: 'jewelry',
+  { id: 'diamond-row', x0: -9, x1: 5, z0: 2.5, z1: 18, height: 11, color: P.cream, trim: P.neonPink, facing: 'S', style: 'jewelry', interior: 4.8,
     sign: { text: 'DIAMOND ROW', fg: '#ffe08a', bg: '#2d2366', border: '#ffe08a' }, awning: [P.neonPink, '#ffffff'] },
   { id: 'barber', x0: 5, x1: 12, z0: 2.5, z1: 18, height: 8, color: P.coral, trim: P.cream, facing: 'S', style: 'barber',
     sign: { text: 'BARBER', fg: '#ffffff', bg: '#3a6ea5', border: '#ffffff' }, awning: [P.sky, '#ffffff'] },

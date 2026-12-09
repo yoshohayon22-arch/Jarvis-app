@@ -1,0 +1,126 @@
+/* ------------------------------------------------------------------ */
+/* Missions (jalon 5) : radio, objectif, police, roue, mini-jeux, journal */
+/* ------------------------------------------------------------------ */
+
+/* Radio de Tony : encadré en haut à gauche, sous le logo */
+.radio {
+  position: absolute; top: 66px; left: 22px; width: min(430px, 44vw); display: flex; gap: 12px; align-items: flex-start;
+  padding: 10px 14px 12px 10px; background: rgba(28, 22, 48, 0.9); border: 3px solid var(--turquoise); border-radius: 12px;
+  box-shadow: 5px 5px 0 var(--ink); animation: toast-in .22s ease-out;
+}
+.radio-face {
+  flex: 0 0 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  font-family: 'Bungee', sans-serif; font-size: 22px; color: var(--ink); background: var(--orange); border: 3px solid var(--ink);
+}
+.radio.who-harlow { border-color: #8fb3ff; }
+.radio.who-harlow .radio-face { background: #8fb3ff; }
+.radio.who-mortimer .radio-face, .radio.who-bruno .radio-face { background: var(--mustard); }
+.radio-who { font-family: 'Bungee', sans-serif; font-size: 13px; letter-spacing: 2px; color: var(--mustard); }
+.radio-who::before { content: '📻 '; }
+.radio.who-harlow .radio-who::before { content: '🕵 '; }
+.radio-text { margin-top: 3px; font-size: 15px; line-height: 1.35; }
+.radio-text .k, .radio-text .g { transform: translateY(-1px); }
+
+/* Objectif et butin : en haut à droite */
+.objective {
+  position: absolute; top: 58px; right: 22px; width: 270px; padding: 10px 14px; color: var(--ink);
+  background: var(--cream); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 4px 4px 0 var(--pink);
+  transform: rotate(0.8deg);
+}
+.obj-title { font-family: 'Bungee', sans-serif; font-size: 13px; letter-spacing: 1px; color: var(--pink); }
+.obj-text { margin-top: 4px; font-size: 14px; line-height: 1.3; }
+.obj-loot { margin-top: 6px; font-size: 13px; color: #6a5a48; }
+.obj-loot b { font-family: 'Bungee', sans-serif; font-weight: normal; color: #2f8f4e; font-size: 15px; }
+
+/* Police en route */
+.police {
+  position: absolute; left: 50%; top: 142px; transform: translateX(-50%); padding: 6px 18px; font-size: 17px;
+  color: #fff6df; background: #24306e; border: 3px solid var(--ink); border-radius: 999px; box-shadow: 4px 4px 0 var(--ink);
+}
+.police b { font-family: 'Bungee', sans-serif; font-weight: normal; color: #ffd23f; }
+.police.urgent { animation: police-blink .5s steps(1) infinite; }
+@keyframes police-blink { 50% { background: #c8243a; } }
+
+/* Roue de commandes de Tony */
+.wheel { position: absolute; left: 50%; top: 50%; width: 330px; height: 330px; transform: translate(-50%, -50%); animation: toast-in .15s ease-out; }
+.wheel-center {
+  position: absolute; left: 50%; top: 50%; width: 86px; height: 86px; transform: translate(-50%, -50%); border-radius: 50%;
+  display: grid; place-items: center; text-align: center; font-family: 'Bungee', sans-serif; font-size: 13px; line-height: 1.2;
+  color: var(--ink); background: var(--orange); border: 4px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+}
+.wheel-slot {
+  position: absolute; width: 120px; padding: 8px 6px; text-align: center; color: var(--cream);
+  background: rgba(28, 22, 48, 0.92); border: 3px solid var(--turquoise); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink);
+}
+.wheel-slot.busy { opacity: .55; border-color: #6c6580; }
+.slot-up { left: 50%; top: 0; transform: translateX(-50%); }
+.slot-down { left: 50%; bottom: 0; transform: translateX(-50%); }
+.slot-left { left: 0; top: 50%; transform: translateY(-50%); }
+.slot-right { right: 0; top: 50%; transform: translateY(-50%); }
+.slot-icon { font-size: 22px; }
+.slot-label { font-size: 14px; margin: 2px 0 4px; }
+.slot-key { font-size: 13px; color: var(--mustard); }
+
+/* Jauge « maintenir » */
+.hold { position: absolute; left: 50%; bottom: 170px; transform: translateX(-50%); width: 260px; text-align: center; }
+.hold-label { font-size: 14px; margin-bottom: 4px; text-shadow: 2px 2px 0 var(--ink); }
+.hold-track { height: 12px; background: rgba(28, 22, 48, .85); border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.hold-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--mustard), var(--orange)); }
+
+/* ------------------------------------------------------------------ */
+/* Mini-jeux de Tony                                                    */
+/* ------------------------------------------------------------------ */
+
+.minigame {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-0.6deg); width: min(560px, 92vw);
+  padding: 16px 20px 14px; color: var(--ink); background: var(--cream);
+  border: 5px solid var(--ink); border-radius: 12px; box-shadow: 0 0 0 5px var(--turquoise), 12px 12px 0 5px var(--ink);
+  animation: toast-in .2s ease-out;
+}
+.mg-title { font-family: 'Bungee', sans-serif; font-size: 20px; color: var(--pink); }
+.mg-sub { font-size: 14px; margin: 2px 0 10px; color: #5a4a3a; }
+.mg-svg { width: 100%; height: auto; display: block; background: #2b2440; border: 3px solid var(--ink); border-radius: 8px; }
+.mg-help { margin-top: 10px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.mg-help .k, .mg-help .g { transform: translateY(-1px); }
+.mg-status { margin-top: 8px; min-height: 20px; font-size: 15px; color: #2f8f4e; }
+.mg-status.bad { color: #c8243a; }
+.mg-svg text { font-family: 'Righteous', sans-serif; }
+.mg-slots { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+.mg-slot {
+  width: 64px; height: 44px; display: grid; place-items: center; font-family: 'Bungee', sans-serif; font-size: 22px;
+  color: var(--cream); background: #2b2440; border: 3px solid var(--ink); border-radius: 8px;
+}
+.mg-slot.done { background: #2f8f4e; }
+.mg-slot.now { border-color: var(--pink); box-shadow: 0 0 0 3px var(--pink); }
+.mg-meter { margin-top: 10px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.mg-meter-track { flex: 1; height: 14px; background: #2b2440; border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.mg-meter-bar { height: 100%; width: 0; background: linear-gradient(90deg, #2ec4b6, #ffd23f, #ff4f9a); transition: width .08s; }
+
+/* ------------------------------------------------------------------ */
+/* Une du journal                                                       */
+/* ------------------------------------------------------------------ */
+
+.newspaper-wrap {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(18, 12, 34, 0.7); pointer-events: auto;
+}
+.newspaper {
+  width: min(640px, 94vw); padding: 18px 26px 20px; color: #1e1a16; background: #f1e9d6;
+  border: 2px solid #1e1a16; box-shadow: 16px 16px 0 rgba(0, 0, 0, .45); font-family: Georgia, 'Times New Roman', serif;
+  animation: paper-spin .9s cubic-bezier(.2, .8, .3, 1.1);
+}
+@keyframes paper-spin { from { transform: rotate(-540deg) scale(.05); opacity: 0; } to { transform: rotate(-1.5deg) scale(1); opacity: 1; } }
+.np-mast { text-align: center; border-bottom: 4px double #1e1a16; padding-bottom: 6px; }
+.np-name { font-family: 'Bungee', sans-serif; font-size: clamp(22px, 4.4vw, 34px); letter-spacing: 1px; }
+.np-meta { display: flex; justify-content: space-between; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+.np-headline { font-family: 'Bungee', sans-serif; font-size: clamp(24px, 5vw, 40px); line-height: 1.05; text-align: center; margin: 12px 0 4px; }
+.np-sub { text-align: center; font-style: italic; font-size: 16px; margin-bottom: 12px; }
+.np-body { display: grid; grid-template-columns: 180px 1fr; gap: 16px; }
+.np-photo { border: 2px solid #1e1a16; background: #d9cfb8; height: 170px; display: grid; place-items: center; }
+.np-photo svg { width: 100%; height: 100%; }
+.np-caption { font-size: 11px; font-style: italic; margin-top: 3px; }
+.np-text { font-size: 14px; line-height: 1.45; text-align: justify; }
+.np-text p { margin: 0 0 8px; }
+.np-quote { margin-top: 6px; padding: 8px 10px; border-left: 4px solid #1e1a16; font-style: italic; background: rgba(0, 0, 0, .05); }
+.np-loot { font-weight: bold; }
+.np-continue { margin-top: 14px; text-align: center; font-family: 'Righteous', sans-serif; font-size: 15px; color: #6a5a48; }

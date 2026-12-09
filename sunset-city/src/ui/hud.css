@@ -278,6 +278,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
 .stealth.state-exposed .stealth-state { border-color: #ffd23f; }
 .stealth.state-watched .stealth-state { border-color: #ffd23f; background: rgba(120, 88, 10, 0.88); animation: pulse .5s ease-in-out infinite alternate; }
 .stealth.state-spotted .stealth-state { border-color: #ff3b4f; background: rgba(140, 20, 36, 0.9); }
+.stealth.state-public .stealth-zone { background: #8fe3b0; }
+.stealth.state-public .stealth-state { border-color: #5fd67a; }
 @keyframes pulse { to { transform: scale(1.05); } }
 
 /* Alarme : bandeau rouge qui clignote + bords d'écran rouges */

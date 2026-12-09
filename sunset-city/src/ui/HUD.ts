@@ -14,13 +14,14 @@ import type { Device, Input } from '../core/Input';
 /** Lignes de l'aide : [ce que ça fait, touches clavier, boutons manette]. */
 const HELP_ROWS: [string, string, string][] = [
   ['Se déplacer', key('ZQSD') + ' ' + key('WASD'), pad('lstick')],
-  ['Monter en voiture', key('E'), pad('square')],
+  ['Interagir / monter en voiture', key('E'), pad('square')],
   ['Caméra', key('Souris'), pad('rstick')],
   ['Courir', key('Maj'), pad('L3') + ' <small>(clic)</small>'],
   ['Sauter', key('Espace'), pad('cross')],
   ["S'accroupir (discrétion)", key('C'), pad('circle')],
   ['Appareil photo (repérage)', key('Clic droit'), pad('L2')],
   ['Photo : marquer', key('Clic gauche'), pad('R2')],
+  ['Ordres à Tony (mission)', key('Tab') + ' puis ' + key('↑→↓←'), pad('dpad')],
   ['Vue 1re / 3e pers.', key('V'), pad('triangle')],
   ['Ajuster le chapeau', key('T'), pad('R3')],
   ['Plan de la ville', key('M'), pad('touchpad')],
@@ -84,7 +85,7 @@ export class HUD {
           <div class="poster-tag">Le braquage, c'est un art.</div>
           <button class="play" id="play">Jouer</button>
           <div class="poster-press">${hint('Cliquer ou ' + key('Entrée'), 'Appuyer sur ' + pad('cross'))}</div>
-          <div class="poster-note">Jalon 4 · Discrétion · Clavier-souris ou manette PS5 · Avec le son 🎷</div>
+          <div class="poster-note">Jalon 5 · La bijouterie · Clavier-souris ou manette PS5 · Avec le son 🎷</div>
         </div>
       </div>
       <div class="hud hidden" id="hud">
@@ -97,7 +98,7 @@ export class HUD {
         </div>
         <div class="prompt hidden" id="prompt"></div>
         <div class="stealth hidden" id="stealth">
-          <div class="stealth-zone">🔒 Zone privée · <span class="stealth-name"></span></div>
+          <div class="stealth-zone"><span class="stealth-kind">🔒 Zone privée</span> · <span class="stealth-name"></span></div>
           <div class="stealth-state"><span class="stealth-icon"></span><span class="stealth-text"></span></div>
         </div>
         <div class="alarm hidden" id="alarm"><span>ALARME</span></div>
@@ -155,7 +156,7 @@ export class HUD {
   /**
    * Badge « Zone privée » : `zone` = nom (ou null hors zone) ; `state` = ce que risque Johnny.
    */
-  setStealth(zone: string | null, state: 'hidden' | 'shadow' | 'exposed' | 'watched' | 'spotted'): void {
+  setStealth(zone: string | null, state: 'hidden' | 'shadow' | 'exposed' | 'watched' | 'spotted' | 'public'): void {
     const el = this.root.querySelector<HTMLElement>('#stealth')!;
     el.classList.toggle('hidden', !zone);
     if (!zone) return;
@@ -163,7 +164,10 @@ export class HUD {
     if (el.dataset.key === key) return;
     el.dataset.key = key;
     el.querySelector('.stealth-name')!.textContent = zone;
+    // Boutique ouverte (jalon 5) : on y est un client comme un autre.
+    el.querySelector('.stealth-kind')!.textContent = state === 'public' ? '🛍 Ouvert au public' : '🔒 Zone privée';
     const [icon, text] = {
+      public: ['🙂', 'Tu es un client comme un autre'],
       hidden: ['🕶', 'Personne ne te voit'],
       shadow: ['🌙', "Dans l'ombre"],
       exposed: ['☀', 'À découvert'],

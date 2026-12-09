@@ -7,6 +7,7 @@ import { Guard } from './Guard';
 import { SecurityCamera } from './SecurityCamera';
 import { SIGHT_GROUPS } from './VisionCone';
 import { TORCH_LENS } from './GuardModel';
+import { Bubble } from './Indicators';
 
 /**
  * Système de discrétion (jalon 4) : zones privées, gardes, caméras, détection, alarme et
@@ -14,6 +15,8 @@ import { TORCH_LENS } from './GuardModel';
  *
  * Règle simple et lisible : les gardes et les caméras ne s'occupent de Johnny que lorsqu'il
  * est DANS une zone privée (panneaux « PRIVÉ », ligne jaune au sol). Dehors, il est un passant.
+ * Jalon 5 : une partie d'une zone peut être publique (la boutique de jour, `isPrivate`). Là, on
+ * le voit sans s'inquiéter… sauf s'il commet un délit sous leurs yeux (`crime` : flagrant délit).
  *
  * Visibilité de Johnny pour un observateur (de 0 à ~2,5) :
  *   dans le cône et la portée, et pas caché derrière un obstacle (rayons Rapier vers ses
@@ -39,12 +42,25 @@ export interface JohnnyState {
 export interface StealthEvents {
   onSuspicious: (x: number, z: number) => void;
   onSpotted: (x: number, z: number, byCamera: boolean) => void;
-  onAlarm: (on: boolean) => void;
+  onAlarm: (on: boolean, zone: StealthZoneDef | null) => void;
   onCaught: (exit: { x: number; z: number; facing: number }) => void;
   onEnterZone: (zone: StealthZoneDef, entered: boolean) => void;
 }
 
 type Observer = Guard | SecurityCamera;
+
+/** Objet marquable à l'appareil photo (jalon 5) : coffre, sorties, boîtier d'alarme… */
+export interface Markable {
+  id: string;
+  name: string;
+  pos: THREE.Vector3;
+  marked: boolean;
+  markBubble: Bubble;
+  /** Rayon de visée (gros objet = plus facile à viser). */
+  size: number;
+}
+
+export type Aimable = Observer | Markable;
 
 const tmpA = new THREE.Vector3();
 const tmpB = new THREE.Vector3();
@@ -64,6 +80,17 @@ export class Stealth {
   inShadow = false;
   /** Plus haute jauge parmi les observateurs (pour l'interface). */
   maxAwareness = 0;
+  /** Johnny est dans une partie publique d'une zone (la boutique ouverte, déguisé). */
+  publicHere = false;
+  /** Zone qui a déclenché l'alarme en cours. */
+  alarmZone: StealthZoneDef | null = null;
+  /** Objets marquables (ajoutés par les missions). */
+  readonly markables: Markable[] = [];
+  /**
+   * La mission peut rendre publique une partie d'une zone (boutique ouverte). Par défaut,
+   * toute zone est privée.
+   */
+  isPrivate: (zone: StealthZoneDef, p: THREE.Vector3) => boolean = () => true;
   private readonly lamps: THREE.Vector3[] = [];
   private readonly ray = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 });
   private exclude = new Set<number>();
@@ -92,7 +119,9 @@ export class Stealth {
     const signMat = new THREE.MeshToonMaterial({ map: signTex, gradientMap: toon('#ffffff').gradientMap });
     const post = toon('#3a3442');
     const tape = stripeTexture();
-    for (const e of zone.entrances) {
+    for (const l of zone.lights ?? []) this.lamps.push(new THREE.Vector3(l.x, y + 0.02, l.z));
+    if (zone.lights?.length) createLightPools(this.scene, zone.lights.map((l) => new THREE.Vector3(l.x, y + 0.02, l.z)), '#ffd98a', 2.2);
+    for (const e of zone.signs === false ? [] : zone.entrances) {
       // Ligne jaune et noire au sol, en travers de l'entrée.
       const line = new THREE.Mesh(
         new THREE.PlaneGeometry(e.width, 0.35).rotateX(-Math.PI / 2),
@@ -161,14 +190,14 @@ export class Stealth {
   }
 
   /** Vrai si le segment de `from` à `to` n'est coupé par aucun obstacle. */
-  private clear(from: THREE.Vector3, to: THREE.Vector3, self?: RAPIER.Collider): boolean {
+  private clear(from: THREE.Vector3, to: THREE.Vector3, self?: RAPIER.Collider, margin = 0.15): boolean {
     const d = tmpB.subVectors(to, from);
     const len = d.length();
     if (len < 0.01) return true;
     d.divideScalar(len);
     this.ray.origin = { x: from.x, y: from.y, z: from.z };
     this.ray.dir = { x: d.x, y: d.y, z: d.z };
-    const hit = this.physics.world.castRay(this.ray, len - 0.15, true, undefined, SIGHT_GROUPS, self, undefined,
+    const hit = this.physics.world.castRay(this.ray, len - margin, true, undefined, SIGHT_GROUPS, self, undefined,
       (c) => !this.exclude.has(c.handle));
     return hit === null;
   }
@@ -179,6 +208,7 @@ export class Stealth {
    */
   private visibility(o: Observer, j: JohnnyState): number {
     const isGuard = o instanceof Guard;
+    if (!o.active || (!isGuard && o.disabled)) return 0;
     const eye = o.eye(tmpA).clone();
     const dx = j.feet.x - eye.x;
     const dz = j.feet.z - eye.z;
@@ -226,11 +256,15 @@ export class Stealth {
     this.exposure = 0;
     this.inShadow = !!zone && this.lightAt(j.feet, false) < 0.6;
     this.maxAwareness = 0;
+    const priv = !!zone && this.isPrivate(zone, j.feet);
+    this.publicHere = !!zone && !priv;
 
     for (const o of this.observers) {
       const isGuard = o instanceof Guard;
-      const v = o.zone === zone ? this.visibility(o, j) : 0;
-      o.seesJohnny = v > 0;
+      const seen = o.zone === zone ? this.visibility(o, j) : 0;
+      o.seesJohnny = seen > 0;
+      // Dans un lieu public, on le voit… mais ça n'inquiète personne.
+      const v = priv ? seen : 0;
       this.exposure = Math.max(this.exposure, v);
       const rate = isGuard ? STEALTH.guard.rate : STEALTH.camera.rate;
       const before = o.awareness;
@@ -243,7 +277,7 @@ export class Stealth {
       if (isGuard) {
         const g = o as Guard;
         // L'ouïe : des pas de course résonnent dans la ruelle (même dans son dos).
-        if (o.zone === zone && !j.driving && j.grounded && g.state !== 'alert') {
+        if (priv && g.active && o.zone === zone && !j.driving && j.grounded && g.state !== 'alert') {
           const d = Math.hypot(j.feet.x - g.pos.x, j.feet.z - g.pos.z);
           const loud = j.running ? STEALTH.guard.hearRun : !j.crouching && j.speed > 0.5 ? STEALTH.guard.hearWalk : 0;
           if (d < loud) {
@@ -262,7 +296,7 @@ export class Stealth {
           g.interest.set(j.feet.x, g.zone.floor, j.feet.z);
         }
         // Rattrapé !
-        if (g.state === 'alert' && zone === g.zone && !j.driving
+        if (g.state === 'alert' && !g.isVendor && zone === g.zone && !j.driving
           && Math.hypot(j.feet.x - g.pos.x, j.feet.z - g.pos.z) < STEALTH.guard.catchDistance) {
           this.caught(g.zone, j.feet);
           return;
@@ -288,18 +322,21 @@ export class Stealth {
       if (this.alarmTimer <= 0 && !chasing) {
         this.alarm = false;
         for (const c of this.cameras) if (c.awareness >= 1) c.awareness = 0.4;
-        this.events.onAlarm(false);
+        const was = this.alarmZone;
+        this.alarmZone = null;
+        this.events.onAlarm(false, was);
       }
     }
   }
 
   /** Alarme : tous les gardes de la zone accourent vers l'endroit où Johnny a été vu. */
   private raiseAlarm(x: number, z: number, zone: StealthZoneDef): void {
-    for (const g of this.guards) if (g.zone === zone) g.alert(x, z);
+    for (const g of this.guards) if (g.zone === zone && g.active) g.alert(x, z);
     this.alarmTimer = Math.max(this.alarmTimer, STEALTH.alarmMin);
     if (!this.alarm) {
       this.alarm = true;
-      this.events.onAlarm(true);
+      this.alarmZone = zone;
+      this.events.onAlarm(true, zone);
     }
   }
 
@@ -321,9 +358,96 @@ export class Stealth {
     }
     if (this.alarm) {
       this.alarm = false;
-      this.events.onAlarm(false);
+      const was = this.alarmZone;
+      this.alarmZone = null;
+      this.events.onAlarm(false, was);
     }
     this.alarmTimer = 0;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Jalon 5 : délits, ordres de Tony, horaires                           */
+  /* ------------------------------------------------------------------ */
+
+  /** Quelqu'un (garde, vendeur, caméra allumée) voit-il Johnny en ce moment ? */
+  witnessed(): Observer | null {
+    return this.observers.find((o) => o.active && o.seesJohnny && !(o instanceof SecurityCamera && o.disabled)) ?? null;
+  }
+
+  /**
+   * Johnny commet un délit en `x, z` (vitrine découpée, porte forcée…). Vu par quelqu'un :
+   * flagrant délit, alarme immédiate. Renvoie vrai s'il a été vu.
+   */
+  crime(x: number, z: number): boolean {
+    const w = this.witnessed();
+    if (!w) return false;
+    w.awareness = 1;
+    if (w instanceof SecurityCamera) w.alertTimer = STEALTH.alarmMin;
+    const pos = w instanceof Guard ? w.pos : w.pos;
+    this.events.onSpotted(pos.x, pos.z, w instanceof SecurityCamera);
+    this.raiseAlarm(x, z, w.zone);
+    return true;
+  }
+
+  /** Déclenche l'alarme d'une zone (capteurs, mauvais fil coupé…) sans témoin. */
+  triggerAlarm(zoneId: string, x: number, z: number): void {
+    const zone = STEALTH_ZONES.find((zz) => zz.id === zoneId);
+    if (zone) this.raiseAlarm(x, z, zone);
+  }
+
+  /** Tony coupe les caméras situées à moins de `radius` m de `center`. Renvoie leur nombre. */
+  disableCameras(center: THREE.Vector3, radius: number, seconds: number): number {
+    let n = 0;
+    for (const c of this.cameras) {
+      if (Math.hypot(c.pos.x - center.x, c.pos.z - center.z) > radius) continue;
+      c.disabledTimer = seconds;
+      n++;
+    }
+    return n;
+  }
+
+  /** Diversion : les gardes présents d'une zone vont en `x, z` et regardent vers `look`. */
+  distract(zoneId: string, x: number, z: number, look: number, seconds: number): number {
+    let n = 0;
+    for (const g of this.guards) {
+      if (g.zone.id !== zoneId || !g.active || g.state === 'alert') continue;
+      // Chacun se place un peu à côté de l'autre.
+      g.distract(x + n * 1.1, z, look, seconds);
+      n++;
+    }
+    return n;
+  }
+
+  /** Repérage : tous les gardes visibles à travers les murs pendant `seconds` secondes. */
+  reveal(seconds: number): void {
+    for (const g of this.guards) if (g.active) g.revealTimer = seconds;
+  }
+
+  /**
+   * Boutique ouverte ou fermée : le vendeur est là ou non, le garde change de ronde. Tout le
+   * monde reprend sa position de départ, calme.
+   */
+  setOpen(zoneId: string, open: boolean): void {
+    for (const g of this.guards) {
+      if (g.zone.id !== zoneId) continue;
+      const present = !g.def.when || g.def.when === (open ? 'open' : 'closed');
+      g.setActive(present);
+      g.setRoute(open ? g.def.route : g.def.routeClosed ?? g.def.route);
+    }
+  }
+
+  /** Ajoute un objet marquable à l'appareil photo. */
+  addMarkable(id: string, name: string, pos: THREE.Vector3, size = 0.8): Markable {
+    const m: Markable = { id, name, pos, marked: false, markBubble: new Bubble(this.scene, 'mark', 0.34), size };
+    this.markables.push(m);
+    return m;
+  }
+
+  /** Nom affiché dans le viseur et au marquage. */
+  nameOf(a: Aimable): string {
+    if (a instanceof Guard) return a.isVendor ? 'Vendeur' : `Garde ${a.def.name}`;
+    if (a instanceof SecurityCamera) return 'Caméra';
+    return a.name;
   }
 
   /* ------------------------------------------------------------------ */
@@ -331,7 +455,7 @@ export class Stealth {
   /* ------------------------------------------------------------------ */
 
   /** Point visé sur un observateur (tête du garde, boîtier de la caméra). */
-  private aimPoint(o: Observer, out: THREE.Vector3): THREE.Vector3 {
+  private aimPoint(o: Aimable, out: THREE.Vector3): THREE.Vector3 {
     return o instanceof Guard ? out.set(o.renderPos.x, o.renderPos.y + 1.45, o.renderPos.z) : out.copy(o.pos);
   }
 
@@ -339,20 +463,21 @@ export class Stealth {
    * Ce qui est au centre du viseur (garde ou caméra), ou null. Tolérance angulaire
    * généreuse (c'est un jeu cartoon, pas un jeu de tir) mais il faut une vue dégagée.
    */
-  aimed(origin: THREE.Vector3, dir: THREE.Vector3): Observer | null {
-    let best: Observer | null = null;
+  aimed(origin: THREE.Vector3, dir: THREE.Vector3): Aimable | null {
+    let best: Aimable | null = null;
     let bestScore = Infinity;
     const p = new THREE.Vector3();
-    for (const o of this.observers) {
+    const all: Aimable[] = [...this.observers.filter((o) => o.active), ...this.markables];
+    for (const o of all) {
       this.aimPoint(o, p);
       const to = p.clone().sub(origin);
       const dist = to.length();
       if (dist > 60 || dist < 0.5) continue;
       const ang = to.angleTo(dir);
-      const tolerance = Math.atan2(0.9, dist) + 0.02;
+      const tolerance = Math.atan2('size' in o ? o.size : 0.9, dist) + 0.02;
       if (ang > tolerance) continue;
       const self = o instanceof Guard ? o.collider : undefined;
-      if (!this.clear(origin, p, self)) continue;
+      if (!this.clear(origin, p, self, 'size' in o ? o.size : 0.15)) continue;
       const score = ang / tolerance + dist * 0.01;
       if (score < bestScore) {
         bestScore = score;
@@ -368,8 +493,7 @@ export class Stealth {
     if (!o) return null;
     const already = o.marked;
     o.marked = true;
-    const name = o instanceof Guard ? `Garde ${o.def.name}` : 'Caméra';
-    return { name, already };
+    return { name: this.nameOf(o), already };
   }
 
   /* ------------------------------------------------------------------ */
@@ -385,9 +509,11 @@ export class Stealth {
     for (const o of this.observers) {
       const z = o.zone;
       const near = johnny.x > z.x0 - 18 && johnny.x < z.x1 + 18 && johnny.z > z.z0 - 18 && johnny.z < z.z1 + 18;
-      // Cônes : visibles près de la zone ; partout pour ce qui a été marqué.
-      o.cone.target = near || o.marked ? 1 : 0;
       const isGuard = o instanceof Guard;
+      const off = !o.active || (!isGuard && o.disabled);
+      const revealed = isGuard && o.revealTimer > 0;
+      // Cônes : visibles près de la zone ; partout pour ce qui a été marqué ou révélé.
+      o.cone.target = !off && (near || o.marked || revealed) ? 1 : 0;
       if (isGuard) o.update(dt, alpha);
       else o.update();
       const state = isGuard
@@ -408,17 +534,21 @@ export class Stealth {
       o.bubble.setKind(alerted ? 'bang' : 'question');
       const head = isGuard ? p.set(o.renderPos.x, o.renderPos.y + 2.35, o.renderPos.z) : p.copy(o.pos).addScaledVector(UP, 0.75);
       const show = alerted || o.awareness > STEALTH.show || (isGuard && o.state !== 'patrol');
-      o.bubble.update(dt, head, show && (near || o.marked), alerted ? 1 : o.awareness, alerted ? this.fillAlert : this.fillCalm);
+      o.bubble.update(dt, head, !off && show && (near || o.marked || revealed), alerted ? 1 : o.awareness, alerted ? this.fillAlert : this.fillCalm);
       head.y += show ? 0.62 : 0.15;
-      o.markBubble.update(dt, head, o.marked && !show, 0, this.fillCalm);
+      o.markBubble.update(dt, head, !off && (o.marked || revealed) && !show, 0, this.fillCalm);
     }
+    for (const m of this.markables) m.markBubble.update(dt, p.copy(m.pos).setY(m.pos.y + 0.55), m.marked, 0, this.fillCalm);
   }
 
   /** Points à afficher sur la mini-carte : gardes et caméras marqués. */
-  markedOnMap(): { x: number; z: number; kind: 'guard' | 'camera'; alert: boolean }[] {
-    const out: { x: number; z: number; kind: 'guard' | 'camera'; alert: boolean }[] = [];
-    for (const g of this.guards) if (g.marked) out.push({ x: g.renderPos.x, z: g.renderPos.z, kind: 'guard', alert: g.state === 'alert' });
-    for (const c of this.cameras) if (c.marked) out.push({ x: c.pos.x, z: c.pos.z, kind: 'camera', alert: c.state === 'alert' });
+  markedOnMap(): { x: number; z: number; kind: 'guard' | 'camera' | 'item'; alert: boolean }[] {
+    const out: { x: number; z: number; kind: 'guard' | 'camera' | 'item'; alert: boolean }[] = [];
+    for (const g of this.guards) {
+      if (g.active && (g.marked || g.revealTimer > 0)) out.push({ x: g.renderPos.x, z: g.renderPos.z, kind: 'guard', alert: g.state === 'alert' });
+    }
+    for (const c of this.cameras) if (c.marked && !c.disabled) out.push({ x: c.pos.x, z: c.pos.z, kind: 'camera', alert: c.state === 'alert' });
+    for (const m of this.markables) if (m.marked) out.push({ x: m.pos.x, z: m.pos.z, kind: 'item', alert: false });
     return out;
   }
 }

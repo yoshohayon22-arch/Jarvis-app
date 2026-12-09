@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RAPIER, type Physics } from '../core/Physics';
 import { Animator } from '../characters/Animator';
 import type { CharacterRig } from '../characters/Rig';
-import { STEALTH, type GuardDef, type StealthZoneDef } from '../data/stealth';
+import { STEALTH, type GuardDef, type PatrolPoint, type StealthZoneDef } from '../data/stealth';
 import { buildGuard } from './GuardModel';
 import { VisionCone } from './VisionCone';
 import { Bubble } from './Indicators';
@@ -69,6 +69,15 @@ export class Guard {
   /** Secondes depuis que Johnny a été vu pour la dernière fois. */
   unseen = 99;
   marked = false;
+  /** Révélé par Tony (« repérage ») : visible à travers les murs pendant ce temps. */
+  revealTimer = 0;
+  /** Présent (le vendeur rentre chez lui le soir, par exemple). Absent = invisible et inerte. */
+  active = true;
+  /** Ronde actuelle (de jour ou de nuit). */
+  route: PatrolPoint[];
+  /** Diversion : direction regardée et durée, une fois arrivé à l'endroit à aller voir. */
+  private distractLook: number | null = null;
+  private distractTime = 0;
 
   private routeIndex = 0;
   private waitTimer = 0;
@@ -80,7 +89,8 @@ export class Guard {
 
   constructor(scene: THREE.Scene, physics: Physics, readonly def: GuardDef,
     readonly zone: StealthZoneDef, index: number) {
-    const built = buildGuard({ skin: SKINS[index % 2], hair: HAIRS[index % 2], mustache: !!def.mustache });
+    this.route = def.route;
+    const built = buildGuard({ skin: SKINS[index % 2], hair: HAIRS[index % 2], mustache: !!def.mustache, vendor: def.role === 'vendor' });
     this.rig = built.rig;
     this.torchTip = built.torchTip;
     this.animator = new Animator(this.rig);
@@ -118,13 +128,60 @@ export class Guard {
   /* Réactions (appelées par Stealth)                                    */
   /* ------------------------------------------------------------------ */
 
+  get isVendor(): boolean {
+    return this.def.role === 'vendor';
+  }
+
   /** Il a entendu ou entrevu quelque chose : il ira voir. */
   investigate(x: number, z: number): void {
-    if (this.state === 'alert') return;
+    if (this.state === 'alert' || !this.active) return;
     this.interest.set(x, this.zone.floor, z);
     if (this.state !== 'suspicious') {
       this.state = 'suspicious';
       this.stateTimer = 0.7; // un temps d'arrêt « hein ? » avant de bouger
+      this.distractLook = null;
+    }
+  }
+
+  /**
+   * Diversion (jalon 5) : il va en `x, z` et y reste `seconds` secondes à regarder vers `look`
+   * (dehors par la vitrine, vers la porte d'où vient le bruit…), le dos tourné au reste.
+   */
+  distract(x: number, z: number, look: number, seconds: number): void {
+    if (this.state === 'alert' || !this.active) return;
+    this.interest.set(x, this.zone.floor, z);
+    this.state = 'suspicious';
+    this.stateTimer = 0.5;
+    this.distractLook = look;
+    this.distractTime = seconds;
+  }
+
+  /** Change de ronde (boutique ouverte ou fermée) et repart du premier point. */
+  setRoute(route: PatrolPoint[]): void {
+    this.route = route;
+    this.place(route[0].x, route[0].z, route[0].look ?? this.facing);
+    this.calm();
+    this.routeIndex = 0;
+  }
+
+  /** Téléporte le garde (changement de ronde, remise à zéro de la mission). */
+  place(x: number, z: number, facing: number): void {
+    this.pos.set(x, this.zone.floor, z);
+    this.prev.copy(this.pos);
+    this.renderPos.copy(this.pos);
+    this.facing = this.prevFacing = this.renderFacing = facing;
+    this.body.setTranslation({ x, y: this.zone.floor + BODY_LIFT, z }, true);
+    this.body.setNextKinematicTranslation({ x, y: this.zone.floor + BODY_LIFT, z });
+  }
+
+  /** Présent ou absent (invisible, sans collision, ne voit rien). */
+  setActive(on: boolean): void {
+    this.active = on;
+    this.root.visible = on;
+    this.collider.setEnabled(on);
+    if (!on) {
+      this.calm();
+      this.seesJohnny = false;
     }
   }
 
@@ -143,6 +200,7 @@ export class Guard {
     this.unseen = 99;
     this.routeIndex = this.nearestRoutePoint();
     this.waitTimer = 0;
+    this.distractLook = null;
   }
 
   /* ------------------------------------------------------------------ */
@@ -152,6 +210,8 @@ export class Guard {
   fixedUpdate(dt: number, johnny: THREE.Vector3): void {
     this.prev.copy(this.pos);
     this.prevFacing = this.facing;
+    if (this.revealTimer > 0) this.revealTimer -= dt;
+    if (!this.active) return;
     const G = STEALTH.guard;
     let target: { x: number; z: number } | null = null;
     let speed = 0;
@@ -164,16 +224,16 @@ export class Guard {
           look = Math.atan2(johnny.x - this.pos.x, johnny.z - this.pos.z);
           break;
         }
-        const p = this.def.route[this.routeIndex];
+        const p = this.route[this.routeIndex];
         if (this.waitTimer > 0) {
           this.waitTimer -= dt;
           if (p.look !== undefined) look = p.look;
-          if (this.waitTimer <= 0) this.routeIndex = (this.routeIndex + 1) % this.def.route.length;
+          if (this.waitTimer <= 0) this.routeIndex = (this.routeIndex + 1) % this.route.length;
           break;
         }
         if (Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 0.35) {
           if (p.wait) this.waitTimer = p.wait;
-          else this.routeIndex = (this.routeIndex + 1) % this.def.route.length;
+          else this.routeIndex = (this.routeIndex + 1) % this.route.length;
           break;
         }
         target = p;
@@ -188,8 +248,20 @@ export class Guard {
           if (this.stateTimer <= 0) this.stateTimer = -1;
           break;
         }
+        // Le vendeur ne quitte pas son comptoir pour un simple doute (seulement pour une diversion).
+        if (this.stateTimer === -1 && this.isVendor && this.distractLook === null) {
+          this.stateTimer = -3;
+          this.waitTimer = 0;
+        }
+        if (this.stateTimer === -3) {
+          look = Math.atan2(this.interest.x - this.pos.x, this.interest.z - this.pos.z);
+          this.waitTimer -= dt;
+          if (this.waitTimer < -3) this.calm();
+          break;
+        }
         if (this.stateTimer === -1) {
-          if (Math.hypot(this.interest.x - this.pos.x, this.interest.z - this.pos.z) > 1.2) {
+          const near = this.distractLook !== null ? 0.45 : 1.2;
+          if (Math.hypot(this.interest.x - this.pos.x, this.interest.z - this.pos.z) > near) {
             target = this.interest;
             speed = G.walkSpeed * 1.15;
             break;
@@ -197,15 +269,20 @@ export class Guard {
           // Arrivé : il regarde autour de lui.
           this.stateTimer = -2;
           this.lookBase = this.facing;
-          this.waitTimer = 3.5;
+          this.waitTimer = this.distractLook !== null ? this.distractTime : 3.5;
         }
         this.waitTimer -= dt;
-        look = this.lookBase + Math.sin((3.5 - this.waitTimer) * 1.6) * 1.1;
+        look = this.distractLook ?? this.lookBase + Math.sin((3.5 - this.waitTimer) * 1.6) * 1.1;
         if (this.waitTimer <= 0) this.calm();
         break;
       }
       case 'alert': {
         if (this.seesJohnny) this.interest.set(johnny.x, this.zone.floor, johnny.z);
+        if (this.isVendor) {
+          // Le vendeur a appuyé sur le bouton d'alarme : il reste là, les mains en l'air.
+          look = Math.atan2(this.interest.x - this.pos.x, this.interest.z - this.pos.z);
+          break;
+        }
         if (Math.hypot(this.interest.x - this.pos.x, this.interest.z - this.pos.z) > 0.8) {
           target = this.interest;
           speed = G.runSpeed;
@@ -234,8 +311,17 @@ export class Guard {
     let vz = 0;
     if (target) {
       // On reste dans la zone (avec un peu de marge pour finir une poursuite à l'entrée).
-      const tx = THREE.MathUtils.clamp(target.x, this.zone.x0 - 2, this.zone.x1 + 2);
-      const tz = THREE.MathUtils.clamp(target.z, this.zone.z0 + 0.4, this.zone.z1 - 0.4);
+      let tx = THREE.MathUtils.clamp(target.x, this.zone.x0 - 2, this.zone.x1 + 2);
+      let tz = THREE.MathUtils.clamp(target.z, this.zone.z0 + 0.4, this.zone.z1 - 0.4);
+      // Cible de l'autre côté d'une cloison : on passe d'abord par la porte.
+      for (const p of this.zone.portals ?? []) {
+        const mine = Math.sign(this.pos.z - p.z);
+        if (mine === Math.sign(tz - p.z) || mine === 0) continue;
+        const aligned = Math.abs(this.pos.x - p.x) < 0.3;
+        tx = p.x;
+        tz = aligned ? p.z - mine * 1.0 : p.z + mine * 0.9;
+        break;
+      }
       let dir = Math.atan2(tx - this.pos.x, tz - this.pos.z);
       if (this.dodge > 0) {
         this.dodge -= dt;
@@ -281,7 +367,7 @@ export class Guard {
   private nearestRoutePoint(): number {
     let best = 0;
     let bestD = Infinity;
-    this.def.route.forEach((p, i) => {
+    this.route.forEach((p, i) => {
       const d = Math.hypot(p.x - this.pos.x, p.z - this.pos.z);
       if (d < bestD) {
         bestD = d;

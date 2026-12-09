@@ -9,7 +9,7 @@ import { PALETTE as P } from './palette';
  * l'axe des rues x = -41 et x = 41.
  *
  * Du nord au sud : la route de service le long de la clôture, la rangée des hangars (dont
- * l'entrepôt n° 7 des Moretti, la cible du casse n° 4, au jalon 16), l'allée du quai, les piles
+ * l'entrepôt n° 7 des Moretti, la cible du casse n° 4, au jalon 17), l'allée du quai, les piles
  * de conteneurs, les rails des deux grues-portiques, et le quai où est amarré un cargo.
  *
  * Tout est en données ici ; la 3D est construite par `world/Port.ts`.
@@ -55,7 +55,7 @@ export const WAREHOUSES: WarehouseDef[] = [
   { id: 'hangar-3', x0: -44, x1: -18, z0: 108, z1: 126, color: P.turquoise, trim: P.cream, number: '3', height: 8 },
   { id: 'hangar-5', x0: -10, x1: 26, z0: 108, z1: 126, color: P.coral, trim: P.cream, number: '5', height: 9,
     sign: { text: 'DOCKS COMPANY', fg: '#ffffff', bg: '#c7604a', border: '#ffd166' } },
-  // L'entrepôt des Moretti : cible du casse n° 4 (jalon 16). Fermé pour l'instant.
+  // L'entrepôt des Moretti : cible du casse n° 4 (jalon 17). Fermé pour l'instant.
   { id: 'moretti', x0: 56, x1: 86, z0: 108, z1: 126, color: '#5b6b4a', trim: '#d9c79a', number: '7', height: 9,
     sign: { text: 'MORETTI IMPORT-EXPORT', fg: '#f6e7c8', bg: '#2b2b33', border: '#e8b931' } },
   { id: 'hangar-9', x0: 92, x1: 112, z0: 108, z1: 126, color: P.mustard, trim: '#ffffff', number: '9', height: 8 },

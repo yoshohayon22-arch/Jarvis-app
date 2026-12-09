@@ -14,6 +14,7 @@ import { CityPlan, type Rect } from './CityPlan';
 import { Villas } from './Villas';
 import { Port } from './Port';
 import { COAST, PORT } from '../data/port';
+import { GARAGE_OPEN } from '../data/hq';
 import {
   createBulbGlows, createLightPools, HaloCollector, NeonCollector, NIGHT, registerNightBrightness,
 } from './NightLights';
@@ -297,8 +298,10 @@ export class City {
     ];
     // La camionnette de Tony se gare devant la cible du moment (jalon 8) : pas de voiture garée sur ses places.
     // Jalon 13 : ni sur les arrêts d'un véhicule de mission (le fourgon s'y range le long du trottoir).
-    const nearVan = (x: number, z: number) => MISSIONS.some(({ contact: { van }, plan }) =>
-      Math.hypot(van.x - x, van.z - z) < 7 || !!plan?.stops?.some((st) => Math.hypot(st.x - x, st.z - z) < 18));
+    // Pas de voiture garée devant la porte du garage du QG (jalon 16), ni près des camionnettes.
+    const nearVan = (x: number, z: number) => (Math.abs(x - GARAGE_OPEN.x) < 9 && Math.abs(z - GARAGE_OPEN.z) < 7)
+      || MISSIONS.some(({ contact: { van }, plan }) =>
+        Math.hypot(van.x - x, van.z - z) < 7 || !!plan?.stops?.some((st) => Math.hypot(st.x - x, st.z - z) < 18));
     for (let i = spots.length - 1; i >= 0; i--) if (nearVan(spots[i].x, spots[i].z)) spots.splice(i, 1);
     // Places générées : le long d'une rue, loin des carrefours et des autres voitures.
     const { roadXs, roadZs } = this.plan;

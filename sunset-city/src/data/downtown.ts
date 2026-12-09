@@ -81,6 +81,8 @@ export const CLEAR_ZONES = [
   { x: 21, z: 22.5, r: 6 },
   { x: -21, z: -21, r: 7 },
   { x: -46.3, z: 14, r: 4 },
+  // Devant la porte basculante du QG (jalon 16) : ni palmier, ni lampadaire, ni borne.
+  { x: -50, z: 1, r: 5.5 },
 ];
 
 export const BUILDINGS: BuildingDef[] = [

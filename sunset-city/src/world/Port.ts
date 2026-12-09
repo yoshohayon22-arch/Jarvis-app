@@ -418,14 +418,32 @@ export class Port {
       uv.setXY(i, uv.getX(i) * across / 4, uv.getY(i));
     }
     const mat = toonTextured(tex, def.color);
-    const body = new THREE.Mesh(walls, mat);
-    body.position.set(cx, y0 + h / 2, cz);
-    body.castShadow = true;
-    body.receiveShadow = true;
-    batcher.add(body);
-    physics.addStaticBox({ x: cx, y: y0 + h / 2, z: cz }, { x: w / 2, y: h / 2, z: d / 2 });
-    // Soubassement en béton.
-    batcher.add(box(w + 0.1, 0.6, d + 0.1, '#b9b0a0', cx, y0 + 0.3, cz));
+    if (def.hollow) {
+      // Hangar creux (jalon 17) : quatre murs fins, la porte de service côté quai percée.
+      this.hollowWalls(def, mat);
+    } else {
+      const body = new THREE.Mesh(walls, mat);
+      body.position.set(cx, y0 + h / 2, cz);
+      body.castShadow = true;
+      body.receiveShadow = true;
+      batcher.add(body);
+      physics.addStaticBox({ x: cx, y: y0 + h / 2, z: cz }, { x: w / 2, y: h / 2, z: d / 2 });
+    }
+    // Soubassement en béton (une simple plinthe autour d'un hangar creux).
+    if (def.hollow) {
+      const sd = def.hollow.serviceDoor;
+      for (const s of [-1, 1]) {
+        batcher.add(box(0.1, 0.6, d + 0.1, '#b9b0a0', cx + s * (w / 2 + 0.02), y0 + 0.3, cz));
+        if (s < 0) batcher.add(box(w + 0.1, 0.6, 0.1, '#b9b0a0', cx, y0 + 0.3, def.z0 - 0.02));
+      }
+      // Côté quai, la plinthe s'arrête de part et d'autre de la porte de service.
+      const l = sd.x - sd.width / 2 - 0.15;
+      const r = sd.x + sd.width / 2 + 0.15;
+      batcher.add(box(l - def.x0, 0.6, 0.1, '#b9b0a0', (def.x0 + l) / 2, y0 + 0.3, def.z1 + 0.02));
+      batcher.add(box(def.x1 - r, 0.6, 0.1, '#b9b0a0', (r + def.x1) / 2, y0 + 0.3, def.z1 + 0.02));
+    } else {
+      batcher.add(box(w + 0.1, 0.6, d + 0.1, '#b9b0a0', cx, y0 + 0.3, cz));
+    }
     // Toit en voûte (tôle galvanisée), le long de X.
     const r = d / 2 + 0.35;
     const roofGeo = new THREE.CylinderGeometry(r, r, w + 0.7, 24, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).scale(1, 0.38, 1);
@@ -464,8 +482,9 @@ export class Port {
       batcher.add(box(dw + 0.5, 0.5, 0.3, STEEL, doorX, y0 + dh + 0.25, z + side * 0.1));
       for (const s of [-1, 1]) batcher.add(box(0.25, dh, 0.25, STEEL, doorX + s * (dw / 2 + 0.12), y0 + dh / 2, z + side * 0.08));
       // Porte de service et sa lampe.
-      const px = cx + side * w * 0.3;
-      batcher.add(box(1.1, 2.2, 0.08, '#3a3540', px, y0 + 1.1, z + side * 0.02));
+      const px = def.hollow && side > 0 ? def.hollow.serviceDoor.x : cx + side * w * 0.3;
+      // La porte de service d'un hangar creux, côté quai, est une vraie porte (voir la mission).
+      if (!(def.hollow && side > 0)) batcher.add(box(1.1, 2.2, 0.08, '#3a3540', px, y0 + 1.1, z + side * 0.02));
       const lamp = box(0.5, 0.18, 0.35, glow, px, y0 + 2.7, z + side * 0.2);
       batcher.add(lamp);
       // Rangée de fenêtres hautes (allumées la nuit).
@@ -492,8 +511,57 @@ export class Port {
     }
     // Quelques caisses et fûts devant les portes.
     this.clutter(cx - w * 0.38, def.z0 - 1.6, def.id === 'moretti');
-    this.clutter(cx + w * 0.36, def.z1 + 1.1, false);
+    // (Devant un hangar creux, on dégage la porte de service : le tas va dans le coin.)
+    this.clutter(def.hollow ? def.x1 - 1.6 : cx + w * 0.36, def.z1 + 1.1, false);
     this.map.push({ x0: def.x0, x1: def.x1, z0: def.z0, z1: def.z1, color: def.color });
+  }
+
+  /**
+   * Les murs d'un hangar creux (jalon 17) : tôle ondulée de 0,25 m, collisions comprises, avec
+   * la porte de service percée côté quai. L'intérieur (doublage, sol, plafond, porte) est
+   * construit par la mission (`missions/entrepot.decor.ts`).
+   */
+  private hollowWalls(def: WarehouseDef, mat: THREE.Material): void {
+    const { batcher, physics } = this.ctx;
+    const t = 0.25;
+    const h = def.height;
+    const y0 = APRON_Y;
+    const sd = def.hollow!.serviceDoor;
+    const slab = (x0: number, x1: number, ya: number, yb: number, z0: number, z1: number) => {
+      const sx = x1 - x0;
+      const sy = yb - ya;
+      const sz = z1 - z0;
+      const geo = new THREE.BoxGeometry(sx, sy, sz);
+      // Ondulations : environ une tous les 0,5 m, quelle que soit la longueur du pan.
+      const uv = geo.attributes.uv;
+      for (let i = 0; i < uv.count; i++) {
+        const across = i < 8 ? sz : sx;
+        uv.setXY(i, uv.getX(i) * across / 4, uv.getY(i) * sy / h);
+      }
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set((x0 + x1) / 2, (ya + yb) / 2, (z0 + z1) / 2);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      batcher.add(m);
+      physics.addStaticBox({ x: m.position.x, y: m.position.y, z: m.position.z }, { x: sx / 2, y: sy / 2, z: sz / 2 });
+    };
+    const top = y0 + h;
+    // Nord (route de service) et pignons est / ouest.
+    slab(def.x0, def.x1, y0, top, def.z0, def.z0 + t);
+    slab(def.x0, def.x0 + t, y0, top, def.z0 + t, def.z1 - t);
+    slab(def.x1 - t, def.x1, y0, top, def.z0 + t, def.z1 - t);
+    // Sud (quai), avec la porte de service.
+    const l = sd.x - sd.width / 2;
+    const r = sd.x + sd.width / 2;
+    const door = def.hollow!.floor + sd.height;
+    slab(def.x0, l, y0, top, def.z1 - t, def.z1);
+    slab(r, def.x1, y0, top, def.z1 - t, def.z1);
+    slab(l, r, door, top, def.z1 - t, def.z1);
+    // Encadrement sombre de la porte, côté quai.
+    const frame = '#2b2b33';
+    batcher.add(box(0.12, door - y0 + 0.12, 0.06, frame, l - 0.06, (y0 + door + 0.12) / 2, def.z1 + 0.03));
+    batcher.add(box(0.12, door - y0 + 0.12, 0.06, frame, r + 0.06, (y0 + door + 0.12) / 2, def.z1 + 0.03));
+    batcher.add(box(sd.width + 0.24, 0.12, 0.06, frame, sd.x, door + 0.06, def.z1 + 0.03));
   }
 
   /** Caisses, palettes et fûts (collisions comprises). */

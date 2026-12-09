@@ -49,14 +49,20 @@ export interface WarehouseDef {
   sign?: { text: string; fg: string; bg: string; border?: string };
   /** Hauteur des murs (le toit en voûte vient au-dessus). */
   height: number;
+  /**
+   * Hangar creux (jalon 17) : quatre murs fins au lieu d'un bloc plein, et la porte de service
+   * côté quai percée (l'intérieur est construit par la mission). Sinon, bloc plein.
+   */
+  hollow?: { serviceDoor: { x: number; width: number; height: number }; floor: number };
 }
 
 export const WAREHOUSES: WarehouseDef[] = [
   { id: 'hangar-3', x0: -44, x1: -18, z0: 108, z1: 126, color: P.turquoise, trim: P.cream, number: '3', height: 8 },
   { id: 'hangar-5', x0: -10, x1: 26, z0: 108, z1: 126, color: P.coral, trim: P.cream, number: '5', height: 9,
     sign: { text: 'DOCKS COMPANY', fg: '#ffffff', bg: '#c7604a', border: '#ffd166' } },
-  // L'entrepôt des Moretti : cible du casse n° 4 (jalon 17). Fermé pour l'instant.
+  // L'entrepôt des Moretti : cible du casse n° 4 (jalon 17), creux (intérieur : `missions/entrepot.decor.ts`).
   { id: 'moretti', x0: 56, x1: 86, z0: 108, z1: 126, color: '#5b6b4a', trim: '#d9c79a', number: '7', height: 9,
+    hollow: { serviceDoor: { x: 80, width: 1.2, height: 2.3 }, floor: 0.2 },
     sign: { text: 'MORETTI IMPORT-EXPORT', fg: '#f6e7c8', bg: '#2b2b33', border: '#e8b931' } },
   { id: 'hangar-9', x0: 92, x1: 112, z0: 108, z1: 126, color: P.mustard, trim: '#ffffff', number: '9', height: 8 },
 ];

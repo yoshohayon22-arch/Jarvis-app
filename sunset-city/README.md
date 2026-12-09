@@ -150,6 +150,15 @@ src/
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT` : colonnes, rangées et bords de la ville), les quartiers (`DISTRICTS`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
 
+### L'entrepôt des Moretti : « La cargaison des Moretti » (jalon 17)
+
+- **Casse n° 4**, débloqué à **260 de réputation** : au tableau des plans, choisissez « L'Entrepôt du port ». Tony attend avec sa camionnette **sur le quai**, derrière l'entrepôt n° 7 (le hangar vert olive « MORETTI IMPORT-EXPORT »). Le coup se fait de nuit.
+- **Entrer** : le boîtier d'alarme est sur la tôle côté quai, à droite de la porte de service grise. Coupez les fils (mini-jeu habituel), puis forcez la porte (maintenir E) ou demandez à Tony de l'ouvrir (roue).
+- **Dedans** : la **cage grillagée** est au fond à gauche (coin nord-ouest). Maintenez **E** devant sa porte pour couper le cadenas, puis maintenez **E** devant la caisse **« OLIO D'OLIVA »** : ce sont les lingots (la cible). En bonus : le **coffre** du bureau vitré (coin nord-est, molette) et la **valise de montres** posée sur une caisse près de la table de jeu.
+- **Les gardes** : Sal fait les cent pas dans l'allée du quai, Nico va et vient entre le bureau et la table de jeu, Vito surveille la cage. Deux caméras : au-dessus de la cage, et dans le coin sud-est. Cachez-vous derrière les rangées de caisses. Si l'alarme part, c'est **2 étoiles** d'un coup.
+- **Sortir** : par la porte de service, puis au Moonlight comme d'habitude. Le lendemain, Harlow vous attend sur la route de service du port.
+- **Modifier** : la mission (gardes, butin, répliques, une du journal) est dans `src/missions/entrepot.ts`, le plan dans `src/data/entrepot.ts`, l'intérieur dans `src/missions/entrepot.decor.ts`.
+
 ### Le QG et le sprint (jalon 16)
 
 - **Le QG** est sous la tour vert menthe, juste au sud du Moonlight Jazz. À pied : dans la planque, une porte (cadre doré) s'ouvre dans le mur du fond, entre le canapé et le magot. En voiture : la porte basculante « LIVRAISONS », côté rue, se lève toute seule quand vous approchez (icône 🔧 sur la carte).
@@ -170,7 +179,7 @@ src/
 ### Le Port (jalon 14)
 
 - **4e quartier**, au sud du centre-ville : descendez la rue x = 41 (celle de l'est du pâté central) jusqu'au boulevard sud, puis passez l'arche bleue **« PORT DE SUNSET CITY »**. L'annonce « ⚓ Le Port » s'affiche. Un second portail, plus petit, s'ouvre dans l'axe de la rue x = -41.
-- **La route de service** longe la clôture : quatre hangars (n° 3, 5, 7, 9). Le n° 7, vert olive, porte l'enseigne **« MORETTI IMPORT-EXPORT »** et ses deux berlines noires sont garées devant (volables) : ce sera le casse n° 4 au jalon 17.
+- **La route de service** longe la clôture : quatre hangars (n° 3, 5, 7, 9). Le n° 7, vert olive, porte l'enseigne **« MORETTI IMPORT-EXPORT »** et ses deux berlines noires sont garées devant (volables) : c'est la cible du casse n° 4 (jalon 17, voir plus haut).
 - **Le quai** : piles de conteneurs, deux grues-portiques qui déchargent le cargo **« Stella del Sud »**, chariot élévateur, bittes d'amarrage et pneus. On ne tombe pas à l'eau : le bord du quai arrête Johnny et les voitures.
 - **La nuit** : fenêtres des hangars et du cargo allumées, grands mâts d'éclairage, feux rouges clignotants des grues, et le **phare** (à l'est, dans l'eau) fait tourner son faisceau.
 - **La carte (M)** montre maintenant la mer, le terre-plein, les hangars et le cargo.

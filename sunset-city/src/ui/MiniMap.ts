@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BUILDINGS, DISTRICTS, LANDMARKS, LAYOUT } from '../data/downtown';
 import { STEALTH_ZONES } from '../data/stealth';
+import { MONTCLAIR } from '../data/heights';
 import type { City } from '../world/City';
 import { hint, key, pad } from './Glyphs';
 
@@ -57,7 +58,8 @@ export class MiniMap {
 
   constructor(root: HTMLElement, city: City) {
     this.landmarks = LANDMARKS.flatMap((l) => {
-      const b = BUILDINGS.find((d) => d.id === l.id);
+      // Le domaine Montclair (jalon 11) n'est pas un immeuble : son emprise vient de heights.ts.
+      const b = l.id === MONTCLAIR.id ? MONTCLAIR : BUILDINGS.find((d) => d.id === l.id);
       return b ? [{ x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2, label: l.label, icon: l.icon, color: l.color }] : [];
     });
     this.base = this.drawBase(city);
@@ -129,6 +131,11 @@ export class MiniMap {
     // Trottoirs.
     g.fillStyle = '#d9c7a6';
     for (const b of city.plan.blocks) rect(b.x0, b.z0, b.x1, b.z1);
+    // Palm Heights (jalon 11) : pelouses, allées, maisons et piscines des villas.
+    for (const v of city.villas.map) {
+      g.fillStyle = v.color;
+      rect(v.x0, v.z0, v.x1, v.z1);
+    }
     // Bâtiments : leur couleur, un peu assombrie, cernée d'encre.
     for (const b of city.buildings) {
       g.fillStyle = '#' + new THREE.Color(b.color).multiplyScalar(0.82).getHexString();
@@ -165,7 +172,7 @@ export class MiniMap {
       g.lineWidth = 4 * PPM;
       g.strokeStyle = 'rgba(28, 22, 48, 0.85)';
       g.strokeText(d.name.toUpperCase(), X((x0 + x1) / 2), Z(ring.z0 - 15));
-      g.fillStyle = d.id === 'strip' ? '#ff8fb8' : '#f6e7c8';
+      g.fillStyle = d.id === 'strip' ? '#ff8fb8' : d.id === 'heights' ? '#8fd16f' : '#f6e7c8';
       g.fillText(d.name.toUpperCase(), X((x0 + x1) / 2), Z(ring.z0 - 15));
     }
     // Hors de la ville : voile sombre.

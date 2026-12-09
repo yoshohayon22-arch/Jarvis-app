@@ -18,7 +18,7 @@ const JOHNNY_CAR: [string, string, string] = ['#26305e', PALETTE.cream, PALETTE.
 /** Elle attend Johnny juste en face, de l'autre côté de la rue. */
 export const JOHNNY_CAR_SPOT = { x: SPAWN.x + 9, z: 34.65, rot: Math.PI };
 
-const TRAFFIC_COUNT = 20;
+const TRAFFIC_COUNT = 24;
 const TRAFFIC_COLORS: [string, string][] = [
   ...PARKED_CAR_COLORS,
   [PALETTE.mustard, '#1c1630'], // taxi
@@ -57,7 +57,7 @@ export class Vehicles {
 
     city.parkingSpots.forEach((s, i) => {
       if (Math.hypot(s.x - spot.x, s.z - spot.z) < 7) return;
-      const [body, roof] = PARKED_CAR_COLORS[i % PARKED_CAR_COLORS.length];
+      const [body, roof] = s.colors ?? PARKED_CAR_COLORS[i % PARKED_CAR_COLORS.length];
       this.add(new Vehicle(physics, [body, roof], s.x, s.z, s.rot, 'parked'));
     });
 

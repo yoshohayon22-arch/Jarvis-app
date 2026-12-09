@@ -11,6 +11,7 @@ import { WindowCollector } from './Windows';
 import { BulbChaser, buildWelcomeSign } from './StripBuildings';
 import { SignAtlas } from './SignAtlas';
 import { CityPlan, type Rect } from './CityPlan';
+import { Villas } from './Villas';
 import {
   createBulbGlows, createLightPools, HaloCollector, NeonCollector, NIGHT, registerNightBrightness,
 } from './NightLights';
@@ -35,7 +36,9 @@ export class City {
    * Places de stationnement le long des trottoirs (rot = orientation de la voiture, avant vers +X
    * local). Les voitures elles-mêmes sont créées par `vehicles/Vehicles.ts` : on peut les voler.
    */
-  readonly parkingSpots: { x: number; z: number; rot: number }[] = [];
+  readonly parkingSpots: { x: number; z: number; rot: number; colors?: [string, string] }[] = [];
+  /** Palm Heights (jalon 11) : les villas et le domaine Montclair. */
+  villas!: Villas;
   private readonly batcher = new StaticBatcher();
   private skylineMaterial!: THREE.MeshBasicMaterial;
 
@@ -160,6 +163,8 @@ export class City {
       },
     };
     for (const def of this.buildings) buildBuilding(def, ctx);
+    // Palm Heights (jalon 11) : villas, piscines, haies et le domaine Montclair.
+    this.villas = new Villas(ctx, this.plan);
     // Le Strip (jalon 9) : le panneau de bienvenue, à chaque bout du boulevard des casinos.
     for (const w of WELCOME_SIGNS) buildWelcomeSign(ctx, w.x, w.z, w.rot);
     ctx.bulbs.build(this.scene, this.animated);
@@ -175,7 +180,8 @@ export class City {
     const palms: Placement[] = [];
     const smalls: (() => THREE.Group)[] = [createHydrant, createBench, createTrashCan, createMailbox];
     const y = LAYOUT.curbHeight;
-    const isBlocked = (x: number, z: number) => CLEAR_ZONES.some((c) => Math.hypot(x - c.x, z - c.z) < c.r);
+    const clear = [...CLEAR_ZONES, ...this.villas.clear];
+    const isBlocked = (x: number, z: number) => clear.some((c) => Math.hypot(x - c.x, z - c.z) < c.r);
 
     for (const b of this.plan.blocks) {
       const edges: { a: THREE.Vector3; b: THREE.Vector3; n: THREE.Vector3 }[] = [
@@ -316,6 +322,8 @@ export class City {
       }
     }
     this.parkingSpots.push(...spots);
+    // Les voitures de luxe dans les allées de Palm Heights (jalon 11).
+    this.parkingSpots.push(...this.villas.parking);
   }
 
   /** Murs invisibles le long des façades extérieures (la ville est close par le boulevard). */

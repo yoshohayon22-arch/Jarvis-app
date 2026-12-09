@@ -9,6 +9,9 @@ import type { BuildingDef } from '../world/Buildings';
  * (x 130 → 280). Entre elles, le boulevard des casinos (x = 205) : trois casinos et deux hôtels
  * faits main se font face, avec un panneau « Bienvenue » à chaque bout.
  *
+ * Jalon 11 : elle s'agrandit vers l'ouest avec Palm Heights, une colonne de villas
+ * (x -198 → -130), construites par `world/Villas.ts`.
+ *
  * Repère : X = est, Z = sud, Y = haut. Unité = mètre.
  *
  *   ┌──────────────── façades extérieures ─────────────────┐
@@ -35,16 +38,17 @@ export const LAYOUT = {
   /**
    * Colonnes et rangées d'îlots : bords extérieurs des trottoirs. Les trois premières colonnes
    * sont le centre-ville ; les deux dernières (jalon 9) sont Le Strip, de part et d'autre du
-   * boulevard des casinos (x = 205).
+   * boulevard des casinos (x = 205). Jalon 11 : la colonne la plus à l'ouest est Palm Heights,
+   * les beaux quartiers (voir `heights.ts`).
    */
-  columns: [[-116, -48], [-34, 34], [48, 116], [130, 198], [212, 280]] as [number, number][],
+  columns: [[-198, -130], [-116, -48], [-34, 34], [48, 116], [130, 198], [212, 280]] as [number, number][],
   rows: [[-80, -36], [-22, 22], [36, 80]] as [number, number][],
   /** Bords extérieurs du boulevard circulaire (la ville n'est plus centrée sur x = 0). */
-  ring: { x0: -130, x1: 294, z0: -94, z1: 94 },
+  ring: { x0: -212, x1: 294, z0: -94, z1: 94 },
   /** Profondeur de la bande de façades qui entoure le boulevard. */
   frameDepth: 24,
   /** Limites jouables (murs invisibles) : le trottoir extérieur du boulevard. */
-  bound: { x0: -134, x1: 298, z0: -98, z1: 98 },
+  bound: { x0: -216, x1: 298, z0: -98, z1: 98 },
 };
 
 /** Vrai si le point est dans la ville jouable, à `margin` mètres près (négatif = plus loin dedans). */
@@ -66,6 +70,10 @@ export const CLEAR_ZONES = [
   { x: 218, z: -78.6, r: 4 },
   // Entrée du casino Royal Flamingo (jalon 10) : rien devant la porte.
   { x: 213, z: 0, r: 4 },
+  // Palm Heights (jalon 11) : panneaux d'entrée et portail du domaine Montclair.
+  { x: -130.9, z: -16, r: 3.5 },
+  { x: -130.9, z: 16, r: 3.5 },
+  { x: -132, z: 0, r: 5 },
 ];
 
 export const BUILDINGS: BuildingDef[] = [
@@ -170,7 +178,8 @@ export const WELCOME_SIGNS = [
 
 /** Les quartiers (bandes est-ouest) : leur nom s'affiche quand Johnny passe de l'un à l'autre. */
 export const DISTRICTS: { id: string; name: string; icon: string; x0: number; x1: number }[] = [
-  { id: 'centre', name: 'Centre-ville', icon: '🏙️', x0: -Infinity, x1: 123 },
+  { id: 'heights', name: 'Palm Heights', icon: '🌴', x0: -Infinity, x1: -123 },
+  { id: 'centre', name: 'Centre-ville', icon: '🏙️', x0: -123, x1: 123 },
   { id: 'strip', name: 'Le Strip', icon: '🎰', x0: 123, x1: Infinity },
 ];
 
@@ -264,4 +273,5 @@ export const LANDMARKS: { id: string; label: string; icon: string; color: string
   { id: 'motel', label: 'Sunrise Motel', icon: 'M', color: '#ff4f9a' },
   { id: 'royal-flamingo', label: 'Casino Royal Flamingo', icon: '♠', color: '#ff4f9a' },
   { id: 'hotel-saturne', label: 'Hôtel Saturne', icon: 'S', color: '#ff8c42' },
+  { id: 'montclair', label: 'Villa Montclair', icon: '♛', color: '#8fd16f' },
 ];

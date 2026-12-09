@@ -1,6 +1,7 @@
 import {
   BUILDINGS, GEN_AWNINGS, GEN_COLORS, GEN_TRIMS, LAYOUT, ROOF_SIGNS, SHOP_SIGNS,
 } from '../data/downtown';
+import { HEIGHTS_EDGE } from '../data/heights';
 import type { BuildingDef, BuildingStyle, Facing } from './Buildings';
 
 /**
@@ -37,6 +38,9 @@ export interface WalkNode {
 
 const { columns, rows, ring, frameDepth, roadWidth: RW, sidewalk: SW } = LAYOUT;
 
+/** Les façades extérieures sont des immeubles à l'est de cette ligne, des villas à l'ouest. */
+export const HEIGHTS_FRAME_X = -134;
+
 /** Distance entre le bord du trottoir et la ligne de marche des piétons. */
 export const WALK_INSET = 2.1;
 
@@ -54,13 +58,19 @@ export class CityPlan {
   readonly walk: WalkNode[];
 
   constructor() {
-    for (const [x0, x1] of columns) for (const [z0, z1] of rows) this.blocks.push({ x0, x1, z0, z1, kind: 'block' });
+    // Les pâtés de Palm Heights (jalon 11) viennent en dernier : l'ordre des tirages au hasard
+    // du reste de la ville (immeubles, mobilier) ne change pas, la ville reste la même.
+    const heights: Block[] = [];
+    for (const [x0, x1] of columns) {
+      for (const [z0, z1] of rows) (x1 < HEIGHTS_EDGE ? heights : this.blocks).push({ x0, x1, z0, z1, kind: 'block' });
+    }
     const fd = frameDepth;
     this.blocks.push(
       { x0: ring.x0 - fd, x1: ring.x1 + fd, z0: ring.z0 - fd, z1: ring.z0, kind: 'frame' },
       { x0: ring.x0 - fd, x1: ring.x1 + fd, z0: ring.z1, z1: ring.z1 + fd, kind: 'frame' },
       { x0: ring.x0 - fd, x1: ring.x0, z0: ring.z0, z1: ring.z1, kind: 'frame' },
       { x0: ring.x1, x1: ring.x1 + fd, z0: ring.z0, z1: ring.z1, kind: 'frame' },
+      ...heights,
     );
 
     // Axes des rues : entre deux colonnes d'îlots, plus le boulevard tout autour.
@@ -98,17 +108,19 @@ export class CityPlan {
     const taken: Rect[] = BUILDINGS.map((b) => ({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1 }));
 
     for (const b of this.blocks) {
-      if (b.kind === 'block') {
+      // Palm Heights : pas d'immeubles, des villas (world/Villas.ts).
+      if (b.kind === 'block' && b.x1 > HEIGHTS_EDGE) {
         const zone = { x0: b.x0 + SW, x1: b.x1 - SW, z0: b.z0 + SW, z1: b.z1 - SW };
         for (const side of ['N', 'S', 'W', 'E'] as Facing[]) this.fillSide(zone, side, 14, false, taken, out);
       }
     }
     // Façades extérieures, tournées vers le boulevard : plus hautes, elles ferment l'horizon.
+    // Côté Palm Heights (à l'ouest de HEIGHTS_FRAME_X), ce sont des villas : voir `Villas`.
     const b = LAYOUT.bound;
     const d = 16;
-    this.fillSide({ x0: b.x0, x1: b.x1, z0: b.z0 - d, z1: b.z0 }, 'S', d, true, taken, out);
-    this.fillSide({ x0: b.x0, x1: b.x1, z0: b.z1, z1: b.z1 + d }, 'N', d, true, taken, out);
-    this.fillSide({ x0: b.x0 - d, x1: b.x0, z0: b.z0, z1: b.z1 }, 'E', d, true, taken, out);
+    const x0 = HEIGHTS_FRAME_X;
+    this.fillSide({ x0, x1: b.x1, z0: b.z0 - d, z1: b.z0 }, 'S', d, true, taken, out);
+    this.fillSide({ x0, x1: b.x1, z0: b.z1, z1: b.z1 + d }, 'N', d, true, taken, out);
     this.fillSide({ x0: b.x1, x1: b.x1 + d, z0: b.z0, z1: b.z1 }, 'W', d, true, taken, out);
     return out;
   }

@@ -103,7 +103,8 @@ src/
   world/                  ville : plan (CityPlan), bâtiments, fenêtres, enseignes (SignAtlas),
                           néons et lumières de nuit (NightLights), mobilier, ciel, éclairage,
                           heure du jour (TimeOfDay), piétons ; casinos et hôtels du Strip,
-                          ampoules en chenillard, panneau d'accueil (StripBuildings)
+                          ampoules en chenillard, panneau d'accueil (StripBuildings) ; villas,
+                          piscines et domaine Montclair de Palm Heights (Villas)
   characters/             personnages : squelette commun (Rig), animations (Animator),
                           modèle interchangeable (CharacterModel), un fichier par style (styles/)
   player/                 Johnny : contrôleur de déplacement
@@ -133,12 +134,21 @@ src/
                           machine à sous et roulette (CasinoGames))
   data/                   palette, réglages, plan du centre-ville, zones privées (stealth.ts),
                           police (police.ts : réglages et répliques), progression (progress.ts :
-                          prix, titres, soupçon), plan du club (hideout.ts)
+                          prix, titres, soupçon), plan du club (hideout.ts), Palm Heights
+                          (heights.ts : styles des villas, domaine Montclair, voitures de luxe)
 ```
 
 **Ajouter un casse** : un fichier de données dans `src/missions/` et une ligne dans `src/missions/index.ts`, sans toucher au moteur. Le pas-à-pas est dans [`src/missions/README.md`](src/missions/README.md). Le dossier `crew/` prévu par le game design sera créé au jalon de l'équipe.
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT` : colonnes, rangées et bords de la ville), les quartiers (`DISTRICTS`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
+
+### Palm Heights, les beaux quartiers (jalon 11)
+
+- **Un 3e quartier**, à l'ouest du centre-ville (au-delà de la rue x = -123, derrière le Moonlight Jazz) : en y entrant, l'annonce « 🌴 Palm Heights » s'affiche. Sur la carte (M), le quartier est vert.
+- **Des villas** en trois styles : moderniste des années 60 (toit plat qui déborde, baies vitrées, mur de pierre), hacienda (tuiles, galerie à arcades, jarres) et néo-coloniale (deux étages, portique à colonnes, volets). Chacune a sa pelouse rayée, ses haies, ses piliers à lanternes, son allée, sa piscine derrière la maison (éclairée par le fond la nuit) et souvent une voiture de luxe dans l'allée, qu'on peut voler.
+- **On entre dans les jardins** par le chemin ou l'allée (ouvertures dans la haie) ; on passe sous les arcades jusqu'à la porte. Les maisons ne se visitent pas.
+- **Le domaine Montclair** occupe le pâté du milieu, face au centre-ville : mur d'enceinte, portail en fer forgé fermé, caméra, plaque « VILLA MONTCLAIR », fontaine, demeure à six colonnes, grande piscine et pavillon. C'est la cible du prochain casse (jalon 12) : pour l'instant, on le regarde de la rue.
+- Au-delà du boulevard, d'autres villas ferment l'horizon. Le trafic passe à 24 voitures et les piétons à 72.
 
 ### Le Strip (jalon 9)
 

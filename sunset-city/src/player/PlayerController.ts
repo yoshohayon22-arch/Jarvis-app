@@ -123,10 +123,22 @@ export class PlayerController {
 
     const desired = { x: this.velocity.x * dt, y: this.velocity.y * dt, z: this.velocity.z * dt };
     this.controller.computeColliderMovement(this.collider, desired);
-    const moved = this.controller.computedMovement();
+    let moved = this.controller.computedMovement();
+    let grounded = this.controller.computedGrounded();
+    // Bordure de trottoir : à petits pas, la poussée vers le sol empêche la montée automatique
+    // de la marche. Si Johnny est arrêté net alors qu'il est au sol, on retente le pas à plat.
+    const want = Math.hypot(desired.x, desired.z);
+    if (this.grounded && desired.y < 0 && want > 1e-4 && Math.hypot(moved.x, moved.z) < want * 0.5) {
+      this.controller.computeColliderMovement(this.collider, { x: desired.x, y: 0, z: desired.z });
+      const flat = this.controller.computedMovement();
+      if (Math.hypot(flat.x, flat.z) > Math.hypot(moved.x, moved.z) + 1e-4) {
+        moved = { x: flat.x, y: flat.y, z: flat.z };
+        grounded = true;
+      }
+    }
     const wasRising = this.velocity.y > 0;
     const wasGrounded = this.grounded;
-    this.grounded = this.controller.computedGrounded();
+    this.grounded = grounded;
     if (this.grounded && !wasGrounded) this.landingImpact = Math.max(this.landingImpact, -this.velocity.y);
     if (this.grounded && this.velocity.y < 0) this.velocity.y = -1;
     // Tête qui touche un plafond : on arrête la montée.

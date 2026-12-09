@@ -29,7 +29,7 @@ export interface MovingCar {
   vz: number;
 }
 
-const COUNT = 64;
+const COUNT = 72;
 /** Groupe de collision des piétons (la caméra les ignore). */
 export const PEDESTRIAN_GROUP = 0x0002;
 

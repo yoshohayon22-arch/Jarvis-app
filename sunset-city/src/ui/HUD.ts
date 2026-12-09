@@ -85,7 +85,7 @@ export class HUD {
           <div class="poster-tag">Le braquage, c'est un art.</div>
           <button class="play" id="play">Jouer</button>
           <div class="poster-press">${hint('Cliquer ou ' + key('Entrée'), 'Appuyer sur ' + pad('cross'))}</div>
-          <div class="poster-note">Jalon 17 · L'entrepôt des Moretti · Clavier-souris ou manette PS5 · Avec le son 🎷</div>
+          <div class="poster-note">Jalon 18 · La Banque de Sunset City · Clavier-souris ou manette PS5 · Avec le son 🎷</div>
         </div>
       </div>
       <div class="hud hidden" id="hud">

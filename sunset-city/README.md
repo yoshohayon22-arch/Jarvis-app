@@ -120,6 +120,8 @@ src/
   hideout/                planque et progression : argent, réputation, soupçon (Progress), club et
                           arrière-salle en 3D (HideoutInterior), interactions, sieste, Harlow en
                           planque (Hideout)
+  shops/                  boutiques ouvertes (jalon 15) : intérieurs à thème (ShopInterior),
+                          portes, horaires et commerçants (Shops) ; données dans data/shops.ts
   casino/                 casino Royal Flamingo (jalon 10) : salle de jeu en 3D (CasinoInterior),
                           interactions (Casino), symboles des machines à sous en SVG (symbols)
   missions/               les casses, un fichier de données chacun (jalon 8) : format commenté
@@ -146,10 +148,18 @@ src/
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT` : colonnes, rangées et bords de la ville), les quartiers (`DISTRICTS`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
 
+### Les boutiques ouvertes (jalon 15)
+
+- **14 bâtiments à enseigne se visitent** : Molly's Diner, Café Napoli, Bakery, Barber, Sal's Tailor, Laundromat, Drugstore, Hardware & Tools, Shoes, TV & Radio, le hall de l'Hôtel Coral, l'accueil du Sunrise Motel, la rédaction de la Sunset Gazette et le hall du Cinéma Royale. Marchez vers la porte vitrée : elle s'ouvre toute seule.
+- **Horaires** : le diner, l'hôtel et le motel sont ouverts jour et nuit ; les autres ferment le soir (la boulangerie de 6 h à 19 h, le cinéma de 12 h à minuit…). Fermé : la porte reste close, la salle est en veilleuse et l'invite donne l'heure d'ouverture. L'entrée affiche le nom et les horaires.
+- **Le commerçant** est derrière son comptoir, il suit Johnny du regard ; approchez-vous et appuyez sur **E** (□) pour qu'il vous parle (une réplique différente à chaque fois).
+- **Le panneau d'aide des touches** n'est plus affiché au milieu de l'écran : **H** ou le menu pause (« Aide à l'écran ») le rouvrent.
+- **Modifier une boutique** : les horaires, les couleurs, le commerçant et ses répliques sont dans `src/data/shops.ts` ; l'aménagement de chaque thème est dans `src/shops/ShopInterior.ts`.
+
 ### Le Port (jalon 14)
 
 - **4e quartier**, au sud du centre-ville : descendez la rue x = 41 (celle de l'est du pâté central) jusqu'au boulevard sud, puis passez l'arche bleue **« PORT DE SUNSET CITY »**. L'annonce « ⚓ Le Port » s'affiche. Un second portail, plus petit, s'ouvre dans l'axe de la rue x = -41.
-- **La route de service** longe la clôture : quatre hangars (n° 3, 5, 7, 9). Le n° 7, vert olive, porte l'enseigne **« MORETTI IMPORT-EXPORT »** et ses deux berlines noires sont garées devant (volables) : ce sera le casse n° 4 au jalon 15.
+- **La route de service** longe la clôture : quatre hangars (n° 3, 5, 7, 9). Le n° 7, vert olive, porte l'enseigne **« MORETTI IMPORT-EXPORT »** et ses deux berlines noires sont garées devant (volables) : ce sera le casse n° 4 au jalon 16.
 - **Le quai** : piles de conteneurs, deux grues-portiques qui déchargent le cargo **« Stella del Sud »**, chariot élévateur, bittes d'amarrage et pneus. On ne tombe pas à l'eau : le bord du quai arrête Johnny et les voitures.
 - **La nuit** : fenêtres des hangars et du cargo allumées, grands mâts d'éclairage, feux rouges clignotants des grues, et le **phare** (à l'est, dans l'eau) fait tourner son faisceau.
 - **La carte (M)** montre maintenant la mer, le terre-plein, les hangars et le cargo.

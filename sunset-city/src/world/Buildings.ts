@@ -175,7 +175,21 @@ export function buildBuilding(def: BuildingDef, ctx: BuildContext): void {
   if (onStrip && def.strip) addStripFront(g, def, W, H, D, front, ctx);
   if (style === 'deco') addDecoDetails(g, def, W, H, D, front);
   if (style === 'diner') {
-    for (const y of [0.85, 3.95]) g.add(box(W + 0.08, 0.14, D + 0.08, PALETTE.chrome, 0, y, 0));
+    for (const y of [0.85, 3.95]) {
+      // Bâtiment visitable : des bandes autour des murs (une plaque pleine traverserait la salle).
+      if (y < base) {
+        for (const s of [-1, 1]) {
+          g.add(box(0.1, 0.14, D + 0.08, PALETTE.chrome, s * W / 2, y, 0));
+          if (s < 0) g.add(box(W + 0.08, 0.14, 0.1, PALETTE.chrome, 0, y, -D / 2));
+        }
+        // Façade : la bande s'interrompt devant la porte (au centre, le diner fait 12 m de large).
+        for (const s of [-1, 1]) {
+          const a = 0.85;
+          const b = W / 2 + 0.04;
+          g.add(box(b - a, 0.14, 0.1, PALETTE.chrome, s * (a + b) / 2, y, D / 2));
+        }
+      } else g.add(box(W + 0.08, 0.14, D + 0.08, PALETTE.chrome, 0, y, 0));
+    }
   }
   if (style === 'cinema') addCinemaFront(g, def, W, H, front, ctx);
   if (style === 'police') {

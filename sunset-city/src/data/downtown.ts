@@ -85,35 +85,35 @@ export const CLEAR_ZONES = [
 
 export const BUILDINGS: BuildingDef[] = [
   // ---------------- Rangée sud du pâté central (façades vers le sud) ----------------
-  { id: 'diner', x0: -30, x1: -18, z0: 2.5, z1: 18, height: 6.5, color: P.turquoise, trim: P.cream, facing: 'S', style: 'diner',
+  { id: 'diner', x0: -30, x1: -18, z0: 2.5, z1: 18, height: 6.5, color: P.turquoise, trim: P.cream, facing: 'S', interior: 4.8, style: 'diner',
     sign: { text: "MOLLY'S DINER", fg: '#ff4f9a', bg: '#fff3d1', border: '#2ec4b6' },
     roofSign: { text: "MOLLY'S", fg: '#fff6d6', bg: '#ff4f9a', border: '#ffe9a8' }, awning: [P.neonPink, P.cream] },
-  { id: 'tailor', x0: -18, x1: -9, z0: 2.5, z1: 18, height: 10, color: P.mustard, trim: P.cream, facing: 'S',
+  { id: 'tailor', x0: -18, x1: -9, z0: 2.5, z1: 18, height: 10, color: P.mustard, trim: P.cream, facing: 'S', interior: 4.8,
     sign: { text: "SAL'S TAILOR", fg: '#2d2366', bg: '#f6e7c8', border: '#2d2366' }, awning: [P.slate, P.cream] },
   { id: 'diamond-row', x0: -9, x1: 5, z0: 2.5, z1: 18, height: 11, color: P.cream, trim: P.neonPink, facing: 'S', style: 'jewelry', interior: 4.8,
     sign: { text: 'DIAMOND ROW', fg: '#ffe08a', bg: '#2d2366', border: '#ffe08a' }, awning: [P.neonPink, '#ffffff'] },
-  { id: 'barber', x0: 5, x1: 12, z0: 2.5, z1: 18, height: 8, color: P.coral, trim: P.cream, facing: 'S', style: 'barber',
+  { id: 'barber', x0: 5, x1: 12, z0: 2.5, z1: 18, height: 8, color: P.coral, trim: P.cream, facing: 'S', interior: 4.8, style: 'barber',
     sign: { text: 'BARBER', fg: '#ffffff', bg: '#3a6ea5', border: '#ffffff' }, awning: [P.sky, '#ffffff'] },
   { id: 'bank', x0: 12, x1: 30, z0: 2.5, z1: 18, height: 16, color: P.sand, trim: P.cream, facing: 'S', style: 'bank',
     sign: { text: 'BANK OF SUNSET CITY', fg: '#b8860b', bg: '#fff7e0', border: '#b8860b' } },
 
   // ---------------- Rangée nord du pâté central (façades vers le nord) ----------------
-  { id: 'hotel', x0: -30, x1: -12, z0: -18, z1: -2.5, height: 26, color: P.flamingo, trim: P.cream, facing: 'N', style: 'deco',
+  { id: 'hotel', x0: -30, x1: -12, z0: -18, z1: -2.5, height: 26, color: P.flamingo, trim: P.cream, facing: 'N', interior: 4.8, style: 'deco',
     sign: { text: 'HOTEL CORAL', fg: '#ffffff', bg: '#2ec4b6', border: '#ffffff' }, awning: [P.turquoise, P.cream] },
   { id: 'records', x0: -12, x1: -3, z0: -18, z1: -2.5, height: 8, color: P.lavender, trim: P.cream, facing: 'N', interior: 4.8,
     sign: { text: 'HI-FI RECORDS', fg: '#ffe08a', bg: '#2d2366', border: '#ff4f9a' }, awning: [P.mustard, P.cream] },
-  { id: 'laundromat', x0: -3, x1: 8, z0: -18, z1: -2.5, height: 10, color: P.mint, trim: P.cream, facing: 'N',
+  { id: 'laundromat', x0: -3, x1: 8, z0: -18, z1: -2.5, height: 10, color: P.mint, trim: P.cream, facing: 'N', interior: 4.8,
     sign: { text: 'LAUNDROMAT', fg: '#2ec4b6', bg: '#ffffff', border: '#2ec4b6' }, awning: [P.turquoise, '#ffffff'] },
-  { id: 'cinema', x0: 8, x1: 30, z0: -18, z1: -2.5, height: 14, color: P.sunsetOrange, trim: P.cream, facing: 'N', style: 'cinema',
+  { id: 'cinema', x0: 8, x1: 30, z0: -18, z1: -2.5, height: 14, color: P.sunsetOrange, trim: P.cream, facing: 'N', interior: 4.8, style: 'cinema',
     roofSign: { text: 'CINEMA ROYALE', fg: '#fff6d6', bg: '#2d2366', border: '#ff4f9a' } },
 
   // ---------------- En face, au sud (façades vers le nord) ----------------
-  { id: 'motel', x0: -30, x1: -12, z0: 40, z1: 58, height: 7.5, color: P.peach, trim: P.turquoise, facing: 'N',
+  { id: 'motel', x0: -30, x1: -12, z0: 40, z1: 58, height: 7.5, color: P.peach, trim: P.turquoise, facing: 'N', interior: 4.8,
     sign: { text: 'SUNRISE MOTEL', fg: '#ff4f9a', bg: '#fff3d1', border: '#2ec4b6' },
     roofSign: { text: 'MOTEL', fg: '#ffffff', bg: '#ff8c42', border: '#ffffff' }, awning: [P.turquoise, P.cream] },
-  { id: 'cafe', x0: -12, x1: 0, z0: 40, z1: 58, height: 9, color: P.sky, trim: P.cream, facing: 'N',
+  { id: 'cafe', x0: -12, x1: 0, z0: 40, z1: 58, height: 9, color: P.sky, trim: P.cream, facing: 'N', interior: 4.8,
     sign: { text: 'CAFE NAPOLI', fg: '#c7604a', bg: '#fff7e0', border: '#3fae6a' }, awning: ['#3fae6a', P.cream] },
-  { id: 'pharmacy', x0: 0, x1: 12, z0: 40, z1: 58, height: 11, color: P.cream, trim: P.turquoise, facing: 'N',
+  { id: 'pharmacy', x0: 0, x1: 12, z0: 40, z1: 58, height: 11, color: P.cream, trim: P.turquoise, facing: 'N', interior: 4.8,
     sign: { text: 'DRUGSTORE', fg: '#ffffff', bg: '#e8364f', border: '#ffffff' }, awning: ['#e8364f', '#ffffff'] },
   { id: 'office-south', x0: 12, x1: 30, z0: 40, z1: 58, height: 24, color: P.lavender, trim: P.cream, facing: 'N', style: 'deco',
     noStorefront: true },
@@ -121,23 +121,23 @@ export const BUILDINGS: BuildingDef[] = [
   // ---------------- En face, au nord (façades vers le sud) ----------------
   { id: 'police', x0: -30, x1: -8, z0: -58, z1: -40, height: 12, color: P.slate, trim: P.cream, facing: 'S', style: 'police',
     sign: { text: 'POLICE - 1ST PRECINCT', fg: '#ffffff', bg: '#2d3a5c', border: '#ffe08a' } },
-  { id: 'gazette', x0: -8, x1: 12, z0: -58, z1: -40, height: 19, color: P.cream, trim: P.slate, facing: 'S', style: 'deco',
+  { id: 'gazette', x0: -8, x1: 12, z0: -58, z1: -40, height: 19, color: P.cream, trim: P.slate, facing: 'S', interior: 4.8, style: 'deco',
     sign: { text: 'SUNSET GAZETTE', fg: '#1c1630', bg: '#f6e7c8', border: '#1c1630' },
     roofSign: { text: 'THE SUNSET GAZETTE', fg: '#1c1630', bg: '#fff7e0', border: '#ff4f9a' } },
-  { id: 'hardware', x0: 12, x1: 30, z0: -58, z1: -40, height: 9, color: P.brick, trim: P.cream, facing: 'S',
+  { id: 'hardware', x0: 12, x1: 30, z0: -58, z1: -40, height: 9, color: P.brick, trim: P.cream, facing: 'S', interior: 4.8,
     sign: { text: 'HARDWARE & TOOLS', fg: '#ffe08a', bg: '#2c3a46', border: '#ffe08a' }, awning: [P.mustard, P.brick] },
 
   // ---------------- En face, à l'ouest (façades vers l'est) ----------------
   { id: 'jazz', x0: -70, x1: -52, z0: -18, z1: -4, height: 10, color: '#3b3f8f', trim: P.mustard, facing: 'E', interior: 4.8,
     sign: { text: 'MOONLIGHT JAZZ', fg: '#6fc3e8', bg: '#1c1630', border: '#e8b931' }, awning: ['#1c1630', P.mustard] },
   { id: 'west-tower', x0: -70, x1: -52, z0: -4, z1: 6, height: 22, color: P.mint, trim: P.cream, facing: 'E', style: 'deco', noStorefront: true },
-  { id: 'shoes', x0: -70, x1: -52, z0: 6, z1: 18, height: 8, color: P.flamingo, trim: P.cream, facing: 'E',
+  { id: 'shoes', x0: -70, x1: -52, z0: 6, z1: 18, height: 8, color: P.flamingo, trim: P.cream, facing: 'E', interior: 4.8,
     sign: { text: 'SHOES', fg: '#ff4f9a', bg: '#ffffff', border: '#ff4f9a' }, awning: [P.neonPink, '#ffffff'] },
 
   // ---------------- En face, à l'est (façades vers l'ouest) ----------------
-  { id: 'radio', x0: 52, x1: 70, z0: -18, z1: -6, height: 9, color: P.peach, trim: P.slate, facing: 'W',
+  { id: 'radio', x0: 52, x1: 70, z0: -18, z1: -6, height: 9, color: P.peach, trim: P.slate, facing: 'W', interior: 4.8,
     sign: { text: 'TV & RADIO', fg: '#ffffff', bg: '#ff8c42', border: '#ffffff' }, awning: [P.sunsetOrange, P.cream] },
-  { id: 'bakery', x0: 52, x1: 70, z0: -6, z1: 6, height: 8, color: P.cream, trim: P.coral, facing: 'W',
+  { id: 'bakery', x0: 52, x1: 70, z0: -6, z1: 6, height: 8, color: P.cream, trim: P.coral, facing: 'W', interior: 4.8,
     sign: { text: 'BAKERY', fg: '#c7604a', bg: '#fff7e0', border: '#c7604a' }, awning: [P.coral, '#ffffff'] },
   { id: 'east-tower', x0: 52, x1: 70, z0: 6, z1: 18, height: 20, color: P.turquoise, trim: P.cream, facing: 'W', style: 'deco', noStorefront: true },
 

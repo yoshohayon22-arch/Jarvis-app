@@ -34,6 +34,7 @@ import { POLICE, POLICE_LINES, PRECINCT } from '../data/police';
 import { Progress, money, type HeistOutcome } from '../hideout/Progress';
 import { Hideout } from '../hideout/Hideout';
 import { Casino } from '../casino/Casino';
+import { Shops } from '../shops/Shops';
 import { ProgressHUD } from '../ui/ProgressHUD';
 import type { IntelPin } from '../ui/PlanBoard';
 import { HIDEOUT } from '../data/hideout';
@@ -84,6 +85,7 @@ export class Game {
   readonly progressUI: ProgressHUD;
   readonly hideout: Hideout;
   readonly casino: Casino;
+  readonly shops: Shops;
   /** Écran « Choisis ton style » (premier lancement, puis menu pause › Apparence). */
   readonly styleSelect: StyleSelect;
   private sky: Sky;
@@ -226,6 +228,9 @@ export class Game {
       scene: this.scene, physics, input: this.input, audio: this.audio, hud, progress: this.progress,
       wanted: () => this.police.stars,
     });
+
+    // --- Les boutiques ouvertes (jalon 15) ------------------------------------------
+    this.shops = new Shops({ scene: this.scene, physics, input: this.input, hud, hours: () => this.time.hours });
 
     // --- La police (jalon 6) --------------------------------------------------------
     this.policeUI = new PoliceHUD(hud.root);
@@ -940,12 +945,16 @@ export class Game {
     const casinoPrompt = this.casino.update(dt, this.driving ? this.vehicles.driven!.renderPos : this.player.position,
       this.driving, !escorting && !this.photoMode && !this.heist.locksPlayer && !this.heist.consumedInteract
         && !this.hideout.locksPlayer && !this.hideout.consumedInteract);
+    // Puis les boutiques (portes, commerçants).
+    const shopPrompt = this.shops.update(dt, this.driving ? this.vehicles.driven!.renderPos : this.player.position,
+      this.driving, !escorting && !this.photoMode && !this.heist.locksPlayer && !this.heist.consumedInteract
+        && !this.hideout.locksPlayer && !this.hideout.consumedInteract && !this.casino.locksPlayer && !this.casino.consumedInteract);
     const locked = this.heist.locksPlayer || this.hideout.locksPlayer || this.casino.locksPlayer;
     this.player.locked = locked;
 
     // Monter / descendre (□ / E).
     if (!escorting && !this.photoMode && !locked && !this.heist.consumedInteract && !this.hideout.consumedInteract
-      && !this.casino.consumedInteract && input.pressed('interact')) {
+      && !this.casino.consumedInteract && !this.shops.consumedInteract && input.pressed('interact')) {
       if (this.driving) this.exitCar();
       else if (this.enterable) this.enterCar(this.enterable);
     }
@@ -1028,7 +1037,7 @@ export class Game {
       facing = this.player.facing;
       this.enterable = this.vehicles.nearestEnterable(this.player.position);
     }
-    this.updatePrompt(heistPrompt || hideoutPrompt || casinoPrompt);
+    this.updatePrompt(heistPrompt || hideoutPrompt || casinoPrompt || shopPrompt);
     this.sky.follow(this.camera.camera);
     this.lighting.follow(this.player.position);
     this.city.update(dt, this.elapsed);

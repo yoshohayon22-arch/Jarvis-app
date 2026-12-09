@@ -16,8 +16,10 @@ export interface SettingsData {
   vibration: boolean;
   /** Vue à la troisième ou à la première personne. */
   viewMode: ViewMode;
-  /** Afficher le panneau d'aide des commandes. */
+  /** Afficher le panneau d'aide des commandes (masqué par défaut ; H ou menu pause). */
   showHelp: boolean;
+  /** Version des réglages par défaut déjà appliquée (voir `migrate`). */
+  defaultsVersion?: number;
   /** Volume de la musique, de 0 à 1. */
   musicVolume: number;
   /** Volume des bruitages et de l'ambiance, de 0 à 1. */
@@ -38,7 +40,7 @@ const DEFAULTS: SettingsData = {
   invertY: false,
   vibration: true,
   viewMode: 'third',
-  showHelp: true,
+  showHelp: false,
   musicVolume: 0.7,
   sfxVolume: 0.8,
   timeSpeed: 2,
@@ -56,6 +58,19 @@ export class Settings {
       if (raw) Object.assign(this.data, JSON.parse(raw));
     } catch (err) {
       console.warn('Réglages : lecture impossible, valeurs par défaut utilisées.', err);
+    }
+    this.migrate();
+  }
+
+  /**
+   * Nouveaux réglages par défaut appliqués une fois aux parties existantes.
+   * v2 : le panneau des commandes ne s'affiche plus d'office (il encombrait l'écran).
+   */
+  private migrate(): void {
+    if ((this.data.defaultsVersion ?? 1) < 2) {
+      this.data.showHelp = false;
+      this.data.defaultsVersion = 2;
+      this.save();
     }
   }
 

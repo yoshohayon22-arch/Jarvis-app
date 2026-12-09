@@ -16,6 +16,8 @@ export interface GuardLook {
   mustache: boolean;
   /** Vendeur de la bijouterie (jalon 5) : chemise, gilet, nœud papillon, lunettes ; ni casquette ni lampe. */
   vendor?: boolean;
+  /** Agent de police (jalon 6) : uniforme bleu marine, casquette à damier, pas de lampe torche. */
+  police?: boolean;
 }
 
 const C = {
@@ -32,10 +34,35 @@ const C = {
   vest: '#7a2338',
   vestDark: '#5a1828',
   vendorTrousers: '#3a3346',
+  policeUniform: '#2c3f86',
+  policeDark: '#1f2c63',
+  policeTrousers: '#1b2147',
+  policeCap: '#18204a',
 };
 
 /** Verre de la lampe torche : allumé la nuit (le jeu règle sa couleur). */
 export const TORCH_LENS = new THREE.MeshBasicMaterial({ color: '#fff4c2' });
+
+let checker: THREE.Material | null = null;
+/** Damier du bandeau de casquette des policiers (petite texture partagée). */
+function checkerMaterial(): THREE.Material {
+  if (checker) return checker;
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 8;
+  const g = c.getContext('2d')!;
+  for (let i = 0; i < 16; i++) {
+    for (let j = 0; j < 2; j++) {
+      g.fillStyle = (i + j) % 2 ? '#f4efe6' : '#151a2a';
+      g.fillRect(i * 4, j * 4, 4, 4);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.magFilter = THREE.NearestFilter;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  checker = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+  return checker;
+}
 
 const capsule = (r: number, len: number) => new THREE.CapsuleGeometry(r, len, 6, 14);
 const sphere = (r: number) => new THREE.SphereGeometry(r, 18, 12);
@@ -56,8 +83,9 @@ export function buildGuard(look: GuardLook): { rig: CharacterRig; torchTip: THRE
   }, 'post', { pocketHand: false, swagger: 0.15, hat: false, noReferencePose: true });
 
   const vendor = !!look.vendor;
-  const uniform = toon2(vendor ? C.shirt : C.uniform);
-  const trousers = toon2(vendor ? C.vendorTrousers : C.trousers);
+  const police = !!look.police;
+  const uniform = toon2(vendor ? C.shirt : police ? C.policeUniform : C.uniform);
+  const trousers = toon2(vendor ? C.vendorTrousers : police ? C.policeTrousers : C.trousers);
   const skin = toon2(look.skin);
 
   // --- Jambes et chaussures ---------------------------------------------------------------
@@ -88,7 +116,7 @@ export function buildGuard(look: GuardLook): { rig: CharacterRig; torchTip: THRE
     part(rig.torso, new THREE.BoxGeometry(0.07, 0.05, 0.03), toon2(C.gold), 0, 0.06, 0.17);
     const badge = part(rig.torso, new THREE.CylinderGeometry(0.04, 0.04, 0.02, 6).rotateX(Math.PI / 2), toon2(C.gold), -0.1, 0.46, 0.155);
     badge.rotation.z = Math.PI / 6;
-    for (const x of [-0.1, 0.1]) part(rig.torso, new THREE.BoxGeometry(0.1, 0.08, 0.02), toon2(C.uniformDark), x, 0.38, 0.158);
+    for (const x of [-0.1, 0.1]) part(rig.torso, new THREE.BoxGeometry(0.1, 0.08, 0.02), toon2(police ? C.policeDark : C.uniformDark), x, 0.38, 0.158);
     // Col et cravate sombre.
     part(rig.torso, new THREE.BoxGeometry(0.05, 0.16, 0.02), toon2(C.trousers), 0, 0.5, 0.158);
   }
@@ -102,7 +130,7 @@ export function buildGuard(look: GuardLook): { rig: CharacterRig; torchTip: THRE
   const torch = new THREE.Group();
   torch.position.set(0, -0.06, 0.06);
   rig.handR.add(torch);
-  torch.visible = !vendor;
+  torch.visible = !vendor && !police;
   part(torch, new THREE.CylinderGeometry(0.032, 0.03, 0.22, 10).rotateX(Math.PI / 2), toon2(C.torch), 0, 0, 0.06);
   part(torch, new THREE.CylinderGeometry(0.045, 0.034, 0.06, 12).rotateX(Math.PI / 2), toon2(C.torch), 0, 0, 0.19);
   const lens = new THREE.Mesh(new THREE.CircleGeometry(0.04, 12), TORCH_LENS);
@@ -151,9 +179,11 @@ export function buildGuard(look: GuardLook): { rig: CharacterRig; torchTip: THRE
 
   // --- Casquette : calotte, bandeau, visière, insigne -----------------------------------------
   const cap = rig.hat;
-  const crown = part(cap, new THREE.CylinderGeometry(0.175, 0.155, 0.1, 20), toon2(C.cap), 0, 0.06, -0.005);
+  const crown = part(cap, new THREE.CylinderGeometry(0.175, 0.155, 0.1, 20), toon2(police ? C.policeCap : C.cap), 0, 0.06, -0.005);
   crown.scale.set(1, 1, 1.04);
-  part(cap, new THREE.CylinderGeometry(0.158, 0.158, 0.035, 20), toon2('#151a2a'), 0, 0.0, 0);
+  // Bandeau : uni pour les gardes, à damier noir et blanc pour la police.
+  const band = police ? checkerMaterial() : toon2('#151a2a');
+  part(cap, new THREE.CylinderGeometry(0.158, 0.158, 0.035, 20, 1, true), band, 0, 0.0, 0);
   const visor = part(cap, new THREE.CylinderGeometry(0.13, 0.13, 0.018, 20, 1, false, -Math.PI / 2, Math.PI), toon2('#151a2a'), 0, -0.005, 0.07);
   visor.rotation.x = 0.18;
   visor.scale.set(1, 1, 0.75);

@@ -1,0 +1,50 @@
+/* ------------------------------------------------------------------ */
+/* Police (jalon 6) : étoiles de recherche, état, jauge d'arrestation  */
+/* ------------------------------------------------------------------ */
+
+/* Cinq étoiles en haut à droite, sous le badge de la manette */
+.wanted {
+  position: absolute; top: 52px; right: 22px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
+  pointer-events: none;
+}
+.wanted-stars { display: flex; gap: 3px; }
+.wanted-stars span {
+  font-size: 27px; line-height: 1; color: rgba(28, 22, 48, 0.35);
+  -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 2px 2px 0 rgba(28, 22, 48, .55);
+}
+.wanted-stars span.on { color: #ffd23f; }
+/* Étoile qui vient de s'allumer : petit rebond */
+.wanted-stars span.new { animation: star-pop .45s ease-out; }
+@keyframes star-pop { 0% { transform: scale(2.2) rotate(-25deg); } 100% { transform: scale(1); } }
+/* Johnny hors de vue : les étoiles clignotent (la police cherche) */
+.wanted.searching .wanted-stars span.on { animation: star-blink .7s steps(1) infinite; }
+@keyframes star-blink { 50% { color: rgba(255, 210, 63, 0.3); } }
+.wanted-state {
+  padding: 2px 10px; font-size: 12px; letter-spacing: .5px; color: #fff6df; background: #24306e;
+  border: 2px solid var(--ink); border-radius: 999px; box-shadow: 2px 2px 0 var(--ink);
+}
+.wanted-state.seen { background: #c8243a; }
+.wanted-lose { width: 100%; height: 5px; margin-top: 1px; background: rgba(28,22,48,.5); border-radius: 3px; overflow: hidden; }
+.wanted-lose i { display: block; height: 100%; width: 0; background: var(--turquoise); }
+
+/* Jauge d'arrestation, au centre : se remplit quand un agent tient Johnny ou que sa voiture est coincée */
+.arrest {
+  position: absolute; left: 50%; top: 61%; transform: translateX(-50%); width: 230px; text-align: center;
+  font-family: 'Bungee', sans-serif; font-size: 14px; color: #fff6df; text-shadow: 2px 2px 0 var(--ink);
+}
+.arrest-bar { height: 12px; margin-top: 4px; background: rgba(28,22,48,.75); border: 3px solid var(--ink); border-radius: 8px; overflow: hidden; }
+.arrest-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #2f6bff, #ff2a3d); }
+.arrest small { display: block; margin-top: 3px; font-family: inherit; font-size: 11px; opacity: .85; }
+
+/* Bulle de mégaphone de Harlow, au-dessus de sa voiture (positionnée par le jeu) */
+.megaphone {
+  position: absolute; left: 0; top: 0; max-width: 260px; padding: 7px 12px; font-size: 14px; line-height: 1.25; color: var(--ink);
+  background: #fff6df; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 3px 3px 0 #c8243a;
+  transform: translate(-50%, -100%); pointer-events: none; white-space: normal;
+}
+.megaphone::after {
+  content: ''; position: absolute; left: 50%; bottom: -12px; margin-left: -8px;
+  border: 8px solid transparent; border-top-color: var(--ink);
+}
+.megaphone b { font-family: 'Bungee', sans-serif; font-weight: normal; color: #c8243a; font-size: 12px; letter-spacing: .5px; }
+.megaphone.edge { opacity: .9; }

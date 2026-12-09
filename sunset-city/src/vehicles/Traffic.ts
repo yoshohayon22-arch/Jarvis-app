@@ -164,8 +164,11 @@ export class Traffic {
     return makeCurve(a, ctrl, b);
   }
 
-  /** Ajoute une voiture au trafic, posée sur un tronçon au hasard. Renvoie la position choisie. */
-  spawn(car: Vehicle, avoid: THREE.Vector3[]): boolean {
+  /**
+   * Ajoute une voiture au trafic, posée sur un tronçon au hasard, à au moins `minDist` mètres
+   * des points `avoid`. Renvoie faux si aucune place n'a été trouvée.
+   */
+  spawn(car: Vehicle, avoid: THREE.Vector3[], minDist = 14): boolean {
     for (let attempt = 0; attempt < 60; attempt++) {
       const node = Math.floor(this.rnd() * this.plan.intersections.length);
       const dir = Math.floor(this.rnd() * 4) as Dir;
@@ -174,7 +177,7 @@ export class Traffic {
       if (curve.length < 12) continue;
       const s = 3 + this.rnd() * (curve.length - 6);
       const p = bezier(curve, s / curve.length, new THREE.Vector2());
-      const tooClose = avoid.some((a) => Math.hypot(a.x - p.x, a.z - p.y) < 14)
+      const tooClose = avoid.some((a) => Math.hypot(a.x - p.x, a.z - p.y) < minDist)
         || this.drivers.some((d) => d.car.renderPos.distanceTo(new THREE.Vector3(p.x, 0, p.y)) < 14);
       if (tooClose) continue;
       const cruise = 9 + this.rnd() * 3.5;
@@ -344,8 +347,9 @@ export class Traffic {
     };
     if (ctx.johnny) test(ctx.johnny.x, ctx.johnny.z, 0.3, 0.3, true, false);
     for (const other of ctx.cars) {
-      // Une voiture garée qui déborde un peu : on la pousse doucement au bout d'un moment.
-      if (other.mode === 'parked' && d.waited > 2.5) continue;
+      // Une voiture garée qui déborde (ou une voiture de police arrêtée en travers) : on la
+      // pousse doucement au bout d'un moment.
+      if ((other.mode === 'parked' || other.mode === 'police') && d.waited > 2.5) continue;
       test(other.renderPos.x, other.renderPos.z, 1.4, 1.0, other.mode === 'driven', false);
     }
     if (d.ghost <= 0) {

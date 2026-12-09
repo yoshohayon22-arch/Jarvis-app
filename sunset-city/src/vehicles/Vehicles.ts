@@ -71,6 +71,21 @@ export class Vehicles {
     }
   }
 
+  /** Ajoute une voiture créée ailleurs (renforts de police). */
+  addExternal(v: Vehicle): void {
+    this.add(v);
+  }
+
+  /** Retire une voiture du jeu (renforts repartis). */
+  removeExternal(v: Vehicle, physics: Physics): void {
+    const i = this.all.indexOf(v);
+    if (i < 0 || v === this.driven) return;
+    this.all.splice(i, 1);
+    if (v.mode === 'traffic') this.traffic.remove(v);
+    this.scene.remove(v.root);
+    physics.world.removeRigidBody(v.body);
+  }
+
   private add(v: Vehicle): Vehicle {
     addHeadlightBeams(v.parts.lamps);
     this.scene.add(v.root);
@@ -87,7 +102,7 @@ export class Vehicles {
     let best: Vehicle | null = null;
     let bestD = ENTER_DISTANCE;
     for (const v of this.all) {
-      if (v.mode === 'driven') continue;
+      if (v.mode === 'driven' || v.locked) continue;
       if (v.mode === 'traffic' && Math.abs(v.forwardSpeed) > 4) continue;
       const d = this.distanceToBody(v, p);
       if (d < bestD) {
@@ -137,7 +152,7 @@ export class Vehicles {
   /** Pas fixe : conduite de Johnny, trafic, puis (après la physique) `afterStep`. */
   fixedUpdate(dt: number, input: DriveInput | null, johnnyOnFoot: THREE.Vector3 | null,
     pedestrians: (fn: (x: number, z: number) => void) => void, honk: (x: number, z: number) => void): void {
-    for (const v of this.all) if (v.mode !== 'traffic') v.beforeStep(dt, v === this.driven ? input : null);
+    for (const v of this.all) if (v.mode !== 'traffic') v.beforeStep(dt, v === this.driven ? input : v.ai);
     this.traffic.fixedUpdate(dt, {
       johnny: johnnyOnFoot,
       cars: this.all.filter((v) => v.mode !== 'traffic'),

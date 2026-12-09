@@ -83,9 +83,6 @@ export const CREW = {
   scan: { delay: 2, duration: 20, cooldown: 50 },
 };
 
-/** Police alertée par l'alarme : délai avant qu'elle boucle le quartier, et rayon du bouclage. */
-export const POLICE = { delay: 45, cordon: 80 };
-
 /**
  * Zone surveillée de l'intérieur. De jour, la boutique est un lieu public (sauf derrière le
  * comptoir et dans l'arrière-boutique) ; la nuit, tout est privé. Voir `JewelryHeist.isPrivate`.
@@ -176,8 +173,8 @@ export const LINES = {
   diversionNight: ['Je fais du bruit de l\'autre côté. Ils vont aller voir.'],
   scan: ['Je capte leurs radios : je te montre les gardes sur la carte.'],
   busy: ['Doucement, je recharge !'],
-  police: ['L\'alarme est partie au commissariat ! Les flics arrivent : éloigne-toi vite, en voiture de préférence !'],
-  policeLost: ['Les flics bouclent le quartier… mais tu es déjà loin. Rentre à la planque.'],
+  police: ['L\'alarme est partie au commissariat ! Deux étoiles : sème les flics avant de rentrer à la planque.'],
+  hideoutHot: ['Pas ici, t\'es suivi ! Sème d\'abord les flics, je ne veux pas de bleus devant le club.'],
   busted: ['Les flics t\'ont coincé… On recommencera, et plus finement cette fois.'],
   caught: ['Le garde t\'a sorti avec le butin… c\'est fichu pour aujourd\'hui. On recommence quand tu veux.'],
   home: ['Bien joué, Johnny. Regarde-moi cette une !'],

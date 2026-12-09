@@ -5,7 +5,7 @@ import { hint, key } from './Glyphs';
  * Interface des missions (jalon 5), posée par-dessus le HUD :
  *  - la radio (Tony, Harlow…) : les répliques défilent une à une dans un encadré ;
  *  - le panneau d'objectif avec le butin ;
- *  - le compte à rebours de la police ;
+ *  - (la police a désormais son propre affichage : `PoliceHUD`, jalon 6) ;
  *  - la roue de commandes de Tony ;
  *  - la jauge des actions à maintenir (découper une vitrine, forcer une porte).
  */
@@ -41,7 +41,6 @@ export class HeistHUD {
   private readonly radioText: HTMLElement;
   private readonly radioFace: HTMLElement;
   private readonly objective: HTMLElement;
-  private readonly police: HTMLElement;
   private readonly wheel: HTMLElement;
   private readonly hold: HTMLElement;
   private readonly holdBar: HTMLElement;
@@ -49,7 +48,6 @@ export class HeistHUD {
   private queue: RadioLine[] = [];
   private lineTime = 0;
   private lastObjective = '';
-  private lastPolice = '';
   private lastWheel = '';
   /** Appelé quand une réplique s'affiche (bip radio). */
   onLine: (speaker: string) => void = () => undefined;
@@ -63,7 +61,6 @@ export class HeistHUD {
         <div class="radio-body"><div class="radio-who"></div><div class="radio-text"></div></div>
       </div>
       <div class="objective hidden"></div>
-      <div class="police hidden"></div>
       <div class="wheel hidden"></div>
       <div class="hold hidden"><div class="hold-label"></div><div class="hold-track"><div class="hold-bar"></div></div></div>
     `;
@@ -73,7 +70,6 @@ export class HeistHUD {
     this.radioText = el.querySelector('.radio-text')!;
     this.radioFace = el.querySelector('.radio-face')!;
     this.objective = el.querySelector('.objective')!;
-    this.police = el.querySelector('.police')!;
     this.wheel = el.querySelector('.wheel')!;
     this.hold = el.querySelector('.hold')!;
     this.holdBar = el.querySelector('.hold-bar')!;
@@ -127,7 +123,7 @@ export class HeistHUD {
   }
 
   /* ------------------------------------------------------------------ */
-  /* Objectif, police, roue, jauge                                       */
+  /* Objectif, roue, jauge                                              */
   /* ------------------------------------------------------------------ */
 
   /** Panneau d'objectif (ou rien si `title` est null). `loot` en dollars. */
@@ -139,16 +135,6 @@ export class HeistHUD {
     if (!title) return;
     this.objective.innerHTML = `<div class="obj-title">${title}</div><div class="obj-text">${text}</div>`
       + `<div class="obj-loot">Butin <b>${dollars(loot)}</b></div>`;
-  }
-
-  /** Compte à rebours de la police (null = pas de police en route). */
-  setPolice(seconds: number | null): void {
-    const text = seconds === null ? '' : `🚓 Police dans <b>0:${String(Math.max(0, Math.ceil(seconds))).padStart(2, '0')}</b>`;
-    if (text === this.lastPolice) return;
-    this.lastPolice = text;
-    this.police.classList.toggle('hidden', !text);
-    this.police.classList.toggle('urgent', seconds !== null && seconds < 12);
-    if (text) this.police.innerHTML = text;
   }
 
   /** Roue de commandes de Tony (null = fermée). */

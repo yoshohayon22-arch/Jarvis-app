@@ -110,7 +110,7 @@ export class AudioSystem {
   private skid: { filter: BiquadFilterNode; gain: GainNode } | null = null;
   private hornVoice: { gain: GainNode } | null = null;
   private alarmVoice: { gain: GainNode } | null = null;
-  private sirenVoice: { gain: GainNode } | null = null;
+  private sirenVoice: { gain: GainNode; lp?: BiquadFilterNode } | null = null;
 
   /** Vrai une fois le son démarré. */
   get running(): boolean {
@@ -624,32 +624,76 @@ export class AudioSystem {
     o.stop(t + 0.1);
   }
 
-  /** Sirène de police au loin (deux tons qui alternent), tant qu'elle est allumée. */
-  setSiren(on: boolean): void {
+  /**
+   * Sirène de police : `level` de 0 (éteinte) à 1 (voiture toute proche). Deux tons qui
+   * alternent (« pin-pon » américain plus rapide en poursuite). Un booléen reste accepté.
+   */
+  setSiren(level: number | boolean): void {
     const ctx = this.ctx;
     if (!ctx || ctx.state !== 'running') return;
+    const k = typeof level === 'boolean' ? (level ? 0.6 : 0) : Math.min(1, Math.max(0, level));
     if (!this.sirenVoice) {
-      if (!on) return;
+      if (k <= 0) return;
       const gain = ctx.createGain();
       gain.gain.value = 0;
       const o = ctx.createOscillator();
       o.type = 'triangle';
-      o.frequency.value = 700;
+      o.frequency.value = 760;
       const lfo = ctx.createOscillator();
       lfo.type = 'square';
-      lfo.frequency.value = 1.4;
+      lfo.frequency.value = 1.6;
       const depth = ctx.createGain();
-      depth.gain.value = 120;
+      depth.gain.value = 150;
       lfo.connect(depth).connect(o.frequency);
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 1600;
+      lp.frequency.value = 1900;
       o.connect(lp).connect(gain).connect(this.sfxBus);
       o.start();
       lfo.start();
-      this.sirenVoice = { gain };
+      this.sirenVoice = { gain, lp };
     }
-    this.sirenVoice.gain.gain.setTargetAtTime(on ? 0.05 : 0, ctx.currentTime, on ? 0.5 : 0.4);
+    const t = ctx.currentTime;
+    this.sirenVoice.gain.gain.setTargetAtTime(k * 0.085, t, k > 0 ? 0.3 : 0.4);
+    // Au loin, la sirène est étouffée (moins d'aigus).
+    this.sirenVoice.lp?.frequency.setTargetAtTime(700 + k * 1700, t, 0.3);
+  }
+
+  /**
+   * Voix au mégaphone (Harlow) : pas de vraies paroles, des « bla-bla » nasillards et saturés,
+   * une syllabe par tranche de texte. `distance` atténue le son.
+   */
+  megaphone(syllables: number, distance = 0): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const vol = 0.11 * Math.max(0.15, 1 - distance / 70);
+    let t = ctx.currentTime + 0.05;
+    // Petit larsen au début (le mégaphone qui s'allume).
+    const fb = ctx.createOscillator();
+    fb.type = 'sine';
+    fb.frequency.value = 2400;
+    fb.connect(this.env(t, vol * 0.25, 0.01, 0.12)).connect(this.sfxBus);
+    fb.start(t);
+    fb.stop(t + 0.2);
+    t += 0.12;
+    const n = Math.max(3, Math.min(14, syllables));
+    for (let i = 0; i < n; i++) {
+      const len = 0.07 + this.rnd() * 0.08;
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      const f = 150 + this.rnd() * 60 - (i === n - 1 ? 30 : 0);
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.linearRampToValueAtTime(f * (0.85 + this.rnd() * 0.3), t + len);
+      // Formant « nasillard » du mégaphone : passe-bande serré autour de 1,4 kHz.
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1100 + this.rnd() * 700;
+      bp.Q.value = 3;
+      o.connect(bp).connect(this.env(t, vol, 0.01, len)).connect(this.sfxBus);
+      o.start(t);
+      o.stop(t + len + 0.1);
+      t += len + 0.03 + (this.rnd() < 0.2 ? 0.1 : 0);
+    }
   }
 
   /** Petite fanfare de cuivres : le coup a réussi. */

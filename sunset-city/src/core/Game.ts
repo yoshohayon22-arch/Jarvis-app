@@ -29,6 +29,9 @@ import type { StealthZoneDef } from '../data/stealth';
 import { JewelryHeist } from '../heists/JewelryHeist';
 import { HeistHUD } from '../ui/HeistHUD';
 import { LINES } from '../data/jewelry';
+import { Police, type PoliceTarget } from '../police/Police';
+import { PoliceHUD } from '../ui/PoliceHUD';
+import { POLICE_LINES, PRECINCT } from '../data/police';
 
 /** Forme de test « Johnny tient-il ici ? » pour la sortie de voiture. */
 const EXIT_SHAPE = new RAPIER.Capsule(0.55, 0.3);
@@ -43,7 +46,8 @@ const EXIT_GROUPS = 0xfffffffd;
  *  - cycle jour/nuit, piétons, mini-carte, musique et ambiance sonore (jalon 2) ;
  *  - voitures : monter / descendre, conduite arcade, trafic, chocs et dégâts (jalon 3) ;
  *  - discrétion : gardes, caméras, détection, alarme et appareil photo de repérage (jalon 4) ;
- *  - le coup de la bijouterie : mission, roue de Tony, mini-jeux, police, une du journal (jalon 5).
+ *  - le coup de la bijouterie : mission, roue de Tony, mini-jeux, une du journal (jalon 5) ;
+ *  - la police : étoiles de recherche, poursuites, agents à pied, Harlow, arrestation (jalon 6).
  */
 export class Game {
   readonly scene = new THREE.Scene();
@@ -63,6 +67,9 @@ export class Game {
   /** Le coup de la bijouterie (jalon 5) et son interface. */
   readonly heist: JewelryHeist;
   readonly heistUI: HeistHUD;
+  /** La police (jalon 6) et son affichage. */
+  readonly police: Police;
+  readonly policeUI: PoliceHUD;
   /** Écran « Choisis ton style » (premier lancement, puis menu pause › Apparence). */
   readonly styleSelect: StyleSelect;
   private sky: Sky;
@@ -93,6 +100,12 @@ export class Game {
   private escortTimer = 0;
   private pendingExit: { x: number; z: number; facing: number } | null = null;
   private lastStealthHud = '';
+  /** Le fondu en cours est une arrestation par la police (et non un garde). */
+  private escortBusted = false;
+  private bustedByHarlow = false;
+  /** Ce que la police sait de Johnny (réutilisé à chaque pas). */
+  private policeTarget: PoliceTarget = { pos: new THREE.Vector3(), car: null, crouching: false, inShadow: false };
+  private harlowCount = 0;
 
   constructor(container: HTMLElement, readonly physics: Physics, private readonly hud: HUD) {
     this.renderer = new ToonRenderer(container);
@@ -117,6 +130,11 @@ export class Game {
       },
       onAlarm: (on, zone) => {
         this.audio.setAlarm(on);
+        // L'alarme prévient le commissariat : 2 étoiles pour la bijouterie, 1 ailleurs.
+        if (on) {
+          const p = this.player.position;
+          this.police.report(zone?.id === 'bijouterie' ? 2 : 1, 0.5, p.x, p.z);
+        }
         this.heist.onAlarm(on, zone);
         this.hud.setAlarm(on);
         if (on) this.input.rumble(0.8, 0.9, 400);
@@ -134,6 +152,8 @@ export class Game {
     // Les styles en aplats (low-poly, cubique…) se dessinent sans contour cartoon.
     this.player.model.onStyleChange = () => {
       this.heist?.refreshStyle();
+      const id = this.settings.data.characterStyle;
+      if (id) for (const h of this.police?.harlowModels ?? []) h.setStyle(id);
       this.syncOutlines();
     };
     this.styleSelect = new StyleSelect(hud.root, (confirm) => this.audio.uiTick(confirm));
@@ -146,7 +166,18 @@ export class Game {
       johnnyModel: () => this.player.model,
       styleId: () => this.settings.data.characterStyle,
       placeJohnny: (x, z, facing) => this.placeJohnny(x, z, facing),
+      wanted: () => this.police.stars,
     });
+
+    // --- La police (jalon 6) --------------------------------------------------------
+    this.policeUI = new PoliceHUD(hud.root);
+    this.police = new Police({
+      scene: this.scene, physics, vehicles: this.vehicles, plan: this.city.plan, audio: this.audio, ui: this.policeUI,
+      camera: () => this.camera.camera,
+      styleId: () => this.settings.data.characterStyle,
+      radio: (speaker, lines) => this.heistUI.radio(speaker, lines, true),
+      onBusted: (byHarlow) => this.busted(byHarlow),
+    }, new THREE.Vector3(SPAWN.x, 0, SPAWN.z));
     this.syncOutlines();
 
     this.camera = new PlayerCamera(physics, window.innerWidth / window.innerHeight);
@@ -247,7 +278,8 @@ export class Game {
 
   /** Indique au rendu quels objets dessiner sans contour. */
   private syncOutlines(): void {
-    const list = [this.player.model, this.heist.van.tony, this.heist.harlow].filter((m) => m.noOutline);
+    const list = [this.player.model, this.heist.van.tony, this.heist.harlow, ...this.police.harlowModels]
+      .filter((m) => m.noOutline);
     this.renderer.noOutline = list.map((m) => m.root);
   }
 
@@ -362,6 +394,9 @@ export class Game {
   /** Johnny monte dans une voiture (la sienne, une garée ou une du trafic : on vole le conducteur). */
   private enterCar(v: Vehicle): void {
     const stolen = v.mode === 'traffic';
+    const cop = this.police.isPoliceCar(v);
+    // Voler une voiture sous le nez d'un policier (ou une voiture de police) : des étoiles.
+    this.police.onEnterCar(v);
     this.vehicles.enter(v);
     this.player.setDriving(true);
     this.camera.setIgnoredCollider(v.collider);
@@ -371,7 +406,8 @@ export class Game {
     this.hud.setPrompt('');
     this.lastPrompt = '';
     this.enterable = null;
-    if (stolen) this.hud.toast('Voiture <b>empruntée</b> — le conducteur file à pied !');
+    if (cop) this.hud.toast('Voiture de <b>police</b> volée — ils ne vont pas aimer ça !');
+    else if (stolen) this.hud.toast('Voiture <b>empruntée</b> — le conducteur file à pied !');
     else if (v === this.vehicles.johnnysCar) this.hud.toast('Ta <b>vieille copine</b> démarre au quart de tour');
   }
 
@@ -399,6 +435,23 @@ export class Game {
     this.endPhoto();
     this.player.teleport(x, 0.15, z, facing);
     this.camera.yaw = facing + Math.PI;
+    // Nouveau départ (fin de mission, arrestation) : la police oublie tout.
+    this.police.reset();
+  }
+
+  /**
+   * Johnny est arrêté. Pendant la mission, c'est elle qui gère (échec) ; sinon fondu au noir,
+   * et il est relâché devant le commissariat, faute de preuves.
+   */
+  private busted(byHarlow: boolean): void {
+    this.input.rumble(0.9, 0.8, 500);
+    if (this.heist.onBusted()) return;
+    this.endPhoto();
+    this.escortTimer = 1.6;
+    this.escortBusted = true;
+    this.bustedByHarlow = byHarlow;
+    this.pendingExit = { x: PRECINCT.x, z: PRECINCT.z, facing: PRECINCT.facing };
+    this.hud.setFade(true);
   }
 
   /** Commandes de conduite lues à la manette ou au clavier. */
@@ -430,6 +483,7 @@ export class Game {
     const cam = this.camera.camera.position;
     for (const e of this.vehicles.afterStep(CONFIG.fixedStep)) {
       if (e.mine) {
+        this.police.onJohnnyImpact(e.strength, e.x, e.z);
         this.audio.crash(e.strength, 0);
         const k = Math.min(1, e.strength / 14);
         this.input.rumble(0.3 + k * 0.7, 0.5 + k * 0.5, 120 + k * 200);
@@ -447,7 +501,8 @@ export class Game {
     if (!html && v) {
       const key = this.input.lastDevice === 'gamepad' ? '<b class="k">□</b>' : '<b class="k">E</b>';
       const what = v === this.vehicles.johnnysCar ? 'Monter dans <b>ta voiture</b>'
-        : v.mode === 'traffic' ? '<b>Voler</b> cette voiture' : 'Monter dans la voiture';
+        : this.police.isPoliceCar(v) ? '<b>Voler</b> la voiture de police 🚓'
+          : v.mode === 'traffic' ? '<b>Voler</b> cette voiture' : 'Monter dans la voiture';
       html = `${key} ${what}`;
     }
     if (html !== this.lastPrompt) {
@@ -466,9 +521,12 @@ export class Game {
     const dots = this.minimap.carDots;
     dots.length = 0;
     for (const v of this.vehicles.all) {
-      if (v === mine || v === this.vehicles.driven) continue;
+      if (v === mine || v === this.vehicles.driven || this.police.isUnitCar(v)) continue;
       dots.push({ x: v.renderPos.x, z: v.renderPos.z });
     }
+    // Police : points rouge / bleu, et la zone où elle cherche Johnny.
+    this.police.mapDots(this.minimap.police);
+    this.minimap.search = this.police.searchZone();
   }
 
   /* ------------------------------------------------------------------ */
@@ -526,7 +584,17 @@ export class Game {
     const before = this.escortTimer;
     this.escortTimer -= dt;
     // À mi-fondu (écran noir), on déplace Johnny.
-    if (before > 0.7 && this.escortTimer <= 0.7 && this.pendingExit) {
+    if (before > 0.7 && this.escortTimer <= 0.7 && this.pendingExit && this.escortBusted) {
+      // Arrêté : relâché devant le commissariat, faute de preuves.
+      const e = this.pendingExit;
+      this.pendingExit = null;
+      this.escortBusted = false;
+      this.placeJohnny(e.x, e.z, e.facing);
+      this.hud.setFade(false);
+      this.hud.toast('🚔 <b>Arrêté !</b> Relâché devant le commissariat… faute de preuves.', 5000);
+      if (this.bustedByHarlow) this.heistUI.radio('Harlow', POLICE_LINES.harlowBusted, true);
+      this.heistUI.radio('Tony', POLICE_LINES.busted, true);
+    } else if (before > 0.7 && this.escortTimer <= 0.7 && this.pendingExit) {
       const e = this.pendingExit;
       this.pendingExit = null;
       this.player.teleport(e.x, 0.15, e.z, e.facing);
@@ -706,7 +774,15 @@ export class Game {
     // Simulation à pas fixe.
     const firstPerson = this.camera.mode === 'first';
     const drive = car ? this.readDrive() : null;
-    const peds = (fn: (x: number, z: number) => void) => this.pedestrians.forEachVisible(fn);
+    if (drive && escorting) {
+      // Fondu d'une arrestation : la voiture s'arrête.
+      drive.throttle = drive.steer = 0;
+      drive.brake = 1;
+    }
+    const peds = (fn: (x: number, z: number) => void) => {
+      this.pedestrians.forEachVisible(fn);
+      this.police.forEachOfficer(fn);
+    };
     const honk = (x: number, z: number) => this.honkAt(x, z);
     this.accumulator += dt;
     const step = CONFIG.fixedStep;
@@ -717,6 +793,12 @@ export class Game {
     while (this.accumulator >= step && steps < 5) {
       if (!car && !escorting) this.player.fixedUpdate(step, input, this.camera.forward(), firstPerson ? this.camera.facingYaw() : null);
       this.vehicles.fixedUpdate(step, drive, car ? null : this.player.position, peds, honk);
+      const pt = this.policeTarget;
+      pt.pos.copy(car ? car.renderPos : this.player.position);
+      pt.car = car;
+      pt.crouching = !car && this.player.crouching;
+      pt.inShadow = !car && this.stealth.inShadow;
+      this.police.fixedUpdate(step, pt);
       js.feet.copy(car ? car.renderPos : this.player.position);
       js.crouching = !car && this.player.crouching;
       js.running = !car && this.player.isRunning;
@@ -765,6 +847,11 @@ export class Game {
     moving.length = 0;
     this.vehicles.forEachMoving((x, z, vx, vz) => moving.push({ x, z, vx, vz }));
     this.pedestrians.update(dt, this.player.position, this.time.night, moving);
+    this.police.update(dt, alpha);
+    if (this.police.harlowModels.length !== this.harlowCount) {
+      this.harlowCount = this.police.harlowModels.length;
+      this.syncOutlines();
+    }
     this.updateMapCars();
     const wp = this.heist.waypoint();
     if (wp) this.minimap.markers.push(wp);

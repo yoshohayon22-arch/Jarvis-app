@@ -112,17 +112,30 @@ src/
   stealth/                discrétion : gardes (Guard, GuardModel), caméras de surveillance
                           (SecurityCamera), cônes de vision (VisionCone), bulles « ? » / « ! »
                           (Indicators), chef d'orchestre (Stealth)
+  police/                 police : gestionnaire et niveau de recherche (Police), agents à pied
+                          (Officer), habillage des voitures de police (PoliceCarKit)
   heists/                 casses : intérieur de la bijouterie (JewelryInterior), camionnette de
                           Tony (TonyVan), mini-jeux (Minigames), mission (JewelryHeist)
   ui/                     interface HTML/CSS (chargement, affiche, HUD, menu pause, mini-carte,
                           choix du style, icônes PS, radio et roue de Tony (HeistHUD), une du journal)
   data/                   palette, réglages, plan du centre-ville, zones privées (stealth.ts),
-                          mission de la bijouterie (jewelry.ts : plan, butin, gardes, répliques)
+                          mission de la bijouterie (jewelry.ts : plan, butin, gardes, répliques),
+                          police (police.ts : réglages et répliques)
 ```
 
-Les dossiers `police/`, `missions/` et `crew/` prévus par le game design seront créés aux jalons concernés.
+Les dossiers `missions/` et `crew/` prévus par le game design seront créés aux jalons concernés.
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
+
+### La police (jalon 6)
+
+- **Niveau de recherche** de 1 à 5 étoiles, en haut à droite. Un délit ne compte que si un témoin le voit : percuter une voiture ou un piéton devant une patrouille, voler une voiture sous leurs yeux, déclencher une alarme (1 étoile pour la ruelle, 2 pour la bijouterie), voler une voiture de police (2 étoiles d'office).
+- **Patrouilles** : 2 voitures de police (noir et blanc, étoile dorée, gyrophares) roulent dans le trafic. En poursuite, une voiture par étoile ; les renforts arrivent hors champ, on entend la sirène avant de les voir. Points bleus et rouges sur la mini-carte.
+- **À pied**, les agents descendent et courent après Johnny (le sprint le distance de peu). **En voiture**, ils le prennent en chasse, le serrent et le percutent.
+- **Arrestation** : un agent qui l'attrape, ou la voiture de Johnny coincée à l'arrêt contre une voiture de police (jauge rouge). Johnny est relâché devant le commissariat. Pendant la bijouterie, la mission échoue.
+- **Semer la police** : sortir de leur vue, puis rester caché (les étoiles clignotent, une jauge se remplit). Le cercle rouge de la carte est la zone de recherche : en dehors, ça va deux fois plus vite. La nuit, la police voit moins loin.
+- **Harlow dès 3 étoiles** : l'inspecteur arrive dans sa propre voiture et parle au mégaphone (bulle de texte, « bla-bla » synthétisé).
+- **Voler une voiture de police** : ouvrez la portière d'une voiture de police arrêtée (« Voler la voiture de police 🚓 »).
 
 ### La bijouterie (jalon 5)
 
@@ -131,7 +144,7 @@ Les dossiers `police/`, `missions/` et `crew/` prévus par le game design seront
 - **Ouverte de 8 h à 20 h**, fermée la nuit (changez l'heure dans le menu pause pour choisir). Trois approches :
   - *Nuit, discrète* : ruelle → boîtier d'alarme (mini-jeu des fils : couper la LIGNE COMMISSARIAT puis la SIRÈNE) → Tony ouvre la porte de service → éviter Bruno et la caméra de la réserve → crocheter le coffre.
   - *Jour, déguisé* : on entre en client. Derrière le comptoir et dans la réserve, c'est interdit : diversion de Tony (tout le monde regarde dehors) et caméras coupées.
-  - *En force* : forcer la porte, découper les vitrines sous leur nez… l'alarme part au commissariat, la police boucle le quartier 45 s plus tard (compte à rebours, sirène) : il faut être à plus de 80 m.
+  - *En force* : forcer la porte, découper les vitrines sous leur nez… l'alarme part au commissariat : 2 étoiles, la police arrive (voir plus bas). Il faut la semer avant que Tony accepte le butin à la planque.
 - **Mini-jeu du coffre** : tourner la molette (← → / souris / stick, Maj ou L1 pour aller lentement), écouter le « clac » et la jauge du stéthoscope, valider chaque chiffre (E / ✕). Une erreur remet la molette à zéro.
 - **Vitrines** (bonus) : maintenir E près d'une vitrine pour découper le verre.
 - **Fin** : apportez le Cœur de Sunset au Moonlight Jazz (la planque) → une du journal selon votre approche, sauvegarde, puis l'inspecteur Harlow vient rôder devant la boutique. Tony propose de rejouer le coup.

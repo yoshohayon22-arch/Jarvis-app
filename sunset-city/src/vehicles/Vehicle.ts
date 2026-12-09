@@ -16,9 +16,11 @@ import { PEDESTRIAN_GROUP } from '../world/Pedestrians';
  * États :
  *  - 'parked'  : garée (ou abandonnée) ; on peut la pousser, la cabosser, la voler ;
  *  - 'driven'  : conduite par Johnny ;
- *  - 'traffic' : pilotée par le trafic (corps cinématique, voir Traffic.ts).
+ *  - 'traffic' : pilotée par le trafic (corps cinématique, voir Traffic.ts) ;
+ *  - 'police'  : voiture de police en poursuite (jalon 6) : même conduite arcade que celle de
+ *                Johnny, mais les commandes viennent de l'IA (`ai`).
  */
-export type VehicleMode = 'parked' | 'driven' | 'traffic';
+export type VehicleMode = 'parked' | 'driven' | 'traffic' | 'police';
 
 /** Groupe de collision des voitures. Elles ignorent les piétons (qui, eux, s'écartent). */
 export const CAR_GROUP = 0x0004;
@@ -81,6 +83,10 @@ export class Vehicle {
   impact: Impact | null = null;
   /** Secondes pendant lesquelles un conducteur du trafic reste « sonné » après un choc. */
   stunned = 0;
+  /** Commandes de l'IA (voitures de police) : lues à chaque pas quand Johnny n'est pas au volant. */
+  ai: DriveInput | null = null;
+  /** Fermée à clé (équipage à bord) : Johnny ne peut pas y monter. */
+  locked = false;
   /** Position et cap interpolés pour l'affichage. */
   readonly renderPos = new THREE.Vector3();
   renderYaw = 0;
@@ -168,8 +174,32 @@ export class Vehicle {
   /** Johnny descend : la voiture roule encore un peu puis s'arrête. */
   release(): void {
     this.mode = 'parked';
+    this.ai = null;
     this.body.setLinearDamping(1.2);
     this.body.setAngularDamping(2.5);
+  }
+
+  /** Une voiture du trafic (ou garée) part en poursuite : corps dynamique piloté par l'IA. */
+  startPursuit(): void {
+    if (this.mode === 'traffic') {
+      const v = this.forward().multiplyScalar(this.forwardSpeed);
+      this.body.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
+      this.body.setLinvel({ x: v.x, y: 0, z: v.z }, true);
+    }
+    this.mode = 'police';
+    this.stunned = 0;
+    this.body.setLinearDamping(0);
+    this.body.setAngularDamping(0);
+    this.body.wakeUp();
+  }
+
+  /** Retour dans le trafic (corps cinématique, piloté par Traffic). */
+  backToTraffic(): void {
+    this.ai = null;
+    this.mode = 'traffic';
+    this.body.setLinvel({ x: 0, y: 0, z: 0 }, false);
+    this.body.setAngvel({ x: 0, y: 0, z: 0 }, false);
+    this.body.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true);
   }
 
   /* ------------------------------------------------------------------ */

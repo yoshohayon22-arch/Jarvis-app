@@ -49,6 +49,10 @@ export class MiniMap {
   carDots: { x: number; z: number }[] = [];
   /** Gardes et caméras marqués à l'appareil photo (jalon 4), mis à jour par le jeu. */
   threats: { x: number; z: number; kind: 'guard' | 'camera' | 'item'; alert: boolean }[] = [];
+  /** Police (jalon 6) : voitures et agents (points rouge / bleu qui clignotent). */
+  police: { x: number; z: number; foot: boolean }[] = [];
+  /** Zone de recherche de la police : cercle rouge translucide (ou null). */
+  search: { x: number; z: number; r: number } | null = null;
 
   constructor(root: HTMLElement, city: City) {
     this.landmarks = LANDMARKS.flatMap((l) => {
@@ -202,6 +206,17 @@ export class MiniMap {
       }
       return [sx, sy] as const;
     };
+    // Zone de recherche de la police : disque rouge translucide (découpé au bord de la carte).
+    if (this.search) {
+      const dx = (this.search.x - player.x) * k;
+      const dz = (this.search.z - player.z) * k;
+      g.save();
+      g.beginPath();
+      g.arc(0, 0, R, 0, Math.PI * 2);
+      g.clip();
+      this.searchZone(g, dx * cos - dz * sin, dx * sin + dz * cos, this.search.r * k);
+      g.restore();
+    }
     // Voitures qui roulent : petits points (seulement celles qui sont dans le cadre).
     g.fillStyle = '#1c1630';
     for (const c of this.carDots) {
@@ -227,6 +242,11 @@ export class MiniMap {
       if (Math.hypot(sx, sy) > R - 4) continue;
       this.threat(g, sx, sy, S * 0.03, t);
     }
+    // Police : bloquée au bord si hors champ (on veut savoir d'où elle arrive).
+    for (const c of this.police) {
+      const [sx, sy] = place(c.x, c.z, S * 0.04);
+      this.cop(g, sx, sy, S * (c.foot ? 0.018 : 0.028));
+    }
     // Le nord.
     const [nx, ny] = place(player.x, player.z - 10000, S * 0.06);
     g.fillStyle = '#1c1630';
@@ -242,6 +262,32 @@ export class MiniMap {
     // Johnny : flèche au centre, dans la direction où il regarde.
     this.arrow(g, 0, 0, Math.atan2(Math.cos(facing), Math.sin(facing)) + rot, S * 0.075);
     g.restore();
+  }
+
+  /** Disque rouge translucide au bord pointillé : la police fouille ici. */
+  private searchZone(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+    g.fillStyle = 'rgba(232, 54, 79, 0.18)';
+    g.strokeStyle = 'rgba(232, 54, 79, 0.8)';
+    g.lineWidth = 2;
+    g.setLineDash([6, 4]);
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.setLineDash([]);
+  }
+
+  /** Point de police : alterne rouge et bleu comme un gyrophare. */
+  private cop(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+    const red = Math.floor(performance.now() / 250) % 2 === 0;
+    g.fillStyle = '#1c1630';
+    g.beginPath();
+    g.arc(x, y, r + 2, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = red ? '#ff2a3d' : '#2f6bff';
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
   }
 
   private icon(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, glyph: string): void {
@@ -332,6 +378,10 @@ export class MiniMap {
     g.drawImage(this.base, 0, 0, W, H);
     const P = (x: number, z: number) => [(x + EXT_X) * k, (z + EXT_Z) * k] as const;
     const r = Math.max(9, W * 0.014);
+    if (this.search) {
+      const [x, y] = P(this.search.x, this.search.z);
+      this.searchZone(g, x, y, this.search.r * k);
+    }
     for (const l of [...this.landmarks, ...this.markers]) {
       const [x, y] = P(l.x, l.z);
       this.icon(g, x, y, r, l.color, l.icon);
@@ -339,6 +389,10 @@ export class MiniMap {
     for (const t of this.threats) {
       const [x, y] = P(t.x, t.z);
       this.threat(g, x, y, r * 0.45, t);
+    }
+    for (const c of this.police) {
+      const [x, y] = P(c.x, c.z);
+      this.cop(g, x, y, r * (c.foot ? 0.35 : 0.55));
     }
     const [px, py] = P(player.x, player.z);
     // Petit halo qui pulse autour de Johnny pour le repérer d'un coup d'œil.

@@ -12,7 +12,7 @@ import type { Stealth } from '../stealth/Stealth';
 import type { StealthZoneDef } from '../data/stealth';
 import { CharacterModel } from '../characters/CharacterModel';
 import {
-  ALARM_BOX, CREW, HIDEOUT, LINES, MAIN_SHOWCASE, POLICE, SAFE, SHOP, SHOWCASES, TONY_SPOT, VAN, type LootDef,
+  ALARM_BOX, CREW, HIDEOUT, LINES, MAIN_SHOWCASE, SAFE, SHOP, SHOWCASES, TONY_SPOT, VAN, type LootDef,
 } from '../data/jewelry';
 import { JewelryInterior } from './JewelryInterior';
 import { TonyVan } from './TonyVan';
@@ -32,7 +32,8 @@ import { hint, key, pad } from '../ui/Glyphs';
  *  - jour, déguisée : boutique ouverte, on entre en client (lunettes + moustache). Derrière le
  *    comptoir et dans l'arrière-boutique, c'est interdit : diversion de Tony, caméras coupées ;
  *  - en force : on force la porte ou on découpe une vitrine sous leur nez. L'alarme part au
- *    commissariat : la police boucle le quartier 45 s plus tard, il faut être loin.
+ *    commissariat : deux étoiles de recherche (jalon 6), il faut semer la police avant de
+ *    rentrer à la planque.
  *
  * Toutes les données (positions, prix, répliques) sont dans `data/jewelry.ts`.
  */
@@ -61,6 +62,8 @@ export interface HeistHost {
   styleId: () => string | null;
   /** Remet Johnny à pied en `x, z` (le fait descendre de voiture si besoin). */
   placeJohnny: (x: number, z: number, facing: number) => void;
+  /** Étoiles de recherche de la police (0 = tranquille). */
+  wanted: () => number;
 }
 
 type Order = 'cameras' | 'diversion' | 'door' | 'scan';
@@ -99,8 +102,6 @@ export class JewelryHeist {
   /** Coup déjà réussi une fois (sauvegardé). */
   completed = false;
 
-  private policeTimer: number | null = null;
-  private policeDone = false;
   private alarmEver = false;
   private heartByDay = false;
   private wheelOpen = false;
@@ -202,15 +203,21 @@ export class JewelryHeist {
   /* Événements venus du jeu                                             */
   /* ------------------------------------------------------------------ */
 
-  /** L'alarme d'une zone sonne (ou s'arrête). Pendant la mission, elle prévient la police. */
+  /**
+   * L'alarme d'une zone sonne (ou s'arrête). Celle de la bijouterie prévient le commissariat :
+   * c'est le jeu qui donne les étoiles (jalon 6) ; la mission note l'approche « en force ».
+   */
   onAlarm(on: boolean, zone: StealthZoneDef | null): void {
     if (!on || zone?.id !== ZONE_ID || !this.active) return;
+    if (!this.alarmEver) this.host.ui.radio('Tony', LINES.police, true);
     this.alarmEver = true;
-    if (this.policeTimer === null && !this.policeDone) {
-      this.policeTimer = POLICE.delay;
-      this.host.audio.setSiren(true);
-      this.host.ui.radio('Tony', LINES.police, true);
-    }
+  }
+
+  /** Johnny est arrêté par la police. Pendant la mission : échec (renvoie vrai). */
+  onBusted(): boolean {
+    if (!this.active) return false;
+    this.fail('busted');
+    return true;
   }
 
   /**
@@ -218,7 +225,7 @@ export class JewelryHeist {
    * sinon il est simplement raccompagné dehors (renvoie faux : le jeu s'en charge).
    */
   onCaught(): boolean {
-    if (!this.active || (this.loot === 0 && this.policeTimer === null)) return false;
+    if (!this.active || (this.loot === 0 && !this.alarmEver)) return false;
     this.fail('caught');
     return true;
   }
@@ -286,10 +293,14 @@ export class JewelryHeist {
     this.updateLines(johnny);
     this.updateObjective(johnny);
 
-    // Fin : le Cœur de Sunset arrive à la planque.
-    if (this.active && this.hasHeart && Math.hypot(johnny.x - HIDEOUT.x, johnny.z - HIDEOUT.z) < HIDEOUT.radius + (driving ? 3 : 0)) {
-      this.finish();
-      return '';
+    // Fin : le Cœur de Sunset arrive à la planque… sans la police aux trousses.
+    const atHideout = Math.hypot(johnny.x - HIDEOUT.x, johnny.z - HIDEOUT.z) < HIDEOUT.radius + (driving ? 3 : 0);
+    if (this.active && this.hasHeart && atHideout) {
+      if (this.host.wanted() === 0) {
+        this.finish();
+        return '';
+      }
+      this.say('hideoutHot', LINES.hideoutHot);
     }
 
     // Invitation et action à l'endroit où se tient Johnny.
@@ -614,18 +625,6 @@ export class JewelryHeist {
       this.camerasBack -= dt;
       if (this.camerasBack <= 0 && this.active) this.host.ui.radio('Tony', LINES.camerasBack, true);
     }
-    // Police en route.
-    if (this.policeTimer !== null) {
-      this.policeTimer -= dt;
-      if (this.policeTimer <= 0) {
-        this.policeTimer = null;
-        this.policeDone = true;
-        this.host.audio.setSiren(false);
-        if (Math.hypot(johnny.x - SHOP_CENTER.x, johnny.z - SHOP_CENTER.z) < POLICE.cordon) this.fail('busted');
-        else this.host.ui.radio('Tony', LINES.policeLost, true);
-      }
-    }
-    this.host.ui.setPolice(this.policeTimer);
   }
 
   /** Conseils de Tony au bon moment (une fois chacun par tentative). */
@@ -646,7 +645,8 @@ export class JewelryHeist {
       return;
     }
     let text: string;
-    if (this.hasHeart) text = 'Rapporte le butin à la planque : le <b>Moonlight Jazz</b> 🎷';
+    if (this.hasHeart && this.host.wanted() > 0) text = 'Sème la <b>police</b> 🚓 avant de rentrer à la planque (personne ne doit te suivre).';
+    else if (this.hasHeart) text = 'Rapporte le butin à la planque : le <b>Moonlight Jazz</b> 🎷';
     else if (this.interior.safeOpen) text = `Prends <b>${SAFE.label}</b> dans le coffre`;
     else if (this.inside(p)) text = `Ouvre le <b>coffre</b> de l'arrière-boutique (${SAFE.label})`;
     else if (this.open) text = this.disguised
@@ -677,16 +677,12 @@ export class JewelryHeist {
     this.hasHeart = false;
     this.heartByDay = false;
     this.loot = 0;
-    this.policeTimer = null;
-    this.policeDone = false;
     this.alarmEver = false;
     this.pending.length = 0;
     this.camerasBack = 0;
     for (const o of Object.keys(this.cooldowns) as Order[]) this.cooldowns[o] = 0;
     this.said.clear();
     this.wheelOpen = false;
-    this.host.audio.setSiren(false);
-    this.host.ui.setPolice(null);
   }
 
   /** Échec : la police (« busted ») ou le garde avec le butin (« caught »). */
@@ -726,9 +722,6 @@ export class JewelryHeist {
     ui.setHold(null);
     ui.setObjective(null);
     ui.clearRadio();
-    audio.setSiren(false);
-    ui.setPolice(null);
-    this.policeTimer = null;
     hud.setFade(true);
     this.fadeTimer = 1.0;
     this.fadeAction = () => {

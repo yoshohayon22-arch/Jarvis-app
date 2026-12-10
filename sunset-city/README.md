@@ -150,6 +150,15 @@ src/
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT` : colonnes, rangées et bords de la ville), les quartiers (`DISTRICTS`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
 
+### Le casino Royal Flamingo : le grand final (jalon 20)
+
+- **Casse n° 7**, débloqué à **600 de réputation** : au tableau des plans, choisissez « Le Casino Royal Flamingo ». Tony attend avec sa camionnette **sur la rue de traverse**, au sud du casino.
+- **Entrer** : pas par la salle de jeu (la porte « PRIVÉ » est gardée). Faites le tour : la porte de service « PERSONNEL » est sur le flanc sud du casino. Coupez l'alarme (à droite de la porte), puis forcez la porte ou demandez à Tony.
+- **Le vestiaire** : Bruno, un vigile, y fait les cent pas. Passez la porte « SÉCURITÉ ».
+- **Le pupitre de la sécurité** (devant le mur d'écrans) : Max, le chef, le surveille et ne part qu'au café, dans le vestiaire. Maintenez **E** au pupitre pour **couper les caméras** de la salle de comptage, puis à nouveau pour **lever la grille**.
+- **La salle de comptage** : les **chariots de la recette** au fond (300 000 $, la cible), les **jetons** et les **liasses** sur les tables. En bonus : le **coffre de la sécurité** (molette). Lucky, le comptable, tourne entre les tables. Si l'alarme part, c'est **3 étoiles**.
+- **Modifier** : la mission est dans `src/missions/casino.ts`, le plan dans `src/data/comptage.ts`, l'intérieur dans `src/missions/casino.decor.ts`.
+
 ### Le bateau de l'or (jalon 19)
 
 - **Casse n° 6**, débloqué à **450 de réputation** : au tableau des plans, choisissez « Le Bateau de l'or ». Le cargo *Silver Gull* est **à quai de 19 h à 5 h** (quai est du port) ; le reste du temps, il est en mer. Tony attend avec sa camionnette sur le quai, face au navire.

@@ -6,6 +6,7 @@ import { FOURGON } from './fourgon';
 import { ENTREPOT } from './entrepot';
 import { BANQUE } from './banque';
 import { BATEAU } from './bateau';
+import { CASINO_HEIST } from './casino';
 
 /**
  * Le registre des missions (jalon 8). Ajouter une mission = créer son fichier dans ce dossier,
@@ -14,7 +15,7 @@ import { BATEAU } from './bateau';
  *
  * L'ordre n'a pas d'importance : le tableau des plans trie les coups par réputation requise.
  */
-export const MISSIONS: MissionDef[] = [BIJOUTERIE, DISQUAIRE, VILLA, FOURGON, ENTREPOT, BANQUE, BATEAU];
+export const MISSIONS: MissionDef[] = [BIJOUTERIE, DISQUAIRE, VILLA, FOURGON, ENTREPOT, BANQUE, BATEAU, CASINO_HEIST];
 
 export function findMission(id: string): MissionDef | undefined {
   return MISSIONS.find((m) => m.id === id);

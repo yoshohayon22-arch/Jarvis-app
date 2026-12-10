@@ -17,7 +17,7 @@ ligne de code 3D.
 ```
 src/missions/
 ├── types.ts            ← le format (MissionDef et ses morceaux), commenté champ par champ
-├── index.ts            ← le registre : MISSIONS = [BIJOUTERIE, DISQUAIRE, VILLA, FOURGON, ENTREPOT, BANQUE, BATEAU]
+├── index.ts            ← le registre : MISSIONS = [BIJOUTERIE, DISQUAIRE, VILLA, FOURGON, ENTREPOT, BANQUE, BATEAU, CASINO_HEIST]
 ├── site.ts             ← l'emprise d'une mission (footprint, ou celle de son bâtiment)
 ├── disquaire.ts        ← mission « données seules » (intérieur standard)
 ├── bijouterie.ts       ← mission avec un intérieur sur mesure (hook buildInterior)
@@ -30,7 +30,9 @@ src/missions/
 ├── banque.ts           ← un bâtiment du centre-ville (building) : deux gardiens, trois caméras, 3 étoiles
 ├── banque.decor.ts     ← la banque : lasers (update), porte ronde (combinaison ou perceuse), chambre forte
 ├── bateau.ts           ← une cible à l'heure (window) : le cargo n'est à quai que de 19 h à 5 h
-└── bateau.decor.ts     ← le cargo : coque, passerelle, rouf sur le pont, arrivée et départ (update)
+├── bateau.decor.ts     ← le cargo : coque, passerelle, rouf sur le pont, arrivée et départ (update)
+├── casino.ts           ← le grand final : la salle de comptage derrière la salle de jeu (footprint)
+└── casino.decor.ts     ← vestiaire, pupitre de la sécurité (grille, caméras), salle de comptage
 ```
 
 ## En 6 étapes

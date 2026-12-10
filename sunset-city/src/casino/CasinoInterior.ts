@@ -88,15 +88,15 @@ export class CasinoInterior {
 
   private buildShell(): void {
     const b = this.b;
-    const { x0, x1, z0, z1, outerX1, wall: t, floor: f, ceiling: H } = CASINO;
+    const { x0, x1, z0, z1, wall: t, floor: f, ceiling: H } = CASINO;
     // Peau extérieure du rez-de-chaussée : elle prend le soleil comme le reste du bâtiment.
     const skin = toon(C.outer);
     const base = toon(new THREE.Color(C.outer).multiplyScalar(0.75));
-    b.block(x0, outerX1, 0, H, z0, z0 + 0.1, skin);
-    b.block(x0, outerX1, 0, H, z1 - 0.1, z1, skin);
-    b.block(outerX1 - 0.1, outerX1, 0, H, z0, z1, skin);
-    for (const [za, zb] of [[z0 - 0.06, z0 + 0.1], [z1 - 0.1, z1 + 0.06]]) b.block(x0, outerX1, 0, 0.5, za, zb, base, false);
-    b.block(outerX1 - 0.1, outerX1 + 0.06, 0, 0.5, z0, z1, base, false);
+    // (Jalon 20 : derrière le mur du fond, x1 → outerX1, la salle de comptage construit ses
+    // propres murs : voir `missions/casino.decor.ts`.)
+    b.block(x0, x1, 0, H, z0, z0 + 0.1, skin);
+    b.block(x0, x1, 0, H, z1 - 0.1, z1, skin);
+    for (const [za, zb] of [[z0 - 0.06, z0 + 0.1], [z1 - 0.1, z1 + 0.06]]) b.block(x0, x1, 0, 0.5, za, zb, base, false);
 
     // Moquette du casino (motifs) et tapis rouge de l'entrée à la caisse.
     const carpet = carpetTexture();

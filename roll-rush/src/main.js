@@ -318,7 +318,11 @@ const SCREENS = {
     bind(el, '[data-q]', (b) => { save.quality = b.dataset.q; game.setQuality(save.quality); resize(); persist(); show('settings'); });
     el.querySelector('#vMusic').addEventListener('input', (e) => { save.music = +e.target.value; sound.setVolumes(save.music, save.sfx); persist(); });
     el.querySelector('#vSfx').addEventListener('input', (e) => { save.sfx = +e.target.value; sound.setVolumes(save.music, save.sfx); sound.sfx('coin'); persist(); });
-    bind(el, '[data-reset]', () => { if (confirm(t('resetConfirm'))) { resetSave(); setLang(save.lang); show('settings'); } });
+    bind(el, '[data-reset]', (b) => {
+      // deux clics : le premier demande confirmation (les fenêtres confirm() sont bloquées dans certains cadres)
+      if (b.dataset.armed) { resetSave(); setLang(save.lang); game.setQuality(save.quality); show('settings'); toast('✓'); }
+      else { b.dataset.armed = '1'; b.textContent = t('resetConfirm'); b.classList.add('pink'); }
+    });
     bind(el, '[data-back]', () => show('main'));
     return el;
   },

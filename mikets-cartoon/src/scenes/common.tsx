@@ -118,9 +118,9 @@ export const ThroneStage: React.FC<{
 );
 
 /** Bulle de nom ancrée sur un point du décor. */
-export const Tag: React.FC<{c: Ctx; text: string; wx: number; wy: number; at: number; duration?: number; tail?: 'down' | 'up' | 'right' | 'none'}> = ({c, text, wx, wy, at, duration = 72, tail = 'down'}) => {
+export const Tag: React.FC<{c: Ctx; text: string; wx: number; wy: number; at: number; duration?: number; tail?: 'down' | 'up' | 'right' | 'none'; size?: number}> = ({c, text, wx, wy, at, duration = 72, tail = 'down', size = 1}) => {
   const p = c.toScreen(wx, wy);
-  return <NameBubble text={text} x={p.x} y={p.y} frame={c.s - at} duration={duration} tail={tail} />;
+  return <NameBubble text={text} x={p.x} y={p.y} frame={c.s - at} duration={duration} tail={tail} size={size} />;
 };
 
 /** Bulle de pensée (rêve) dessinée dans le décor. */

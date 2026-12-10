@@ -4,7 +4,7 @@ import {blink, ease} from '../lib/anim';
 import {makeScene} from '../lib/scene';
 import {cueFrame} from '../lib/words';
 import {Courtier} from '../components/Courtier';
-import {Flash, Panel, pop, shots} from '../scenes/common';
+import {Flash, Panel, Tag, pop, shots} from '../scenes/common';
 import {ProvisionSack} from '../ep2/common';
 import {FAMILY, Hebrew} from './characters';
 import {Family, Placed, talk} from './common';
@@ -112,6 +112,7 @@ export const E4S07 = makeScene({
   overlay: (c) => (
     <>
       <Flash amount={ease(c.s, 0, 14, 1, 0)} color="#1E0F24" />
+      <Tag c={c} text="Une femme de la famille" size={0.85} wx={1180} wy={FL - 390} at={c.at('n1') + 130} duration={75} />
     </>
   ),
   rachiExtra: {

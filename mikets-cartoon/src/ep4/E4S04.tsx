@@ -141,6 +141,7 @@ export const E4S04 = makeScene({
   overlay: (c) => (
     <>
       <Flash amount={ease(c.s, 0, 14, 1, 0)} color="#1E0F24" />
+      <Tag c={c} text="Les serviteurs de Yossef" size={0.85} wx={950} wy={FL - 330} at={22} duration={80} />
       <Flash amount={ease(c.s, c.at('nuit') - 10, c.at('nuit'), 0, 0.9) * ease(c.s, c.at('nuit'), c.at('nuit') + 14, 1, 0)} color="#0A0A20" />
       <Tag c={c} text="Lévi" wx={830} wy={FL - 360} at={c.at('nuit') + 40} duration={60} />
     </>

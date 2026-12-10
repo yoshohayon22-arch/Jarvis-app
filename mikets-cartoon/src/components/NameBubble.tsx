@@ -20,10 +20,12 @@ export const NameBubble: React.FC<{
   frame: number;
   duration?: number;
   tail?: 'down' | 'up' | 'right' | 'none';
-}> = ({text, x, y, frame, duration = 75, tail = 'down'}) => {
+  /** Taille relative (1 = normale). */
+  size?: number;
+}> = ({text, x, y, frame, duration = 75, tail = 'down', size = 1}) => {
   const {fps, width, height} = useVideoConfig();
   if (frame < 0 || frame >= duration) return null;
-  const unit = Math.min(width, height) / 1080;
+  const unit = (Math.min(width, height) / 1080) * size;
   const pop = spring({frame, fps, config: {damping: 10, stiffness: 160, mass: 0.6}});
   const out = interpolate(frame, [duration - 8, duration - 1], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const t = 16 * unit;

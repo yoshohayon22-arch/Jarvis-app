@@ -8,6 +8,13 @@ import {Family, Guard, HALL, Hall, Placed, governor} from './common';
 import {Donkey} from './props';
 import {DesertRoad, W4} from './sets';
 
+const BACK = ['issachar', 'zevouloun', 'dan', 'naftali', 'gad'];
+const FRONT = ['acher', 'levi', 'chimon', 'reouven', 'yehouda'];
+const NAMES: Record<string, string> = {
+  issachar: 'Issachar', zevouloun: 'Zevouloun', dan: 'Dan', naftali: 'Naftali', gad: 'Gad',
+  acher: 'Acher', levi: 'Lévi', chimon: 'Chimon', reouven: 'Reouven', yehouda: 'Yehouda',
+};
+
 // ÉPISODE 4 — SCÈNE 0 : le rappel (fin de Bérechit 42, 1-18).
 
 /** Les dix frères dans la salle : deux rangées face à Yossef. */
@@ -42,12 +49,12 @@ export const E4S00 = makeScene({
       [
         [0, 'route'],
         [hall - 1, 'routeNear'],
-        [hall, 'hall'],
-        [m.cue('n1', 'yossef', 0, 0.6) - 10, 'hall'],
+        [hall, 'hallWide'],
+        [m.cue('n1', 'yossef', 0, 0.6) - 10, 'hallWide'],
         [m.cue('n1', 'yossef', 0, 0.6) + 20, 'yossef'],
         [m.at('pointe') - 1, 'yossef'],
-        [m.at('pointe') + 25, 'hall'],
-        [prison - 1, 'hall'],
+        [m.at('pointe') + 25, 'hallWide'],
+        [prison - 1, 'hallWide'],
         [prison, 'prison'],
         [back - 1, 'prison'],
         [back, 'hall'],
@@ -57,6 +64,7 @@ export const E4S00 = makeScene({
         route: {l: [1100, 1500, 2400], p: [900, 1550, 1237]},
         routeNear: {l: [900, 1650, 1700], p: [800, 1650, 1100]},
         hall: {l: [1180, 1520, 2300], p: [1000, 1420, 1000]},
+        hallWide: {l: [1180, 1520, 2300], p: [820, 1560, 1350]},
         yossef: {l: [1620, 1350, 1250], p: [1700, 1400, 800]},
         prison: {l: [1200, 1500, 2300], p: [1150, 1500, 1237]},
       },
@@ -138,11 +146,25 @@ export const E4S00 = makeScene({
       </Hall>
     );
   },
-  overlay: (c) => (
+  overlay: (c) => {
+    const hall = c.cue('n1', 'devant', 0, 0.4) - 8;
+    const wave1 = hall + 14;
+    const wave1End = c.cue('n1', 'yossef', 0, 0.6) - 12;
+    const wave2 = c.at('pointe') + 32;
+    const wave2End = c.cue('n2', 'gardes', 0, 0.45) - 8;
+    return (
     <>
       <Flash amount={ease(c.s, 0, 14, 1, 0)} color="#1E0F24" />
+      {BACK.map((who, i) => (
+        <Tag key={who} c={c} text={NAMES[who]} size={0.72} wx={HALL_SPOTS[who][0]} wy={HALL_SPOTS[who][1] - (i % 2 ? 420 : 330)} at={wave1 + i * 4} duration={wave1End - wave1 - i * 4} />
+      ))}
+      {FRONT.map((who, i) => (
+        <Tag key={who} c={c} text={NAMES[who]} size={0.72} wx={HALL_SPOTS[who][0]} wy={HALL_SPOTS[who][1] - (i % 2 ? 440 : 350)} at={wave2 + i * 5} duration={Math.min(80, wave2End - wave2) - i * 5} />
+      ))}
+      <Tag c={c} text="Les gardes" wx={1580} wy={1560} at={wave2 + 30} duration={50} />
       <Tag c={c} text="Les dix frères" wx={700} wy={1420} at={24} duration={70} />
       <Tag c={c} text="Yossef" wx={HALL.yx - 20} wy={HALL.yy - 460} at={c.cue('n1', 'yossef', 0, 0.6) + 10} duration={70} />
     </>
-  ),
+    );
+  },
 });

@@ -30,7 +30,8 @@ npm run render -- S01     # out/S01-{16x9,9x16}-HD.mp4 + versions 720p WhatsApp
 | Personnage | Voix | voice_id |
 | --- | --- | --- |
 | Pharaon | Olivier - Smooth and Commanding | gO1r4MmLnceuxMZ8USun |
-| Yossef | Léonard Doré - Story Narrator | iOmUodMbuSf0s2gWzXHB |
+| Yossef (ép. 1-2) | Léonard Doré - Story Narrator | iOmUodMbuSf0s2gWzXHB (désactivée par son auteur depuis) |
+| Yossef (ép. 4) | Eliott - Chill | NzGxk2agdd6IuJsT5wZk |
 | Rachi | Philippe - Calm and Refined | QuQObG8pZ7vgmU2F2RSB |
 | Rabbi Yehouda (ép. 2) | Olivier D - Old man for cartoon & animation | GFj5Qf6cNQ3Lgp8VKBwc |
 | Rabbi Yossé ben Dourmaskit (ép. 2) | Zion Aquila - Deep, Aged, Warm | t2969wgUwHbBoVCZNHRU |
@@ -57,3 +58,30 @@ Voix : 39 répliques dans `public/audio/e2s00` … `e2s08` (clés `e2s…` de `s
 Bruitages : `python3 scripts/make_sfx_ep2.py`.
 
 Rendu : `npm run render -- Ep2` (film entier, environ 7 min 08) ou `npm run render -- E2S05` (une scène).
+
+## Épisode 4 (Bérechit 42, 19 – 43, 15)
+
+L'épisode 3 (41, 53 – 42, 18) n'est pas encore fait.
+
+Code dans `src/ep4/` : scènes `E4S00` à `E4S11` (rappel, le marché de Yossef, « nous sommes coupables »,
+les larmes de Yossef et Chimon gardé, l'argent dans le sac, le récit à Yaakov, « vous m'avez privé de mes
+enfants », la famine continue, la garantie de Yehouda, le cadeau et l'argent double, la prière de Yaakov,
+le départ et la leçon). Personnages : `characters.tsx` (`Hebrew`, `FAMILY` : chaque frère a sa couleur de
+manteau). Décors : `sets.tsx` (tente de Canaan, auberge de nuit, entrepôt, route du désert). Accessoires :
+`props.tsx`, icônes des commentaires : `icons.tsx`.
+
+Voix : 68 répliques dans `public/audio/e4s00` … `e4s11`. Nouvelles voix :
+
+| Personnage | Voix | voice_id |
+| --- | --- | --- |
+| Yaakov | Voix grand père | t4fHUMAMZxaaV2inHOnb |
+| Yehouda | Baptiste | sPMRpyUXHVZo5cFhkrBL |
+| Reouven | Romain | IcwCKufwWtWEBFbnNWbF |
+| Lévi | Zak | xU6On3LjUXqeTQyn96xT |
+| Les frères | Max Doré (+ Jean et Gabriel mixés pour le chœur) | Xy5q4w05TJGcKXPWeWoz |
+
+Musique : le thème du palais, et un thème plus grave pour les scènes chez Yaakov (E4S05 à E4S10),
+avec fondus enchaînés (`python3 scripts/make_music_ep4.py`).
+
+Rendu : `npm run render -- Ep4` (film entier, environ 12 min), ou en deux parties pour WhatsApp :
+`Ep4a` (scènes 0 à 6) et `Ep4b` (scènes 7 à 11).

@@ -17,7 +17,7 @@ ligne de code 3D.
 ```
 src/missions/
 ├── types.ts            ← le format (MissionDef et ses morceaux), commenté champ par champ
-├── index.ts            ← le registre : MISSIONS = [BIJOUTERIE, DISQUAIRE, VILLA, FOURGON, ENTREPOT, BANQUE]
+├── index.ts            ← le registre : MISSIONS = [BIJOUTERIE, DISQUAIRE, VILLA, FOURGON, ENTREPOT, BANQUE, BATEAU]
 ├── site.ts             ← l'emprise d'une mission (footprint, ou celle de son bâtiment)
 ├── disquaire.ts        ← mission « données seules » (intérieur standard)
 ├── bijouterie.ts       ← mission avec un intérieur sur mesure (hook buildInterior)
@@ -28,7 +28,9 @@ src/missions/
 ├── entrepot.ts         ← un hangar creux du port (footprint) : trois gardes, deux caméras
 ├── entrepot.decor.ts   ← l'entrepôt : cage à cadenas (interaction), bureau, caisses, butin sur mesure
 ├── banque.ts           ← un bâtiment du centre-ville (building) : deux gardiens, trois caméras, 3 étoiles
-└── banque.decor.ts     ← la banque : lasers (update), porte ronde (combinaison ou perceuse), chambre forte
+├── banque.decor.ts     ← la banque : lasers (update), porte ronde (combinaison ou perceuse), chambre forte
+├── bateau.ts           ← une cible à l'heure (window) : le cargo n'est à quai que de 19 h à 5 h
+└── bateau.decor.ts     ← le cargo : coque, passerelle, rouf sur le pont, arrivée et départ (update)
 ```
 
 ## En 6 étapes
@@ -209,6 +211,27 @@ fourgon et la bijouterie) et `quiet` (pas d'annonce « ouvert au public » en y 
 Au tableau des plans, `plan.route` et `plan.stops` dessinent l'itinéraire à la place du
 bâtiment, et `plan.approaches` renomme une manière (« À l'arrêt, en douce »). Les places de
 parking et le mobilier urbain évitent les arrêts (`plan.stops` et `CLEAR_ZONES`).
+
+## Une cible à l'heure : le bateau (jalon 19)
+
+`bateau.ts` donne une **fenêtre** à la mission : `window: { from: 19, to: 5 }` (elle peut passer
+minuit). Le moteur en tire trois choses, sans code dans la mission :
+
+- Tony ne lance le coup que s'il reste **au moins 1 h** avant la fin (sinon réplique `gone`) ;
+- tant que la cible n'est pas prise, l'objectif commence par un **compte à rebours**
+  (`objClock`, `{t}` = le temps restant ; il clignote en rouge sous 1 h) ;
+- si la fenêtre se ferme avant la cible, la mission **rate** (`FailReason` `'missed'`) : réplique
+  `missed`, le matériel est perdu, mais **aucun soupçon** de Harlow (personne n'a rien vu).
+
+Un intérieur peut aussi faire rater la mission lui-même avec `ctx.heist.miss()`.
+
+Le cargo (`bateau.decor.ts`) arrive et repart en glissant sur l'eau ; tant qu'il est au large,
+ses collisions sont coupées et ses marins absents (gardes `when: 'closed'` +
+`stealth.setOpen`). Il ne part jamais avec Johnny à bord. `shell.floor` place l'intérieur sur
+le pont (1,55 m) : le rouf est posé sur le navire, pas sur le quai.
+
+Quand une cloison a **plusieurs portes**, bornez chaque passage (`portals: { x, z, x0, x1 }`) :
+le garde prend celui dont l'intervalle contient sa destination, puis sa position.
 
 ## Vérifier
 

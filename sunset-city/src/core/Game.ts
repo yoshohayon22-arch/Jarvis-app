@@ -209,7 +209,7 @@ export class Game {
       complete: (o, time) => this.heistComplete(o, time),
       failed: (why) => {
         const gain = this.progress.failHeist(why);
-        this.hud.toast(`🕵️ Soupçon de Harlow <b>+${gain}</b> — le matériel est perdu`, 4000);
+        this.hud.toast(gain > 0 ? `🕵️ Soupçon de Harlow <b>+${gain}</b> — le matériel est perdu` : 'Le matériel est perdu', 4000);
       },
       johnnyState: () => {
         const car = this.vehicles.driven;

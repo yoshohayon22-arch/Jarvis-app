@@ -126,7 +126,7 @@ function numberTexture(n: string, color: string): THREE.CanvasTexture {
 }
 
 /** Texte peint (nom du cargo). */
-function paintedText(text: string, sub: string, color: string): THREE.CanvasTexture {
+export function paintedText(text: string, sub: string, color: string): THREE.CanvasTexture {
   return canvasTexture(512, 128, (g) => {
     g.clearRect(0, 0, 512, 128);
     g.fillStyle = color;
@@ -141,7 +141,7 @@ function paintedText(text: string, sub: string, color: string): THREE.CanvasText
 }
 
 /** Une coque vue de dessus : arrière carré, proue en pointe (vers +X), extrudée vers le haut. */
-function hullGeometry(len: number, beam: number, height: number, bow = 0.22): THREE.BufferGeometry {
+export function hullGeometry(len: number, beam: number, height: number, bow = 0.22): THREE.BufferGeometry {
   const s = new THREE.Shape();
   const L = len / 2;
   const B = beam / 2;

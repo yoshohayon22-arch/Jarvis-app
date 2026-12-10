@@ -314,9 +314,15 @@ export class Guard {
       let tx = THREE.MathUtils.clamp(target.x, this.zone.x0 - 2, this.zone.x1 + 2);
       let tz = THREE.MathUtils.clamp(target.z, this.zone.z0 + 0.4, this.zone.z1 - 0.4);
       // Cible de l'autre côté d'une cloison : on passe d'abord par la porte.
-      for (const p of this.zone.portals ?? []) {
+      // (Une porte bornée sert d'abord la pièce de la destination, puis celle du garde.)
+      const within = (p: { x0?: number; x1?: number }, x: number) => p.x0 === undefined || (x >= p.x0 && x <= (p.x1 ?? Infinity));
+      const crossing = (this.zone.portals ?? []).filter((p) => {
         const mine = Math.sign(this.pos.z - p.z);
-        if (mine === Math.sign(tz - p.z) || mine === 0) continue;
+        return mine !== 0 && mine !== Math.sign(tz - p.z);
+      });
+      const pick = crossing.find((p) => within(p, tx)) ?? crossing.find((p) => within(p, this.pos.x));
+      for (const p of pick ? [pick] : []) {
+        const mine = Math.sign(this.pos.z - p.z);
         const aligned = Math.abs(this.pos.x - p.x) < 0.3;
         tx = p.x;
         tz = aligned ? p.z - mine * 1.0 : p.z + mine * 0.9;

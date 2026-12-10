@@ -150,6 +150,15 @@ src/
 
 **Modifier la ville** : le plan est décrit dans `src/data/downtown.ts`. Le quadrillage (`LAYOUT` : colonnes, rangées et bords de la ville), les quartiers (`DISTRICTS`), les bâtiments posés à la main (`BUILDINGS`, une ligne de données chacun : emprise, hauteur, couleurs, style, enseigne, store), les noms des boutiques générées (`SHOP_SIGNS`), leurs couleurs et les lieux affichés sur la carte (`LANDMARKS`). Changez un texte ou une couleur, et le jeu se recharge tout seul.
 
+### Le bateau de l'or (jalon 19)
+
+- **Casse n° 6**, débloqué à **450 de réputation** : au tableau des plans, choisissez « Le Bateau de l'or ». Le cargo *Silver Gull* est **à quai de 19 h à 5 h** (quai est du port) ; le reste du temps, il est en mer. Tony attend avec sa camionnette sur le quai, face au navire.
+- **Contre la montre** : Tony ne lance le coup que s'il reste au moins 1 h avant le départ. L'objectif affiche le temps restant (en rouge clignotant sous 1 h). Si le cargo appareille avant que vous ayez l'or, le coup est **raté** : le matériel est perdu, mais Harlow ne soupçonne rien. Le cargo ne part jamais avec vous à bord.
+- **Entrer** : montez la **passerelle**, coupez l'**alarme** du rouf (à côté de la porte de service), puis forcez la porte ou demandez à Tony.
+- **La soute** est fermée à clé : la clé est dans la **cabine du capitaine**, qui dort (maintenir E à côté de sa table de nuit). Puis ouvrez la soute et prenez les **caisses d'or** (200 000 $, la cible). En bonus : le sac de pièces de la soute, le **coffre de la paie** dans la cabine (molette), le **chronomètre** du carré.
+- **Les marins** : Rocco fait le tour du rouf sur le pont, Gus va et vient dans la coursive et le carré, Nelson surveille le pont avant. Pas de caméra, mais l'alarme vaut **3 étoiles**.
+- **Modifier** : la mission est dans `src/missions/bateau.ts`, le plan et les horaires dans `src/data/bateau.ts`, le navire dans `src/missions/bateau.decor.ts`.
+
 ### La banque : « Les lingots de la réserve » (jalon 18)
 
 - **Casse n° 5**, débloqué à **350 de réputation** : au tableau des plans, choisissez « La Banque de Sunset City ». Tony attend avec sa camionnette **sur l'avenue à l'est**, au débouché de la ruelle de Diamond Row. Le coup se fait de nuit.

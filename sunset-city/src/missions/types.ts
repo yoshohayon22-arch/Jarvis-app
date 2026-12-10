@@ -157,6 +157,10 @@ export interface MissionLines {
   hideoutHot: string[];
   busted: string[];
   caught: string[];
+  /** Jalon 19 : la cible est partie (le bateau a appareillé) avant qu'on l'ait prise. */
+  missed: string[];
+  /** Jalon 19 : on parle à Tony quand la cible n'est pas là (hors de `window`). */
+  gone: string[];
   home: string[];
   harlow: string[];
   /** Après le coup, Tony signale que Harlow traîne sur les lieux. */
@@ -166,6 +170,8 @@ export interface MissionLines {
   objUndisguised: string;
   objArmed: string;
   objCut: string;
+  /** Jalon 19 : le compte à rebours d'une mission à `window` (`{t}` = le temps qui reste). */
+  objClock: string;
 }
 
 /** Une du journal pour une manière de faire. `{n}` = nombre de fois (pour `repeat`). */
@@ -199,6 +205,9 @@ export interface Footprint {
   facing: 'N' | 'S';
 }
 
+/** Pourquoi un coup est raté : arrêté, pris par un garde, ou la cible est partie (jalon 19). */
+export type FailReason = 'busted' | 'caught' | 'missed';
+
 /**
  * Ce que le moteur prête à un intérieur sur mesure (jalon 13) : un intérieur qui gère lui-même
  * son butin (le fourgon blindé) passe par ici pour que les comptes, la fanfare, l'alarme et la
@@ -224,6 +233,8 @@ export interface HeistActions {
   cars(): THREE.Vector3[];
   /** Un obstacle que le trafic doit respecter (le trafic s'arrête derrière). */
   blockTraffic(b: TrafficBlocker): void;
+  /** Jalon 19 : la cible s'en va (le bateau appareille) : la mission est ratée. */
+  miss(): void;
 }
 
 /** Un obstacle mobile pour le trafic : position, cap et demi-dimensions. */
@@ -329,6 +340,12 @@ export interface MissionDef {
   };
   /** Le rez-de-chaussée (absent pour une mission sans bâtiment : le fourgon, jalon 13). */
   shell?: ShellDef;
+  /**
+   * Jalon 19 : la cible n'est là qu'entre `from` et `to` (heures du jeu, peut passer minuit :
+   * 19 → 5). Tony ne lance le coup que s'il reste au moins une heure ; si `to` sonne avant que
+   * Johnny ait la cible, la mission est ratée (« missed »).
+   */
+  window?: { from: number; to: number };
   /** Heures d'ouverture. Sans elles, c'est toujours fermé (on ne vient que de nuit, en douce). */
   hours?: { opens: number; closes: number };
   /** Boutique ouverte : zones interdites au public (derrière le comptoir…). L'arrière-boutique l'est toujours. */

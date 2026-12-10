@@ -85,8 +85,11 @@ export interface StealthZoneDef {
   /**
    * Portes intérieures (jalon 5) : passage dans un mur parallèle à l'axe X, situé en `z`.
    * Un garde qui veut passer de l'autre côté du mur passe par là.
+   * Jalon 19 : `x0, x1` (facultatifs) bornent la cloison : la porte ne sert qu'à un garde (ou
+   * une destination) dont le x est dans ces bornes. Plusieurs pièces dans une même cloison ont
+   * chacune leur porte ; un garde dehors (le pont du cargo) n'est pas détourné.
    */
-  portals?: { x: number; z: number }[];
+  portals?: { x: number; z: number; x0?: number; x1?: number }[];
 }
 
 const EAST = Math.PI / 2;

@@ -14,6 +14,7 @@ import { CityPlan, type Rect } from './CityPlan';
 import { Villas } from './Villas';
 import { Port } from './Port';
 import { COAST, PORT } from '../data/port';
+import { GANGWAY } from '../data/bateau';
 import { GARAGE_OPEN } from '../data/hq';
 import {
   createBulbGlows, createLightPools, HaloCollector, NeonCollector, NIGHT, registerNightBrightness,
@@ -358,7 +359,13 @@ export class City {
     wall(PORT.x1 + 0.5, z1 + 0.5, x1 + 1, z1 + 0.5);
     wall(PORT.x0 - 0.5, z1, PORT.x0 - 0.5, PORT.z1 + 0.5);
     wall(PORT.x1 + 0.5, z1, PORT.x1 + 0.5, PORT.z1 + 0.5);
-    wall(PORT.x0, PORT.z1 + 0.5, PORT.x1, PORT.z1 + 0.5);
+    // Le bord du quai, avec une brèche au pied de la passerelle du cargo de l'or (jalon 19) :
+    // le cargo la rebouche lui-même quand il n'est pas à quai (voir `missions/bateau.decor.ts`).
+    const g0 = GANGWAY.x - GANGWAY.width / 2;
+    const g1 = GANGWAY.x + GANGWAY.width / 2;
+    for (const [a, b] of [[PORT.x0 - 0.5, g0], [g1, PORT.x1 + 0.5]]) {
+      this.physics.addStaticBox({ x: (a + b) / 2, y: 10, z: PORT.z1 + 0.5 }, { x: (b - a) / 2, y: 20, z: 0.5 });
+    }
   }
 
   /**

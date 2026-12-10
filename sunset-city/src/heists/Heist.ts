@@ -13,7 +13,7 @@ import { CharacterModel } from '../characters/CharacterModel';
 import { HIDEOUT, HIDEOUT_ARRIVAL } from '../data/hideout';
 import type { HeistOutcome } from '../hideout/Progress';
 import { hint, key, pad } from '../ui/Glyphs';
-import type { HeistActions, LootDef, MissionDef, MissionInterior, MissionLines, TrafficBlocker } from '../missions/types';
+import type { FailReason, HeistActions, LootDef, MissionDef, MissionInterior, MissionLines, TrafficBlocker } from '../missions/types';
 import { MISSIONS } from '../missions';
 import { missionLines } from './lines';
 import { StandardInterior } from './StandardInterior';
@@ -83,7 +83,7 @@ export interface HeistHost {
   /** Coup réussi : la progression fait les comptes (une du journal et bilan ensuite). */
   complete: (o: HeistOutcome, time: string) => Promise<void>;
   /** Coup raté. */
-  failed: (why: 'busted' | 'caught') => void;
+  failed: (why: FailReason) => void;
   /** Jalon 13 (le fourgon) : Johnny (pieds ou voiture), les voitures, et un obstacle pour le trafic. */
   johnnyState: () => { pos: THREE.Vector3; driving: boolean };
   cars: () => THREE.Vector3[];
@@ -129,6 +129,13 @@ interface Site {
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Le bandeau d'un coup raté, selon la raison. */
+const FAIL_TOAST: Record<FailReason, string> = {
+  busted: '🚓 <b>Arrêté</b> — mission ratée',
+  caught: '<b>Pris</b> avec le butin — mission ratée',
+  missed: '⏰ <b>Trop tard</b> : la cible est partie — mission ratée',
+};
 
 export class Heist {
   readonly van: TonyVan;
@@ -223,11 +230,13 @@ export class Heist {
       door: { x: def.shell?.serviceDoor.at ?? cx, z: backZ }, target, open: false,
     };
     // Ce qu'on peut photographier pendant le repérage.
+    // (Au-dessus du sol de la mission : le pont du cargo est plus haut que la rue.)
+    const lift = (def.shell?.floor ?? 0.15) - 0.15;
     for (const l of def.loot) {
-      if (l.mark) stealth.addMarkable(`${def.id}:${l.id}`, l.mark, new THREE.Vector3(l.x, l.kind === 'safe' ? 1.1 : 1.4, l.z), l.kind === 'safe' ? 1.0 : 0.8);
+      if (l.mark) stealth.addMarkable(`${def.id}:${l.id}`, l.mark, new THREE.Vector3(l.x, lift + (l.kind === 'safe' ? 1.1 : 1.4), l.z), l.kind === 'safe' ? 1.0 : 0.8);
     }
     if (def.alarm) stealth.addMarkable(`${def.id}:alarme`, 'Boîtier d\'alarme', new THREE.Vector3(def.alarm.x, def.alarm.y, def.alarm.z), 0.6);
-    if (def.shell) stealth.addMarkable(`${def.id}:porte-service`, 'Porte de service', new THREE.Vector3(s.door.x, 1.4, backZ - dir * 0.05), 0.9);
+    if (def.shell) stealth.addMarkable(`${def.id}:porte-service`, 'Porte de service', new THREE.Vector3(s.door.x, lift + 1.4, backZ - dir * 0.05), 0.9);
     return s;
   }
 
@@ -249,6 +258,9 @@ export class Heist {
       johnny: () => host.johnnyState(),
       cars: () => host.cars(),
       blockTraffic: (b) => host.blockTraffic(b),
+      miss: () => {
+        if (mine()) this.fail('missed');
+      },
     };
   }
 
@@ -301,6 +313,16 @@ export class Heist {
       this.harlow.root.rotation.y = s.def.harlow.facing ?? Math.PI;
     }
     this.harlow.root.visible = this.harlowHere();
+  }
+
+  /** Heures (du jeu) qui restent avant que la cible s'en aille ; Infinity sans `window`. */
+  private hoursLeft(s: Site): number {
+    const w = s.def.window;
+    if (!w) return Infinity;
+    const t = this.host.time.hours;
+    const span = (w.to - w.from + 24) % 24;
+    const since = (t - w.from + 24) % 24;
+    return since < span ? span - since : 0;
   }
 
   private isOpenHour(s: Site): boolean {
@@ -419,6 +441,8 @@ export class Heist {
     if (!this.active && this.fadeTimer <= 0) this.retarget();
     this.van.update(dt, johnny);
     if (this.active) this.maxStars = Math.max(this.maxStars, this.host.wanted());
+    // Jalon 19 : la cible s'en va (le cargo appareille) avant que Johnny l'ait prise.
+    if (this.active && this.fadeTimer <= 0 && !this.hasTarget && this.hoursLeft(this.site) <= 0) this.fail('missed');
     else if (this.fadeTimer <= 0 && !this.newspaper.isOpen) this.harlow.root.visible = this.harlowHere();
     this.updateHarlow(dt, johnny);
 
@@ -584,6 +608,11 @@ export class Heist {
   private start(): void {
     const { ui } = this.host;
     const s = this.site;
+    // Jalon 19 : une cible qui n'est là qu'à certaines heures (le cargo de l'or).
+    if (this.hoursLeft(s) < 1) {
+      ui.radio('Tony', this.lines.gone, true);
+      return;
+    }
     this.completed = this.host.timesDone(s.def.id) > 0;
     if (this.completed) {
       s.interior.reset();
@@ -865,6 +894,13 @@ export class Heist {
     else if (s.open) text = this.disguised ? this.lines.objDisguised : this.lines.objUndisguised;
     else if (this.armed) text = this.lines.objArmed;
     else text = this.lines.objCut;
+    // Jalon 19 : la cible s'en va à heure fixe : le compte à rebours, au-dessus de l'objectif.
+    const left = this.hoursLeft(s);
+    if (!this.hasTarget && Number.isFinite(left)) {
+      const min = Math.max(0, Math.floor(left * 60));
+      const clock = `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
+      text = `${this.lines.objClock.replace('{t}', `<b class="${left < 1 ? 'obj-hurry' : ''}">${clock}</b>`)}<br>${text}`;
+    }
     ui.setObjective(s.def.title, text, this.loot);
   }
 
@@ -902,8 +938,8 @@ export class Heist {
     this.wheelOpen = false;
   }
 
-  /** Échec : la police (« busted ») ou le garde avec le butin (« caught »). */
-  private fail(why: 'busted' | 'caught'): void {
+  /** Échec : la police (« busted »), le garde avec le butin (« caught ») ou la cible partie (« missed »). */
+  private fail(why: FailReason): void {
     const { hud, ui, stealth, input } = this.host;
     const s = this.site;
     this.minigames.abort();
@@ -924,8 +960,8 @@ export class Heist {
       const t = s.def.contact.tony;
       this.host.placeJohnny(t.x - 1.2, t.z + 1.4, Math.PI * 0.85);
       hud.setFade(false);
-      ui.radio('Tony', why === 'busted' ? this.lines.busted : this.lines.caught, true);
-      hud.toast(why === 'busted' ? '🚓 <b>Arrêté</b> — mission ratée' : '<b>Pris</b> avec le butin — mission ratée', 4000);
+      ui.radio('Tony', this.lines[why], true);
+      hud.toast(FAIL_TOAST[why], 4000);
       this.host.failed(why);
     };
   }

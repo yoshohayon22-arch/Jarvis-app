@@ -3,6 +3,7 @@ import {
   ECONOMY, GADGETS, GEAR, RANKS, REPUTATION, SUSPICION, UPGRADES, type GearId, type UpgradeId,
 } from '../data/progress';
 import type { Approach } from '../ui/Newspaper';
+import type { FailReason } from '../missions/types';
 
 /**
  * Progression de Johnny (jalon 7) : argent, réputation, soupçon de Harlow, matériel et
@@ -250,8 +251,8 @@ export class Progress {
   /* ------------------------------------------------------------------ */
 
   /** Coup raté : un peu de soupçon, et le matériel est perdu. */
-  failHeist(why: 'busted' | 'caught'): number {
-    const gain = why === 'busted' ? SUSPICION.busted : SUSPICION.caught;
+  failHeist(why: FailReason): number {
+    const gain = SUSPICION[why];
     this.data.gear = [];
     this.data.plan = null;
     this.addSuspicion(gain);

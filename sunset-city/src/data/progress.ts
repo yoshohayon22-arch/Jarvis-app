@@ -51,6 +51,8 @@ export const SUSPICION = {
   /** Raté : arrêté pendant la mission, ou pris par un garde avec le butin. */
   busted: 15,
   caught: 10,
+  /** Raté parce que la cible est partie (jalon 19) : personne ne t'a vu. */
+  missed: 0,
   /** Voler une voiture de police, hors mission. */
   stealPolice: 3,
   /** Baisse naturelle par journée de jeu (24 h). Pas pendant que Harlow surveille le club. */
@@ -127,7 +129,8 @@ const FUTURE: HeistCard[] = [
     prize: 'La cargaison des Moretti' },
   { id: 'banque', title: 'La Banque de Sunset City', district: 'Centre-ville', target: 'Salle des coffres', rep: 350, playable: false,
     prize: 'Les lingots' },
-  { id: 'train', title: 'Le Train de l\'or', district: 'Hors de la ville', target: 'Wagon blindé', rep: 450, playable: false,
+  // Jalon 19 : le « train ou bateau d'or » du game design devient le cargo du port.
+  { id: 'bateau', title: 'Le Bateau de l\'or', district: 'Le port', target: 'Soute du cargo', rep: 450, playable: false,
     prize: 'L\'or de la réserve' },
   { id: 'casino', title: 'Le Casino Royal Flamingo', district: 'Le Strip', target: 'Salle de comptage', rep: 600, playable: false,
     prize: 'La recette du week-end' },

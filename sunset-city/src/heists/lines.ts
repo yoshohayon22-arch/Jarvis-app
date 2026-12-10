@@ -35,6 +35,8 @@ export const DEFAULT_LINES: MissionLines = {
   hideoutHot: ['Pas ici, t\'es suivi ! Sème d\'abord les flics, je ne veux pas de bleus devant le club.'],
   busted: ['Les flics t\'ont coincé… On recommencera, et plus finement cette fois.'],
   caught: ['Le garde t\'a sorti avec le butin… c\'est fichu pour aujourd\'hui. On recommence quand tu veux.'],
+  gone: ['Pas maintenant, Johnny : la cible n\'est pas là. Reviens à la bonne heure.'],
+  missed: ['Trop tard, Johnny : la cible a filé. On en reparle à la planque.'],
   home: ['Bien joué, Johnny. Regarde-moi cette une !'],
   harlow: ['Inspecteur Frank Harlow, 1er district. Drôle d\'endroit pour une promenade, non ?'],
   harlowHint: ['L\'inspecteur Harlow traîne devant {lieu}… Va donc lui dire bonjour, l\'air de rien.'],
@@ -42,6 +44,7 @@ export const DEFAULT_LINES: MissionLines = {
   objUndisguised: 'Entre comme tu veux… mais sans déguisement, on te reconnaîtra.',
   objArmed: 'C\'est fermé : coupe l\'<b>alarme</b> (boîtier près de la porte de service), puis entre par là.',
   objCut: 'Alarme coupée : entre par la <b>porte de service</b> (Tony peut l\'ouvrir).',
+  objClock: '⏱ La cible s\'en va dans {t}',
 };
 
 /** Les répliques complètes d'une mission : les siennes, puis les génériques. */

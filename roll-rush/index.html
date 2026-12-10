@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1b1035" />
+  <title>Roll Rush</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="c"></canvas>
+
+    <!-- Pendant la course -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="hud-score" id="hScore">0</div>
+          <div class="hud-dist" id="hDist">0 m</div>
+        </div>
+        <div class="hud-combo" id="hCombo">
+          <div class="combo-label" id="hComboLabel"></div>
+          <div class="combo-bar"><div id="hComboFill"></div></div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-coins"><span class="coin-ico"></span><span id="hCoins">0</span></div>
+          <button class="hud-pause" id="btnPause" aria-label="Pause">❚❚</button>
+        </div>
+      </div>
+      <div class="hud-powers" id="hPowers"></div>
+      <div class="hud-danger" id="hDanger"></div>
+      <div class="popups" id="popups"></div>
+    </div>
+
+    <!-- Menus -->
+    <div id="ui"></div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Jeu Roll Rush : projet Vite séparé, hors de l’app Next.js.
+    "roll-rush/**",
   ]),
 ]);
 

@@ -34,6 +34,7 @@ export class Input {
       this.mouseDX += e.movementX; this.mouseDY += e.movementY;
       this.usingGamepad = false;
     });
+    document.addEventListener('mousedown', (e) => { if (this.locked && e.button === 0) this.pressed.add('Mouse0'); });
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === this.canvas; });
   }
 
@@ -83,7 +84,8 @@ export class Input {
   private key(...codes: string[]): boolean { return codes.some((c) => this.pressed.has(c)); }
   private pad(...buttons: number[]): boolean { return buttons.some((b) => this.padPressed.has(b)); }
 
-  get interactPressed() { return this.key('KeyE') || this.pad(2); }
+  get interactPressed() { return this.key('KeyE', 'Mouse0') || this.pad(2); }
+  get altPressed() { return this.key('KeyG') || this.pad(12); }
   get crouchPressed() { return this.key('KeyC', 'ControlLeft') || this.pad(1); }
   get watchPressed() { return this.key('Tab', 'KeyM') || this.pad(3, 9); }
   get firePressed() { return this.key('KeyF') || this.pad(4); }
@@ -107,9 +109,9 @@ export class Input {
   endFrame(): void { this.pressed.clear(); }
 
   /** Nom de la touche à afficher selon le périphérique utilisé. */
-  label(action: 'interagir' | 'montre' | 'feu' | 'dormir' | 'courir' | 'sauter' | 'accroupir'): string {
-    const kb = { interagir: 'E', montre: 'Tab', feu: 'F', dormir: 'R', courir: 'Maj', sauter: 'Espace', accroupir: 'C' };
-    const gp = { interagir: 'X / ▢', montre: 'Y / △', feu: 'LB / L1', dormir: '↓', courir: 'L3', sauter: 'A / ✕', accroupir: 'B / ○' };
+  label(action: 'interagir' | 'second' | 'montre' | 'feu' | 'dormir' | 'courir' | 'sauter' | 'accroupir'): string {
+    const kb = { interagir: 'E', second: 'G', montre: 'Tab', feu: 'F', dormir: 'R', courir: 'Maj', sauter: 'Espace', accroupir: 'C' };
+    const gp = { interagir: 'X / ▢', second: '↑', montre: 'Y / △', feu: 'LB / L1', dormir: '↓', courir: 'L3', sauter: 'A / ✕', accroupir: 'B / ○' };
     return (this.usingGamepad ? gp : kb)[action];
   }
 }

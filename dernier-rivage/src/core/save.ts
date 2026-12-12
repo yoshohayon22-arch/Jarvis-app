@@ -1,5 +1,5 @@
 import { CONFIG } from './config';
-import type { GameState } from './state';
+import { upgradeState, type GameState } from './state';
 
 export interface SaveMeta { slot: number; savedAt: number; day: number }
 interface SaveRecord extends SaveMeta { state: GameState }
@@ -30,7 +30,7 @@ async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBReq
 /** Met à niveau une sauvegarde ancienne ; renvoie null si elle n'est pas lisible. */
 function migrate(state: GameState): GameState | null {
   if (!state || typeof state.version !== 'number' || state.version > CONFIG.save.version) return null;
-  return state;
+  return upgradeState(state);
 }
 
 export const Saves = {

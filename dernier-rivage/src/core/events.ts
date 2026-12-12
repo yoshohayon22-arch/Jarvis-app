@@ -13,6 +13,10 @@ export interface GameEvents {
   footstep: { ground: 'sable' | 'herbe' | 'roche' | 'eau'; run: boolean };
   splash: Record<string, never>;
   journal: { text: string };
+  toolBroke: { tool: string };
+  rotted: { item: string; where: 'sac' | 'réserve' };
+  built: { type: string };
+  cooked: { item: string; burnt: boolean };
 }
 
 type Handler<T> = (payload: T) => void;

@@ -1,10 +1,10 @@
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { CONFIG, type ItemId } from '../core/config';
+import { CONFIG, type WorldItemId } from '../core/config';
 import type { GameState } from '../core/state';
 import type { ItemSpot } from './vegetation';
 
-function geometryFor(type: ItemId): THREE.BufferGeometry {
+function geometryFor(type: WorldItemId): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
   const put = (g: THREE.BufferGeometry, x = 0, y = 0, z = 0, rx = 0, rz = 0, s: [number, number, number] = [1, 1, 1]) => {
     g.scale(...s); g.rotateX(rx); g.rotateZ(rz); g.translate(x, y, z); parts.push(g);
@@ -14,19 +14,27 @@ function geometryFor(type: ItemId): THREE.BufferGeometry {
   else if (type === 'banane') for (let i = 0; i < 6; i++) put(new THREE.CapsuleGeometry(0.02, 0.13, 3, 6), (i - 2.5) * 0.034, -0.06, Math.abs(i - 2.5) * -0.012, 0.25, (i - 2.5) * 0.1);
   else if (type === 'baies') for (let i = 0; i < 8; i++) put(new THREE.SphereGeometry(0.022, 6, 5), Math.cos(i * 2.4) * 0.05, (i % 3) * 0.03, Math.sin(i * 2.4) * 0.05);
   else if (type === 'bois') { put(new THREE.CylinderGeometry(0.028, 0.04, 0.9, 6), 0, 0.02, 0, 0, Math.PI / 2); put(new THREE.CylinderGeometry(0.012, 0.02, 0.3, 5), 0.12, 0.06, 0.08, 1.1, 0.6); }
+  else if (type === 'pierre') put(new THREE.IcosahedronGeometry(0.13, 1), 0, 0.04, 0, 0.3, 0.5, [1.2, 0.7, 0.95]);
+  else if (type === 'liane') { for (let i = 0; i < 3; i++) put(new THREE.CylinderGeometry(0.012, 0.016, 1.9 - i * 0.35, 5), Math.sin(i * 2.1) * 0.07, 0.35 - i * 0.12, Math.cos(i * 2.1) * 0.07, 0.04 * (i - 1), 0.05 * (1 - i)); }
+  else if (type === 'palme') { put(new THREE.CylinderGeometry(0.012, 0.02, 1.7, 5), 0, 0.02, 0, 0, Math.PI / 2); for (let i = 0; i < 14; i++) { const k = (i >> 1) / 6, sd = i % 2 ? 1 : -1; put(new THREE.BoxGeometry(0.035, 0.006, 0.42 - k * 0.2), -0.7 + k * 1.4, 0.03, sd * (0.2 - k * 0.09), sd * 0.12, 0); } }
+  else if (type === 'bambou') { for (let i = 0; i < 7; i++) { const a = i * 2.4, r = 0.12 + (i % 3) * 0.13, hgt = 3.2 + (i % 4) * 0.7; put(new THREE.CylinderGeometry(0.03, 0.042, hgt, 7), Math.cos(a) * r, hgt / 2, Math.sin(a) * r, Math.sin(a) * 0.05, Math.cos(a) * 0.05); put(new THREE.ConeGeometry(0.28, 0.9, 5), Math.cos(a) * r, hgt + 0.1, Math.sin(a) * r, 0, 0, [1, 1, 0.25]); } }
+  else if (type === 'taro') { for (let i = 0; i < 4; i++) { const a = i * 1.7; put(new THREE.CylinderGeometry(0.012, 0.016, 0.6, 5), Math.cos(a) * 0.08, 0.3, Math.sin(a) * 0.08, Math.sin(a) * 0.25, -Math.cos(a) * 0.25); put(new THREE.SphereGeometry(0.2, 7, 5), Math.cos(a) * 0.2, 0.6, Math.sin(a) * 0.2, 0.5, 0, [1, 0.06, 0.75]); } }
+  else if (type === 'crabe') { put(new THREE.SphereGeometry(0.06, 8, 6), 0, 0.04, 0, 0, 0, [1.3, 0.5, 1]); for (let i = 0; i < 6; i++) put(new THREE.CylinderGeometry(0.006, 0.006, 0.09, 4), (i < 3 ? -1 : 1) * 0.09, 0.03, ((i % 3) - 1) * 0.045, 0, (i < 3 ? 1 : -1) * 1.0); for (const sd of [-1, 1]) put(new THREE.SphereGeometry(0.022, 6, 5), sd * 0.07, 0.045, 0.075, 0, 0, [1.4, 0.8, 1]); }
   else put(new THREE.IcosahedronGeometry(0.1, 0), 0, 0.03, 0, 0.4, 0.2, [1.25, 0.6, 0.9]);
   return mergeGeometries(parts.map((p) => (p.index ? p.toNonIndexed() : p)).map((p) => { p.deleteAttribute('uv'); return p; }))!;
 }
 
-const LOOK: Record<ItemId, { color: number; rough: number; flat?: boolean }> = {
+const LOOK: Record<WorldItemId, { color: number; rough: number; flat?: boolean }> = {
   coco: { color: 0x5b4026, rough: 0.95 }, mangue: { color: 0xd98a2b, rough: 0.55 }, banane: { color: 0xe2c23a, rough: 0.6 },
   baies: { color: 0xa8172b, rough: 0.35 }, bois: { color: 0x6b5237, rough: 0.95 }, silex: { color: 0x34373c, rough: 0.5, flat: true },
+  pierre: { color: 0x7d7a74, rough: 0.9, flat: true }, liane: { color: 0x4d5a2c, rough: 0.9 }, palme: { color: 0x7d8440, rough: 0.8 },
+  bambou: { color: 0x7f9a3e, rough: 0.55 }, taro: { color: 0x2f6b2a, rough: 0.6 }, crabe: { color: 0xb5482a, rough: 0.5 },
 };
 
 /** Tout ce qui se ramasse sur l'île. Les objets pris réapparaissent après quelques jours. */
 export class Items {
   readonly group = new THREE.Group();
-  private byType = new Map<ItemId, { mesh: THREE.InstancedMesh; spots: ItemSpot[] }>();
+  private byType = new Map<WorldItemId, { mesh: THREE.InstancedMesh; spots: ItemSpot[] }>();
   private grid = new Map<number, ItemSpot[]>();
   private index = new Map<string, number>();
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler();
@@ -34,7 +42,7 @@ export class Items {
 
   constructor(spots: ItemSpot[], private state: GameState) {
     const key = (x: number, z: number) => Math.floor(x / 8) * 4096 + Math.floor(z / 8);
-    for (const type of Object.keys(CONFIG.items) as ItemId[]) {
+    for (const type of Object.keys(CONFIG.respawnDays) as WorldItemId[]) {
       const list = spots.filter((s) => s.type === type);
       if (!list.length) continue;
       const look = LOOK[type];

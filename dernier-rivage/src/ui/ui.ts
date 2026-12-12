@@ -1,7 +1,7 @@
-import { CONFIG, type ItemId } from '../core/config';
+import { CONFIG, itemDef, type ItemId, type RecipeId } from '../core/config';
 import type { Input } from '../core/input';
 import type { SaveMeta } from '../core/save';
-import { inventoryCount, type GameState, type QualitySetting } from '../core/state';
+import type { GameState, QualitySetting } from '../core/state';
 import { dayNumber, formatHour, moonName } from '../core/time';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -29,10 +29,11 @@ export class Hud {
     el.textContent = text; el.className = `visible ${level === 'danger' ? 'danger' : ''}`;
     this.alertTimer = 4.5;
   }
-  prompt(key: string | null, text = ''): void {
+  /** Une invite, éventuellement suivie d'une seconde action possible au même endroit. */
+  prompt(key: string | null, text = '', key2 = '', text2 = ''): void {
     const el = $('invite');
     if (!key) { el.classList.remove('visible'); return; }
-    const html = `<kbd>${esc(key)}</kbd>${esc(text)}`;
+    const html = (text ? `<kbd>${esc(key)}</kbd>${esc(text)}` : '') + (text2 ? `<span class="sep"></span><kbd>${esc(key2)}</kbd>${esc(text2)}` : '');
     if (el.innerHTML !== html) el.innerHTML = html;
     el.classList.add('visible');
   }
@@ -98,9 +99,19 @@ export interface WatchActions {
   weatherLabel(): string;
   qualityLabel(): string;
   canSleep(): boolean;
+  /** recettes connues, avec l'état des matériaux */
+  recipes(): { id: RecipeId; nom: string; aide: string; besoin: string; ok: boolean }[];
+  craft(id: RecipeId): void;
+  carry(): string;
+  tools(): { nom: string; usure: number }[];
+  freshness(item: ItemId, reserve: boolean): number | null;
+  /** la réserve de l'abri, si on se tient dessous */
+  reserve(): { label: string } | null;
+  deposit(item: ItemId): void;
+  withdraw(item: ItemId): void;
 }
 
-const TABS = ['État', 'Sac', 'Bolt', 'Carte', 'Journal', 'Système'] as const;
+const TABS = ['État', 'Sac', 'Atelier', 'Bolt', 'Carte', 'Journal', 'Système'] as const;
 
 /** La montre : seule interface complète du jeu. L'ouvrir met le jeu en pause. */
 export class Watch {
@@ -123,6 +134,9 @@ export class Watch {
   private act(a: string): void {
     const [kind, arg] = a.split(':');
     if (kind === 'use') this.actions.consume(arg as ItemId);
+    else if (kind === 'craft') this.actions.craft(arg as RecipeId);
+    else if (kind === 'put') this.actions.deposit(arg as ItemId);
+    else if (kind === 'take') this.actions.withdraw(arg as ItemId);
     else if (kind === 'save') this.actions.save();
     else if (kind === 'sleep') this.actions.sleep();
     else if (kind === 'quit') this.actions.quit();
@@ -148,19 +162,36 @@ export class Watch {
     if (this.tab === 0) {
       html = `<div class="heure">${formatHour(s.time)}</div>
         <div class="ligne"><span>Jour ${dayNumber(s.time)}</span><span>${esc(this.actions.weatherLabel())}</span><span>${moonName(s.time)}</span></div>
-        ${bar('Santé', g.sante)}${bar('Faim', g.faim)}${bar('Soif', g.soif)}${bar('Énergie', g.energie)}`;
+        ${bar('Santé', g.sante)}${bar('Faim', g.faim)}${bar('Soif', g.soif)}${bar('Énergie', g.energie)}
+        <div class="ligne"><span>Charge portée</span><span>${esc(this.actions.carry())}</span></div>`;
     } else if (this.tab === 1) {
+      const state = (item: ItemId, reserve: boolean) => {
+        const f = this.actions.freshness(item, reserve);
+        return f === null ? '' : f < 0.25 ? ' — à manger vite' : f < 0.6 ? ' — mûr' : ' — frais';
+      };
       const entries = Object.entries(s.inventory) as [ItemId, number][];
-      html = `<div class="ligne"><span>Poches</span><span>${inventoryCount(s)} / ${CONFIG.pockets}</span></div>`;
+      const tools = this.actions.tools();
+      const reserve = this.actions.reserve();
+      html = `<div class="ligne"><span>Sac</span><span>${esc(this.actions.carry())}</span></div>`;
+      html += tools.map((t) => `<div class="jauge ${t.usure < 0.2 ? 'bas' : ''}"><span>${esc(t.nom)}</span><i><b style="width:${Math.round(t.usure * 100)}%"></b></i><span>${Math.round(t.usure * 100)}</span></div>`).join('');
       html += entries.length ? entries.map(([id, n]) => {
-        const d = CONFIG.items[id];
-        return `<button class="bouton" data-act="use:${id}" ${d.verbe ? '' : 'disabled'}>${d.nom} × ${n}<small>${d.verbe || (id === 'bois' ? `${CONFIG.fire.woodToBuild} pour un feu` : 'allume un feu plus vite')}</small></button>`;
-      }).join('') : '<p class="note">Rien dans les poches.</p>';
+        const d = itemDef(id);
+        return `<button class="bouton" data-act="use:${id}" ${d.verbe ? '' : 'disabled'}>${esc(d.nom)} × ${n}${state(id, false)}<small>${esc(d.verbe || d.aide || '')}</small></button>`;
+      }).join('') : '<p class="note">Rien dans le sac.</p>';
+      if (reserve) {
+        html += `<div class="ligne titre"><span>Réserve de l'abri</span><span>${esc(reserve.label)}</span></div>`;
+        html += entries.filter(([id]) => id !== 'pourri').map(([id, n]) => `<button class="bouton" data-act="put:${id}">Ranger : ${esc(itemDef(id).nom.toLowerCase())} × ${n}<small>↓</small></button>`).join('');
+        const stored = Object.entries(s.reserve) as [ItemId, number][];
+        html += stored.length ? stored.map(([id, n]) => `<button class="bouton" data-act="take:${id}">Reprendre : ${esc(itemDef(id).nom.toLowerCase())} × ${n}${state(id, true)}<small>↑</small></button>`).join('') : '<p class="note">La réserve est vide. Ce qui y est rangé ne se perd pas.</p>';
+      } else html += '<p class="note">Sous mon abri, je pourrai ranger des affaires à la réserve.</p>';
     } else if (this.tab === 2) {
-      html = '<p>&gt; Aucun signal.</p><p class="note">Module de communication absent. La montre attend un appareil à appairer.</p>';
+      html = '<p class="note">Ce que je sais fabriquer de mes mains.</p>' + this.actions.recipes().map((r) =>
+        `<button class="bouton recette" data-act="craft:${r.id}" ${r.ok ? '' : 'disabled'}>${esc(r.nom)}<small>${esc(r.aide)}</small><em>${esc(r.besoin)}</em></button>`).join('');
     } else if (this.tab === 3) {
-      html = '<p>&gt; Cartographie indisponible.</p><p class="note">Aucun relevé de terrain en mémoire. Il faudrait un capteur pour dresser la carte.</p>';
+      html = '<p>&gt; Aucun signal.</p><p class="note">Module de communication absent. La montre attend un appareil à appairer.</p>';
     } else if (this.tab === 4) {
+      html = '<p>&gt; Cartographie indisponible.</p><p class="note">Aucun relevé de terrain en mémoire. Il faudrait un capteur pour dresser la carte.</p>';
+    } else if (this.tab === 5) {
       html = `<div class="journal">${s.journal.length ? s.journal.slice(-12).reverse().map((j) => `<p>${esc(j.text)}</p>`).join('') : '<p class="note">Le journal est vide.</p>'}</div>`;
     } else {
       const q = s.quality;

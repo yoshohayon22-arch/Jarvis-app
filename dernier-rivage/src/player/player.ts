@@ -29,6 +29,8 @@ export class Player {
   private out = { x: 0, y: 0, z: 0 };
   /** 1 = allongé sur le sable (réveil), 0 = debout. */
   lie = 0;
+  /** ralentissement dû à la charge portée (1 = aucun) */
+  speedFactor = 1;
 
   constructor(private state: GameState, private island: Island, private physics: Physics, private bus: EventBus) {
     this.camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.12, 15000);
@@ -78,7 +80,7 @@ export class Player {
 
     let dy = 0;
     if (st.swimming) {
-      const speed = st.sprinting ? P.swimSprintSpeed : P.swimSpeed;
+      const speed = (st.sprinting ? P.swimSprintSpeed : P.swimSpeed) * this.speedFactor;
       // On plonge en regardant vers le bas tout en avançant, on remonte avec Saut
       const dive = my > 0.1 ? Math.sin(p.pitch) * my : 0;
       const k = Math.cos(p.pitch);
@@ -90,7 +92,7 @@ export class Player {
       this.vy = lerp(this.vy, targetVy, 1 - Math.exp(-dt * 4));
       dy = this.vy * dt;
     } else {
-      let speed = st.crouching ? P.crouchSpeed : st.sprinting ? P.runSpeed : P.walkSpeed;
+      let speed = (st.crouching ? P.crouchSpeed : st.sprinting ? P.runSpeed : P.walkSpeed) * this.speedFactor;
       if (st.waterDepth > 0.25) speed *= 1 - P.wadeSlowdown * clamp(st.waterDepth / 1.25, 0, 1);
       const accel = st.grounded ? 11 : 2.5;
       this.vel.x = lerp(this.vel.x, wx * speed, 1 - Math.exp(-dt * accel));

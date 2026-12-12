@@ -10,7 +10,7 @@ function glowTexture(): THREE.CanvasTexture {
 }
 
 interface Puff { sprite: THREE.Sprite; mat: THREE.SpriteNodeMaterial; age: number; life: number; vx: number; vz: number; smoke: boolean }
-interface Visual { group: THREE.Group; light: THREE.PointLight; puffs: Puff[]; ember: THREE.Mesh; heat: number }
+interface Visual { group: THREE.Group; light: THREE.PointLight; puffs: Puff[]; ember: THREE.Mesh; heat: number; food: THREE.Mesh[] }
 
 /** Flammes, fumée et lumière des feux de camp. */
 export class FireFx {
@@ -47,8 +47,15 @@ export class FireFx {
       group.add(sprite);
       puffs.push({ sprite, mat, age: Math.random() * 2, life: smoke ? 3.5 + Math.random() * 2 : 0.5 + Math.random() * 0.5, vx: 0, vz: 0, smoke });
     }
+    // Ce qui cuit : posé sur les pierres, au bord des flammes
+    const food: THREE.Mesh[] = [];
+    for (let i = 0; i < 3; i++) {
+      const a = 0.9 + i * 2.1, m = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), new THREE.MeshStandardNodeMaterial({ color: 0x8a6a45, roughness: 0.8 }));
+      m.position.set(Math.cos(a) * 0.33, 0.16, Math.sin(a) * 0.33); m.scale.set(1.2, 0.7, 1); m.visible = false; m.castShadow = true;
+      food.push(m); group.add(m);
+    }
     this.group.add(group);
-    return { group, light, puffs, ember, heat: f.lit ? 1 : 0 };
+    return { group, light, puffs, ember, heat: f.lit ? 1 : 0, food };
   }
 
   update(fires: FireState[], dt: number, t: number, wind: number, daylight: number): void {
@@ -61,6 +68,11 @@ export class FireFx {
       const flick = 0.82 + 0.1 * Math.sin(t * 11 + f.id) + 0.08 * Math.sin(t * 23.7 + f.id * 2);
       v.light.intensity = v.heat * flick * 34;
       (v.ember.material as THREE.MeshBasicNodeMaterial).opacity = v.heat * 0.9;
+      v.food.forEach((m, i) => {
+        const c = f.cook?.[i];
+        m.visible = !!c;
+        if (c) { const k = Math.min(1.6, c.t / 60); (m.material as THREE.MeshStandardNodeMaterial).color.setRGB(0.55 - k * 0.3, 0.42 - k * 0.24, 0.27 - k * 0.15); }
+      });
       for (const p of v.puffs) {
         p.age += dt;
         if (p.age > p.life) {

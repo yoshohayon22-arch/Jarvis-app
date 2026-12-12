@@ -1,15 +1,15 @@
 import * as THREE from 'three/webgpu';
 import { attribute, cameraPosition, dot, float, max, normalize, positionLocal, positionWorld, pow, sin, texture, time, triplanarTexture, vec3 } from 'three/tsl';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { ItemId } from '../core/config';
+import type { WorldItemId } from '../core/config';
 import { makeNoise2D, makeRng, smoothstep } from '../core/rng';
 import { makeBanana, makeBush, makeFern, makeFoliageTextures, makeGrass, makePalm, makeRock, makeTree, type PlantGeo } from './foliage';
 import { LANDMARKS, WORLD, type Island } from './island';
 import { ENV } from './sky';
 import { loadTexture } from './terrain';
 
-export interface Collider { x: number; y: number; z: number; r: number; h: number; ball: boolean }
-export interface ItemSpot { id: string; type: ItemId; x: number; y: number; z: number; rot: number }
+export interface Collider { x: number; y: number; z: number; r: number; h: number; ball: boolean; kind: string }
+export interface ItemSpot { id: string; type: WorldItemId; x: number; y: number; z: number; rot: number }
 
 const CELL = 128;
 
@@ -51,6 +51,8 @@ export class Vegetation {
   readonly items: ItemSpot[] = [];
   private cells: Cell[] = [];
   private treeDist = 900; private underDist = 220;
+  private trees: (Collider & { index: number })[] = [];
+  private treeGrid = new Map<number, (Collider & { index: number })[]>();
 
   constructor(island: Island) {
     const tex = makeFoliageTextures();
@@ -89,7 +91,7 @@ export class Vegetation {
       return false;
     };
     let itemN = 0;
-    const addItem = (type: ItemId, x: number, z: number, dy: number, r: () => number) => {
+    const addItem = (type: WorldItemId, x: number, z: number, dy: number, r: () => number) => {
       const y = island.heightAt(x, z);
       if (y < 0.5) return;
       this.items.push({ id: `${type}${itemN++}`, type, x, y: y + dy, z, rot: r() * 6.283 });
@@ -124,11 +126,14 @@ export class Vegetation {
           const tint = opt.tint[0] + cr * (opt.tint[1] - opt.tint[0]);
           col.setRGB(tint * (0.94 + sr * 0.12), tint, tint * (0.9 + tr * 0.15));
           l.c.push(col.r, col.g, col.b);
-          if (opt.collide) this.colliders.push({ x, y: h, z, r: sp.geo.trunkRadius * sc, h: Math.min(4, sp.geo.height * sc), ball: kind === 'rock' });
+          if (opt.collide) this.colliders.push({ x, y: h, z, r: sp.geo.trunkRadius * sc, h: Math.min(4, sp.geo.height * sc), ball: kind === 'rock', kind });
           // Ce que la plante laisse à ramasser
           if (kind === 'palm' && sr < 0.3) for (let k = 0; k < (tr < 0.4 ? 2 : 1); k++) addItem('coco', x + (rng() - 0.5) * 5, z + (rng() - 0.5) * 5, 0.1, rng);
           if (kind === 'banana' && sr < 0.3) addItem('banane', x + 0.25, z + 0.1, 1.25 * sc, rng);
           if (kind === 'treeB' && sr < 0.035) for (let k = 0; k < 2; k++) addItem('mangue', x + (rng() - 0.5) * 3.5, z + (rng() - 0.5) * 3.5, 0.06, rng);
+          if (kind === 'palm' && tr > 0.45) addItem('palme', x + (rng() - 0.5) * 6, z + (rng() - 0.5) * 6, 0.03, rng);
+          if ((kind === 'treeA' || kind === 'treeB') && cr < 0.16) addItem('liane', x + Math.cos(rot) * (sp.geo.trunkRadius * sc + 0.12), z + Math.sin(rot) * (sp.geo.trunkRadius * sc + 0.12), 1.0, rng);
+          if (kind === 'rock' && sc < 1.1 && tr < 0.3) addItem('pierre', x + (rng() - 0.5) * 2.5, z + (rng() - 0.5) * 2.5, 0.04, rng);
           if (kind === 'bush' && sr < 0.05) addItem('baies', x + 0.3, z + 0.2, 0.75 * sc, rng);
         }
       };
@@ -163,6 +168,23 @@ export class Vegetation {
         else if (roll > 0.999 - (rv.d < rv.halfWidth + 9 ? 0.5 : b.volcan > 0.3 ? 0.12 : 0.012)) addItem('silex', x, z, 0.05, rng);
       }
 
+      // Bambou et taro au bord de l'eau douce, pierres roulées, crabes sur le sable mouillé
+      for (let n = 0; n < 60; n++) {
+        const x = x0 + rng() * CELL, z = z0 + rng() * CELL, roll = rng();
+        const h = island.heightAt(x, z);
+        if (h < 0.55 || reserved(x, z, -6)) continue;
+        const b = island.biomeAt(x, z), rv = island.riverAt(x, z);
+        if (rv.d < rv.halfWidth + 0.6) continue;
+        const bank = rv.d - rv.halfWidth;
+        if (bank < 16 && rv.surface > 0.05 && h < 120) {
+          if (roll < 0.3 && clump(x / 30 + 9, z / 30) > -0.1) addItem('bambou', x, z, 0, rng);
+          else if (roll < 0.42 && bank < 7) addItem('taro', x, z, 0, rng);
+          else if (roll < 0.52 && bank < 5) addItem('pierre', x, z, 0.04, rng);
+        } else if (b.jungle > 0.5 && roll < 0.035 && clump(x / 40 - 4, z / 40 + 7) > 0.45) addItem('bambou', x, z, 0, rng);
+        else if (b.sable > 0.7 && h < 1.5 && roll < 0.1) addItem('crabe', x, z, 0.03, rng);
+        else if (b.sable > 0.6 && h < 3 && roll > 0.975) addItem('pierre', x, z, 0.04, rng);
+      }
+
       for (const [sp, l] of lists) {
         const count = l.m.length / 16;
         const add = (geo: THREE.BufferGeometry | undefined, mat: THREE.Material | undefined) => {
@@ -186,6 +208,25 @@ export class Vegetation {
     const r = makeRng(99);
     for (let i = 0; i < 5; i++) addItem('bois', island.camp.x + (r() - 0.5) * 22, island.camp.z + (r() - 0.5) * 12, 0.04, r);
     for (let i = 0; i < 3; i++) addItem('coco', island.camp.x + (r() - 0.5) * 26, island.camp.z - 6 - r() * 8, 0.1, r);
+    for (let i = 0; i < 3; i++) addItem('pierre', island.camp.x + (r() - 0.5) * 40, island.camp.z + 8 + r() * 14, 0.04, r);
+    for (let i = 0; i < 5; i++) addItem('palme', island.camp.x + (r() - 0.5) * 44, island.camp.z - 12 - r() * 10, 0.03, r);
+
+    this.trees = this.colliders.map((c, index) => ({ ...c, index })).filter((c) => !c.ball);
+    for (const t of this.trees) { const k = Math.floor(t.x / 8) * 4096 + Math.floor(t.z / 8); (this.treeGrid.get(k) ?? this.treeGrid.set(k, []).get(k)!).push(t); }
+  }
+
+  /** Arbre ou palmier visé, à portée de bras : c'est lui qu'on entaille. */
+  treeAt(eye: THREE.Vector3, fwd: THREE.Vector3, reach: number): (Collider & { index: number }) | null {
+    let best: (Collider & { index: number }) | null = null, bd = Infinity;
+    const cx = Math.floor(eye.x / 8), cz = Math.floor(eye.z / 8);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const t of this.treeGrid.get((cx + i) * 4096 + cz + j) ?? []) {
+      const dx = t.x - eye.x, dz = t.z - eye.z, d = Math.hypot(dx, dz) - t.r;
+      if (d > reach || d >= bd) continue;
+      const fl = Math.hypot(fwd.x, fwd.z) || 1;
+      if ((dx * fwd.x + dz * fwd.z) / ((d + t.r) * fl || 1) < 0.8) continue;
+      bd = d; best = t;
+    }
+    return best;
   }
 
   setQuality(treeDist: number, underDist: number, density: number): void {

@@ -2,10 +2,15 @@ import * as THREE from 'three/webgpu';
 import { pass } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { AudioSystem } from '../audio/audio';
+import { Hands } from '../player/hands';
 import { Player } from '../player/player';
+import { Camp } from '../survival/camp';
+import { Craft } from '../survival/craft';
 import { Fires } from '../survival/fire';
+import { freshnessLeft } from '../survival/stock';
 import { Survival } from '../survival/survival';
 import { Hud, Menu, Watch } from '../ui/ui';
+import { CampFx } from '../world/campFx';
 import { FireFx } from '../world/fireFx';
 import { generateIsland, VOLCANO, type Island } from '../world/island';
 import { Items } from '../world/items';
@@ -15,14 +20,14 @@ import { ENV, Sky } from '../world/sky';
 import { buildDataTextures, buildTerrain } from '../world/terrain';
 import { Vegetation } from '../world/vegetation';
 import { Weather } from '../world/weather';
-import { CONFIG, type ItemId } from './config';
+import { CONFIG, itemDef, type ItemId, type RecipeId, type StructureType, type ToolId } from './config';
 import { EventBus } from './events';
 import { Input } from './input';
 import { Physics } from './physics';
 import { AutoQuality, type QualityLevel } from './quality';
 import { clamp, lerp, smoothstep } from './rng';
 import { Saves } from './save';
-import { newGameState, type GameState } from './state';
+import { carriedWeight, newGameState, type GameState } from './state';
 import { dayNumber, hourOf, moonIllumination } from './time';
 
 type Mode = 'menu' | 'intro' | 'play' | 'watch' | 'sleep' | 'dead';
@@ -39,7 +44,10 @@ export class Game {
   private scene = new THREE.Scene();
   private island!: Island;
   private sky!: Sky; private ocean!: Ocean; private veg!: Vegetation; private items!: Items;
-  private rain = new Rain(); private fireFx = new FireFx();
+  private rain = new Rain(); private fireFx = new FireFx(); private campFx = new CampFx(); private hands = new Hands();
+  private craft!: Craft; private camp!: Camp;
+  /** récolte en cours : la cible et le nombre de coups déjà portés */
+  private work = { id: '', n: 0 };
   private physics!: Physics; private player!: Player;
   private survival!: Survival; private fires!: Fires; private weather!: Weather;
   private input!: Input; private hud = new Hud(); private watch!: Watch; private menu!: Menu;
@@ -68,7 +76,7 @@ export class Game {
     this.scene.add(buildTerrain(this.island, data));
     this.sky = new Sky(this.scene);
     this.ocean = new Ocean(data, ripple);
-    this.scene.add(this.ocean.mesh, buildRiver(this.island, ripple), this.rain.mesh, this.fireFx.group);
+    this.scene.add(this.ocean.mesh, buildRiver(this.island, ripple), this.rain.mesh, this.fireFx.group, this.campFx.group);
 
     this.menu.status('Plantation de la jungle…');
     await new Promise((r) => setTimeout(r, 30));
@@ -84,6 +92,10 @@ export class Game {
     this.survival = new Survival(this.state, this.bus);
     this.fires = new Fires(this.state, this.bus);
     this.weather = new Weather(this.state, this.bus);
+    this.craft = new Craft(this.state, this.bus);
+    this.camp = new Camp(this.state, this.bus);
+    this.scene.add(this.player.camera);
+    this.player.camera.add(this.hands.group);
 
     this.pipeline = new THREE.RenderPipeline(this.renderer);
     this.quality = new AutoQuality((l) => this.applyQuality(l), 'auto');
@@ -99,6 +111,17 @@ export class Game {
       weatherLabel: () => this.weather.label(),
       qualityLabel: () => this.quality.label(),
       canSleep: () => Survival.canSleepNow(this.state),
+      recipes: () => (Object.keys(CONFIG.recipes) as RecipeId[]).map((id) => {
+        const r = CONFIG.recipes[id];
+        return { id, nom: r.nom, aide: r.aide, besoin: this.craft.needsText(id), ok: this.craft.hasAll(id) };
+      }),
+      craft: (id) => this.make(id),
+      carry: () => `${carriedWeight(this.state).toFixed(1).replace('.', ',')} / ${CONFIG.carry.maxKg} kg`,
+      tools: () => (Object.keys(this.state.tools) as ToolId[]).map((t) => ({ nom: CONFIG.tools[t].nom, usure: this.craft.wear(t) })),
+      freshness: (item, reserve) => freshnessLeft(reserve ? this.state.reserveFresh : this.state.fresh, item, this.state.time),
+      reserve: () => (this.camp.shelterAt(this.state.player.x, this.state.player.z) ? { label: `${this.camp.reserveWeight().toFixed(1).replace('.', ',')} / ${this.camp.reserveCapacity()} kg` } : null),
+      deposit: (item) => { if (!this.camp.deposit(item)) this.watch.message('La réserve est pleine.'); },
+      withdraw: (item) => { if (!this.camp.withdraw(item)) this.watch.message('Je suis trop chargé pour reprendre ça.'); },
     }, this.input);
     this.wireEvents(canvas);
 
@@ -121,6 +144,10 @@ export class Game {
     b.on('itemPicked', () => this.audio.tap('prendre'));
     b.on('consumed', () => this.audio.tap('manger'));
     b.on('died', (e) => this.die(e.cause));
+    b.on('toolBroke', (e) => { this.audio.tap('casse'); this.hud.alert(`${CONFIG.tools[e.tool as ToolId].nom} : cassé`, 'danger'); this.hud.think('Cassé net. Il va falloir en refaire un.'); });
+    b.on('rotted', (e) => this.hud.think(e.where === 'sac' ? 'Ça sent mauvais… Quelque chose a pourri dans mon sac.' : 'Des provisions ont pourri dans la réserve.'));
+    b.on('cooked', (e) => { if (e.burnt) this.hud.think('Carbonisé. J\'ai laissé ça trop longtemps sur le feu.'); else this.hud.alert(e.item === 'eauDouce' ? 'L\'eau a bouilli' : 'C\'est cuit', 'info'); });
+    b.on('built', () => this.audio.tap('coup'));
     b.on('fireLit', () => this.once('feuAllume', 'Le feu a pris ! De la lumière, de la chaleur… Il faudra le nourrir en bois.'));
     b.on('fireOut', (e) => this.hud.think(e.cause === 'pluie' ? 'La pluie a noyé mon feu. Il lui faudrait un abri.' : 'Le feu s\'est éteint. Plus de bois.'));
     b.on('weatherChanged', (e) => {
@@ -141,6 +168,11 @@ export class Game {
     this.state.flags[key] = true;
     this.hud.think(text);
     return true;
+  }
+
+  private restBonus(): number {
+    const sh = this.camp.shelterAt(this.state.player.x, this.state.player.z);
+    return sh ? CONFIG.camp.restBonus[sh.type as 'abri' | 'cabane'] : 1;
   }
 
   private applyQuality(l: QualityLevel): void {
@@ -177,8 +209,8 @@ export class Game {
     if (this.params.has('x')) { const x = Number(this.params.get('x')), z = Number(this.params.get('z')); Object.assign(this.state.player, { x, z, y: this.island.heightAt(x, z) }); }
     if (this.params.has('yaw')) this.state.player.yaw = (Number(this.params.get('yaw')) * Math.PI) / 180;
     if (this.params.has('rain')) Object.assign(this.state.weather, { raining: true, rainUntil: this.state.time + 1, rain: 1, cloud: 0.9 });
-    for (const sys of [this.player, this.survival, this.fires, this.weather, this.items]) sys.setState(this.state);
-    this.fireFx.clear();
+    for (const sys of [this.player, this.survival, this.fires, this.weather, this.items, this.craft, this.camp]) sys.setState(this.state);
+    this.fireFx.clear(); this.campFx.clear();
     this.quality.set(this.params.has('q') ? (Number(this.params.get('q')) as 0) : this.state.quality);
     this.lastDay = dayNumber(this.state.time);
     this.buildPipeline();
@@ -223,8 +255,51 @@ export class Game {
 
   private consume(item: ItemId): void {
     if (!this.survival.consume(item)) return;
-    const texts: Partial<Record<ItemId, string>> = { coco: 'L\'eau de coco… Jamais rien bu d\'aussi bon.', banane: 'Une banane mûre. Ça cale un peu.', mangue: 'Sucrée et juteuse.', baies: 'Acides, mais ça se mange.' };
+    const texts: Partial<Record<ItemId, string>> = {
+      coco: 'L\'eau de coco… Jamais rien bu d\'aussi bon. Je garde la coque.', banane: 'Une banane mûre. Ça cale un peu.', mangue: 'Sucrée et juteuse.', baies: 'Acides, mais ça se mange.',
+      taroCuit: 'Farineux, chaud, nourrissant. Un vrai repas.', crabeCuit: 'De la chair grillée… un festin.', eauBouillie: 'De l\'eau propre. Aucun risque.', pourri: 'Je jette ça loin du camp.',
+    };
     this.watch.message(texts[item] ?? '');
+  }
+
+  /** Fabrique un outil, ou construit une structure devant soi. */
+  private make(id: RecipeId): void {
+    const r = CONFIG.recipes[id], s = this.state, p = s.player;
+    if (r.type === 'outil') {
+      const no = this.craft.craftTool(id as ToolId);
+      this.watch.message(no ?? `${r.nom} : fabriqué.`);
+      if (!no) { this.audio.tap('coup'); s.journal.push({ time: s.time, text: `Jour ${dayNumber(s.time)} — J'ai fabriqué : ${r.nom.toLowerCase()}.` }); }
+      return;
+    }
+    const type = id as StructureType;
+    if (!this.craft.hasAll(id)) { this.watch.message('Il me manque des matériaux.'); return; }
+    const d = type === 'collecteur' ? 2.0 : 3.2;
+    const x = p.x - Math.sin(p.yaw) * d, z = p.z - Math.cos(p.yaw) * d, y = this.island.heightAt(x, z);
+    const n = { x: 0, y: 1, z: 0 };
+    this.island.normalAt(x, z, n);
+    const no = this.camp.refusal(type, x, z, this.island.camp, y, n.y);
+    if (no) { this.watch.message(no); return; }
+    this.craft.payStructure(id);
+    this.camp.build(type, x, y, z, Math.atan2(p.x - x, p.z - z));
+    this.closeWatch();
+    this.hud.think(type === 'abri' ? 'Un toit. Sous l\'auvent, mon feu tiendra sous la pluie, et je peux y ranger des affaires.' : type === 'cabane' ? 'Ma cabane. Des murs, un plancher… presque une maison.' : 'À la prochaine averse, les coques se rempliront toutes seules.');
+  }
+
+  /**
+   * Un geste de récolte sur une cible. Renvoie true quand la récolte est terminée.
+   * Chaque coup coûte du souffle et use l'outil.
+   */
+  private strike(id: string, coups: number, tool: ToolId | null): boolean {
+    if (this.survival.stamina < 6) { this.hud.think('Plus de souffle… Une seconde.'); return false; }
+    if (this.work.id !== id) this.work = { id, n: 0 };
+    this.work.n++;
+    this.survival.stamina -= 5;
+    this.hands.strike();
+    this.audio.tap(tool ? 'coup' : 'frotter');
+    if (tool) this.craft.use(tool);
+    if (this.work.n < coups) return false;
+    this.work = { id: '', n: 0 };
+    return true;
   }
 
   private trySleep(): void {
@@ -285,6 +360,7 @@ export class Game {
       if (!paused) {
         oceanTime.value += dt;
         const sea = seaHeightAt(this.island, p.x, p.z, oceanTime.value, ENV.storm.value);
+        this.player.speedFactor = this.survival.speedFactor();
         const st = this.player.update(dt, this.input, sea, this.survival.stamina, frozen);
         if (st.fallDamage > 0) { s.gauges.sante = Math.max(0, s.gauges.sante - st.fallDamage); this.hud.alert('Chute', 'danger'); }
         this.jungle = lerp(this.jungle, this.island.biomeAt(p.x, p.z).jungle, 1 - Math.exp(-dt * 1.5));
@@ -292,8 +368,9 @@ export class Game {
         if (this.mode !== 'dead' && this.mode !== 'intro') {
           s.time += (dt * speed) / CONFIG.time.dayLengthSeconds;
           this.weather.step(dt * speed, this.jungle, CONFIG.time.dayLengthSeconds);
-          this.fires.step(dt * speed, dt);
-          this.survival.step(dt, { sprinting: st.sprinting, swimming: st.swimming, underwater: st.underwater, sleeping, nearFire: this.fires.warmAt(p.x, p.z), gameSpeed: speed });
+          this.fires.step(dt * speed, dt, (f) => this.camp.covers(f.x, f.z));
+          this.camp.step(dt * speed);
+          this.survival.step(dt, { sprinting: st.sprinting, swimming: st.swimming, underwater: st.underwater, sleeping, nearFire: this.fires.warmAt(p.x, p.z), gameSpeed: speed, shelter: this.restBonus() });
           this.items.update(dt * speed);
         }
         if (this.mode === 'play') { this.interact(); this.story(dt); this.quality.sample(real); }
@@ -335,6 +412,8 @@ export class Game {
     if (!paused) {
       this.rain.update(oceanTime.value, this.player.status.underwater ? 0 : s.weather.rain, s.weather.wind, cam.position, this.sky.light);
       this.fireFx.update(s.fires, dt, oceanTime.value, s.weather.wind, this.sky.light);
+      this.campFx.update(s.structures);
+      this.hands.update(dt, s.equipped, this.mode === 'play' && !this.player.status.swimming, oceanTime.value * 5 * Math.min(1, this.player.status.speed / 2));
     }
     if (draw) this.pipeline.render();
   }
@@ -366,7 +445,7 @@ export class Game {
     if (this.modeTime < 1.6) return;
     if (g.soif < 6) this.wake('La soif me réveille. Je dois boire.');
     else if (g.faim < 5) this.wake('La faim me réveille.');
-    else if (slept > 1.5 && g.energie >= 99 && h > 5.5 && h < 19) this.wake(s.weather.raining ? 'Je me réveille trempé. Il pleut.' : 'Le jour est là. Je me sens mieux.');
+    else if (slept > 1.5 && g.energie >= 99 && h > 5.5 && h < 19) this.wake(this.restBonus() > 1 ? 'Le jour est là. J\'ai bien dormi, à l\'abri.' : s.weather.raining ? 'Je me réveille trempé. Il pleut.' : 'Le jour est là. Je me sens mieux.');
     else if (slept > 14) this.wake('J\'ai dormi trop longtemps.');
   }
 
@@ -414,32 +493,103 @@ export class Game {
       }
       return;
     }
-    this.hud.gesture(null);
-    if (fire && fire.lit && (s.inventory.bois ?? 0) > 0) {
-      this.hud.prompt(key, 'Ajouter du bois');
-      if (inp.interactPressed) { if (this.fires.feed(fire)) this.audio.tap('prendre'); else this.hud.think('Le feu a assez de bois.'); }
-      return;
-    }
+    const key2 = inp.label('second');
+    const take = (item: ItemId, n: number) => {
+      const got = this.survival.addUpTo(item, n);
+      if (got < n) this.hud.think(got ? 'Je ne peux pas tout porter : j\'en laisse une partie.' : 'Je suis trop chargé pour porter ça en plus.');
+      return got;
+    };
 
+    // Feu allumé : retirer ce qui est cuit, nourrir le feu, mettre à cuire
+    if (fire && fire.lit) {
+      const ready = this.fires.ready(fire);
+      const raw = this.fires.canCook(fire) ? (Object.keys(s.inventory) as ItemId[]).find((i) => itemDef(i).cuit) : undefined;
+      const wood = (s.inventory.bois ?? 0) > 0;
+      this.hud.gesture(fire.cook.length ? (ready ? 'Prêt — à retirer avant que ça brûle' : 'Cuisson…') : null, this.fires.cookProgress(fire));
+      if (ready || wood || raw) {
+        this.hud.prompt(key, ready ? `Retirer : ${itemDef(ready).nom.toLowerCase()}` : wood ? 'Ajouter du bois' : '', key2, raw ? `Mettre sur le feu : ${itemDef(raw).nom.toLowerCase()}` : '');
+        if (inp.interactPressed) {
+          if (ready) { if (this.survival.canCarry(ready)) { this.fires.takeCooked(fire); this.survival.add(ready); this.once('cuit', 'Cuit à point. Ce qui est cuit se garde aussi plus longtemps que le cru.'); } else this.hud.think('Je suis trop chargé pour prendre ça.'); }
+          else if (wood) { if (this.fires.feed(fire)) this.audio.tap('prendre'); else this.hud.think('Le feu a assez de bois.'); }
+        } else if (inp.altPressed && raw && this.survival.remove(raw)) {
+          this.fires.cook(fire, raw);
+          this.audio.tap('prendre');
+          this.once('cuisson', 'Je surveille la cuisson. Trop longtemps sur le feu, et tout sera carbonisé.');
+        }
+        return;
+      }
+    } else this.hud.gesture(null);
+
+    // Objets posés ou plantes à récolter
     const item = this.items.nearest(this.player.eye, this.player.forward, CONFIG.player.reach);
     if (item) {
-      this.hud.prompt(key, `Ramasser : ${CONFIG.items[item.type].nom.toLowerCase()}`);
+      const hv = (CONFIG.harvest as Record<string, { coups: number; outil: string; rend: number; verbe: string } | undefined>)[item.type];
+      const nom = CONFIG.items[item.type].nom.toLowerCase();
+      if (hv) {
+        const tool = hv.outil ? this.craft.toolFor(hv.outil) : null;
+        if (hv.outil && !tool) {
+          this.hud.prompt(key, `${hv.verbe} — il faut une lame`);
+          if (inp.interactPressed) this.once('lame', 'À mains nues, impossible. Un silex, un bâton, une liane : de quoi tailler un couteau. (montre → Atelier)');
+          return;
+        }
+        this.hud.prompt(key, `${hv.verbe} (appuis répétés)`);
+        this.hud.gesture(this.work.id === item.id && this.work.n ? hv.verbe : null, this.work.id === item.id ? this.work.n / hv.coups : 0);
+        if (inp.interactPressed && this.strike(item.id, hv.coups, tool)) {
+          if (take(item.type, hv.rend)) this.items.collect(item);
+          if (item.type === 'taro') this.once('taro', 'Du taro. Cru, c\'est toxique : il faut le cuire sur le feu.');
+          else if (item.type === 'bambou') this.once('bambou', 'Du bambou : léger, droit, solide. Le meilleur matériau de l\'île.');
+          else if (item.type === 'liane') this.once('liane', 'Une liane souple et solide. De la corde, en somme.');
+        }
+        return;
+      }
+      this.hud.prompt(key, `Ramasser : ${nom}`);
       if (inp.interactPressed && this.survival.add(item.type)) {
         this.items.collect(item);
         if (item.type === 'coco') this.once('coco', 'Une noix de coco. Je peux l\'ouvrir depuis mon sac, sur la montre.');
         else if (item.type === 'bois') this.once('bois', `Du bois sec. Avec ${CONFIG.fire.woodToBuild} morceaux, je pourrai faire un feu.`);
         else if (item.type === 'silex') this.once('silex', 'Un silex ! Avec ça, allumer un feu sera bien plus rapide.');
+        else if (item.type === 'pierre') this.once('pierre', 'Une bonne pierre dure. Emmanchée sur un bâton, ça ferait une hache.');
+        else if (item.type === 'crabe') this.once('crabe', 'Un crabe. Grillé sur le feu, ce sera un vrai repas. Cru… je préfère éviter.');
+        else if (item.type === 'palme') this.once('palme', 'Des palmes tombées. De quoi couvrir un toit.');
       }
       return;
     }
 
+    // Collecteur de pluie
+    const col = this.camp.nearestCollector(p.x, p.z, 2.4);
+    if (col) {
+      const doses = Math.floor(col.eau), shell = (s.inventory.coque ?? 0) > 0;
+      this.hud.prompt(key, doses ? `Boire l'eau de pluie (${doses})` : 'Collecteur vide — il attend la pluie', key2, doses && shell ? 'Remplir une coque' : '');
+      if (inp.interactPressed && doses) { if (s.gauges.soif > 92) this.hud.think('Je n\'ai plus soif.'); else this.camp.drink(col); }
+      else if (inp.altPressed && doses && shell && this.survival.remove('coque')) { col.eau -= 1; this.survival.add('eauBouillie', 1, true); }
+      return;
+    }
+
+    // Arbres et palmiers : on y prélève branches et palmes
+    const tree = this.veg.treeAt(this.player.eye, this.player.forward, 1.5);
+    if (tree && !st.swimming) {
+      const palm = tree.kind === 'palm', hv = palm ? CONFIG.harvest.palmes : CONFIG.harvest.branches, id = `arbre${tree.index}`;
+      const tool = this.craft.toolFor(hv.outil), regrow = s.collected[id];
+      if (tool && (regrow === undefined || s.time >= regrow)) {
+        this.hud.prompt(key, `${hv.verbe} (appuis répétés)`);
+        this.hud.gesture(this.work.id === id && this.work.n ? hv.verbe : null, this.work.id === id ? this.work.n / hv.coups : 0);
+        if (inp.interactPressed && this.strike(id, hv.coups, tool)) {
+          take(palm ? 'palme' : 'bois', hv.rend);
+          s.collected[id] = s.time + hv.repousseJours;
+        }
+        return;
+      }
+      if (tool && inp.interactPressed) this.hud.think(palm ? 'J\'ai déjà pris ses palmes basses. Il faut le laisser repousser.' : 'J\'ai déjà pris ce qui était à ma portée sur celui-ci.');
+    }
+
     const river = this.island.riverAt(p.x, p.z);
     if (river.d < river.halfWidth + 1.3 && river.surface > 0.05 && !st.swimming && this.player.forward.y < -0.15) {
-      this.hud.prompt(key, 'Boire à la rivière');
+      const shell = (s.inventory.coque ?? 0) > 0;
+      this.hud.prompt(key, 'Boire à la rivière', key2, shell ? 'Remplir une coque' : '');
       if (inp.interactPressed) {
         if (s.gauges.soif > 92) this.hud.think('Je n\'ai plus soif.');
         else this.survival.drinkRiver(Math.random());
-      }
+      } else if (inp.altPressed && shell && this.survival.fillShell()) this.once('coqueEau', 'Une coque pleine. Posée sur le feu, l\'eau bouillira : plus de risque de tomber malade.');
       return;
     }
     if (st.waterDepth > 0.15 && !st.swimming && this.player.forward.y < -0.5 && s.gauges.soif < 60) {
@@ -459,6 +609,10 @@ export class Game {
     if (this.modeTime > 22) this.once('bouger', `Je ne peux pas rester là. Longer la plage, chercher des palmiers… (${this.input.label('courir')} pour courir)`);
     if (this.modeTime > 45 && !s.flags.coco) this.once('indiceCoco', 'Les cocotiers bordent la plage. Il doit y avoir des noix tombées au sol.');
     if (s.stats.distance > 250 && !s.flags.riviere) this.once('indiceEau', 'L\'eau douce descend toujours des montagnes vers la mer. En longeant la côte vers l\'est, je finirai par croiser un cours d\'eau.');
+    if (s.flags.premierFeu && !s.tools.couteau) this.once('ideeCouteau', `Un silex, un bâton, une liane… de quoi me tailler un couteau. (${this.input.label('montre')} → Atelier)`);
+    if (s.weather.rain > 0.5 && !this.camp.shelter()) this.once('ideeAbri', 'Trempé jusqu\'aux os. Des perches, des palmes, des lianes : je sais monter un abri. (montre → Atelier)');
+    if (this.camp.shelter() && s.weather.rain > 0.5 && !this.camp.nearestCollector(p.x, p.z, 1e9)) this.once('ideeCollecteur', 'Toute cette eau qui tombe… Avec du bambou et des coques, je pourrais la recueillir.');
+    if (this.survival.overload() > 0.6) this.once(`charge${dayNumber(s.time)}`, 'Je suis trop chargé, je me traîne. Il faudrait déposer une partie de tout ça au camp.');
     if (this.jungle > 0.6) this.once('jungle', 'La jungle. Dense, bruyante, vivante. Rester attentif.');
     const river = this.island.riverAt(p.x, p.z);
     if (river.d < 14 && river.surface > 0.05) this.once('voitRiviere', 'J\'entends de l\'eau… Une rivière !');

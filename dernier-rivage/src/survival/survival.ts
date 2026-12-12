@@ -1,8 +1,9 @@
-import { CONFIG, type ItemId } from '../core/config';
+import { CONFIG, itemDef, type ItemId } from '../core/config';
 import type { EventBus } from '../core/events';
 import { clamp } from '../core/rng';
 import { dayNumber, hourOf } from '../core/time';
-import { inventoryCount, type GameState } from '../core/state';
+import { carriedWeight, type GameState } from '../core/state';
+import { putItem, rotStep, takeItem } from './stock';
 
 export interface SurvivalContext {
   sprinting: boolean;
@@ -10,6 +11,8 @@ export interface SurvivalContext {
   underwater: boolean;
   sleeping: boolean;
   nearFire: boolean;
+  /** bonus de repos de l'abri sous lequel on dort (1 = aucun) */
+  shelter: number;
   /** secondes réelles écoulées ; en dormant, le temps de jeu avance plus vite que dt */
   gameSpeed: number;
 }
@@ -19,6 +22,7 @@ export class Survival {
   stamina = 100;
   breath: number = CONFIG.gauges.breathSeconds;
   private armed: Record<string, boolean> = {};
+  private rotTimer = 0;
 
   constructor(private state: GameState, private bus: EventBus) {}
 
@@ -35,7 +39,7 @@ export class Survival {
     g.faim = clamp(g.faim - c.hungerPerSec * t * need, 0, 100);
 
     if (ctx.sleeping) {
-      g.energie = clamp(g.energie + c.restFatiguePerSec * t * (ctx.nearFire ? 1.25 : 1), 0, 100);
+      g.energie = clamp(g.energie + c.restFatiguePerSec * t * (ctx.nearFire ? 1.25 : 1) * ctx.shelter, 0, 100);
     } else {
       const f = c.fatiguePerSec * (ctx.sprinting || ctx.swimming ? c.sprintFatigueFactor : 1);
       g.energie = clamp(g.energie - f * t, 0, 100);
@@ -43,7 +47,7 @@ export class Survival {
 
     // Endurance : effort court terme, plafonnée par la fatigue
     const staminaCap = 35 + 0.65 * g.energie;
-    if (ctx.sprinting) this.stamina -= (ctx.swimming ? c.staminaSwimSprintPerSec : c.staminaSprintPerSec) * dt;
+    if (ctx.sprinting) this.stamina -= (ctx.swimming ? c.staminaSwimSprintPerSec : c.staminaSprintPerSec) * dt * (1 + (CONFIG.carry.staminaFactor - 1) * this.overload());
     else this.stamina += c.staminaRegenPerSec * dt * (0.4 + 0.6 * g.energie / 100);
     this.stamina = clamp(this.stamina, 0, staminaCap);
 
@@ -60,6 +64,12 @@ export class Survival {
     else if (g.soif > 35 && g.faim > 35) g.sante += c.healthRegenPerSec * t * (ctx.sleeping ? 2 : 1) * (ctx.nearFire ? 1.3 : 1);
     if (ctx.underwater && this.breath <= 0) g.sante -= c.drowningPerSec * dt;
     g.sante = clamp(g.sante, 0, 100);
+
+    // Pourriture : vérifiée de temps en temps, c'est un phénomène lent
+    if ((this.rotTimer += t) > 5) {
+      this.rotTimer = 0;
+      for (const item of rotStep(this.state.inventory, this.state.fresh, this.state.time)) this.bus.emit('rotted', { item, where: 'sac' });
+    }
 
     this.warnings(ctx);
     if (g.sante <= 0) {
@@ -87,29 +97,51 @@ export class Survival {
     check('souffle', this.breath, 7, () => this.bus.emit('alert', { text: 'Remonte respirer !', level: 'danger' }));
   }
 
-  canCarry(): boolean { return inventoryCount(this.state) < CONFIG.pockets; }
+  /** Surcharge de 0 (à l'aise) à 1 (charge maximale). */
+  overload(): number { return clamp((carriedWeight(this.state) - CONFIG.carry.comfortKg) / (CONFIG.carry.maxKg - CONFIG.carry.comfortKg), 0, 1); }
+  /** Vitesse de déplacement selon la charge. */
+  speedFactor(): number { return 1 - CONFIG.carry.slowdown * this.overload(); }
+  canCarry(item: ItemId, n = 1): boolean { return carriedWeight(this.state) + itemDef(item).poids * n <= CONFIG.carry.maxKg + 1e-6; }
 
-  add(item: ItemId, n = 1): boolean {
-    if (!this.canCarry()) { this.bus.emit('thought', { text: 'Mes poches sont pleines.' }); return false; }
-    this.state.inventory[item] = (this.state.inventory[item] ?? 0) + n;
+  add(item: ItemId, n = 1, quiet = false): boolean {
+    if (!this.canCarry(item, n)) { if (!quiet) this.bus.emit('thought', { text: 'Je suis trop chargé pour porter ça en plus.' }); return false; }
+    putItem(this.state.inventory, this.state.fresh, item, n, this.state.time);
     this.bus.emit('itemPicked', { item });
     return true;
   }
 
-  remove(item: ItemId, n = 1): boolean {
-    const have = this.state.inventory[item] ?? 0;
-    if (have < n) return false;
-    if (have === n) delete this.state.inventory[item]; else this.state.inventory[item] = have - n;
-    return true;
+  /** Ajoute autant d'exemplaires que la charge le permet. Renvoie le nombre réellement pris. */
+  addUpTo(item: ItemId, n: number): number {
+    let k = 0;
+    while (k < n && this.canCarry(item)) { putItem(this.state.inventory, this.state.fresh, item, 1, this.state.time); k++; }
+    if (k) this.bus.emit('itemPicked', { item });
+    return k;
   }
 
-  consume(item: ItemId): boolean {
-    const def = CONFIG.items[item];
+  remove(item: ItemId, n = 1): boolean { return takeItem(this.state.inventory, this.state.fresh, item, n) !== null; }
+
+  /** Mange, boit ou jette. random départage les risques (aliment cru, eau non bouillie). */
+  consume(item: ItemId, random = Math.random()): boolean {
+    const def = itemDef(item);
     if (!def.verbe || !this.remove(item)) return false;
+    if (item === 'pourri') return true;
     const g = this.state.gauges;
     g.soif = clamp(g.soif + def.soif, 0, 100);
     g.faim = clamp(g.faim + def.faim, 0, 100);
+    if (def.rend) putItem(this.state.inventory, this.state.fresh, def.rend, 1, this.state.time);
     this.bus.emit('consumed', { item });
+    if (def.cru && random < def.cru.risque) {
+      g.sante = clamp(g.sante - def.cru.degats, 1, 100);
+      this.bus.emit('thought', { text: def.cru.texte });
+    }
+    return true;
+  }
+
+  /** Remplit une coque vide à la rivière. */
+  fillShell(): boolean {
+    if (!this.remove('coque')) return false;
+    putItem(this.state.inventory, this.state.fresh, 'eauDouce', 1, this.state.time);
+    this.bus.emit('itemPicked', { item: 'eauDouce' });
     return true;
   }
 
@@ -129,7 +161,7 @@ export class Survival {
   /** Après la mort : réveil au camp, on perd ce qu'on portait. */
   respawn(camp: { x: number; y: number; z: number }): void {
     const s = this.state;
-    s.inventory = {};
+    s.inventory = {}; s.fresh = {}; s.tools = {}; s.equipped = null;
     s.gauges = { faim: 45, soif: 45, sante: 55, energie: 60 };
     s.player.x = camp.x; s.player.y = camp.y; s.player.z = camp.z;
     s.stats.morts++;

@@ -230,8 +230,10 @@ export class AudioSystem {
   splash(): void { if (this.started) { this.burst(this.master, 'bandpass', 800, 0.5, 0.7, 0.5); this.burst(this.master, 'highpass', 2500, 0.4, 0.9, 0.15, 0.05); } }
 
   /** Petit son sourd quand on ramasse ou qu'on mange. */
-  tap(kind: 'prendre' | 'manger' | 'frotter'): void {
+  tap(kind: 'prendre' | 'manger' | 'frotter' | 'coup' | 'casse'): void {
     if (!this.started) return;
+    if (kind === 'coup') { this.burst(this.master, 'lowpass', 520, 1.1, 0.06, 0.5); this.burst(this.master, 'bandpass', 1900, 2.5, 0.03, 0.22); return; }
+    if (kind === 'casse') { this.burst(this.master, 'bandpass', 3100, 3, 0.05, 0.4); this.burst(this.master, 'lowpass', 300, 1, 0.12, 0.4, 0.04); return; }
     if (kind === 'prendre') this.burst(this.master, 'lowpass', 900, 0.8, 0.09, 0.22);
     else if (kind === 'frotter') { this.burst(this.master, 'bandpass', 2400, 1.5, 0.08, 0.14); this.burst(this.master, 'bandpass', 5200, 2, 0.04, 0.06, 0.03); }
     else for (let i = 0; i < 3; i++) this.burst(this.master, 'bandpass', 1400, 1.2, 0.07, 0.16, i * 0.19);

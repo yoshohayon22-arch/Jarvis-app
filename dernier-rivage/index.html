@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dernier Rivage</title>
+
+</head>
+<body>
+<canvas id="jeu"></canvas>
+<canvas id="gouttes"></canvas>
+<div id="sous-eau" class="calque"></div>
+<div id="vignette" class="calque"></div>
+<div id="paupieres"><i></i><i></i></div>
+<div id="voile" class="calque"></div>
+
+<div id="alerte" role="status" aria-live="polite"></div>
+<div id="invite"></div>
+<div id="geste"><span></span><b></b></div>
+<div id="souffle"><b></b></div>
+<div id="pensee" aria-live="polite"></div>
+
+<section id="montre" hidden aria-label="Montre">
+  <div class="bracelet haut"></div>
+  <div class="boitier">
+    <i class="vis v1"></i><i class="vis v2"></i><i class="vis v3"></i><i class="vis v4"></i>
+    <div class="ecran">
+      <nav id="onglets"></nav>
+      <div id="page"></div>
+      <footer id="aide-montre"></footer>
+    </div>
+  </div>
+  <div class="bracelet bas"></div>
+</section>
+
+<section id="menu">
+  <div class="menu-fond"></div>
+  <div class="menu-contenu">
+    <h1>Dernier Rivage</h1>
+    <p class="sous-titre">Survivre. Reconstruire. Comprendre.</p>
+    <div id="emplacements"></div>
+    <p class="commandes">Z Q S D : marcher · Souris : regarder · Maj : courir · C : s'accroupir · Espace : sauter, remonter<br />E : interagir · F : faire un feu · R : dormir · Tab : montre — Manette PS / Xbox reconnue</p>
+    <p id="chargement">Préparation de l'île…</p>
+  </div>
+</section>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

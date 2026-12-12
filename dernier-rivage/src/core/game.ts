@@ -55,7 +55,7 @@ export class Game {
     this.menu.setSaves(await Saves.list());
     this.menu.status('Préparation du moteur graphique…');
 
-    this.renderer = new THREE.WebGPURenderer({ canvas, antialias: true, forceWebGL: this.params.has('webgl') });
+    this.renderer = new THREE.WebGPURenderer({ canvas, antialias: true, forceWebGL: this.params.has('webgl') || import.meta.env.VITE_WEBGL === '1' });
     await this.renderer.init();
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.56;

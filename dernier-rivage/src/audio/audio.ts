@@ -60,7 +60,7 @@ export class AudioSystem {
   private async loadSamples(names: string[]): Promise<void> {
     await Promise.all(names.map(async (n) => {
       try {
-        const r = await fetch(`/assets/audio/${n}.mp3`);
+        const r = await fetch(`${import.meta.env.BASE_URL}assets/audio/${n}.mp3`);
         if (!r.ok || !(r.headers.get('content-type') ?? '').includes('audio')) return;
         this.samples[n] = await this.ctx.decodeAudioData(await r.arrayBuffer());
       } catch { /* pas d'enregistrement : on garde la synthèse */ }

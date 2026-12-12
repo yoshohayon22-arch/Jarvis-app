@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { cameraPosition, distance, float, mix, normalWorldGeometry, normalize, positionWorld, smoothstep, texture, transformNormalToView, vec3 } from 'three/tsl';
 import { WORLD, type Island } from './island';
 
-const TEX = '/assets/textures/';
+const TEX = `${import.meta.env.BASE_URL}assets/textures/`;
 
 export function loadTexture(name: string, srgb: boolean): THREE.Texture {
   const t = new THREE.TextureLoader().load(TEX + name);

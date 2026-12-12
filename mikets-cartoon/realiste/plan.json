@@ -1,0 +1,1461 @@
+{
+ "chars": {
+  "yossef": "Yossef, 39, handsome Hebrew man serving as viceroy of Egypt, clean-shaven, short black hair, white pleated linen robe, broad gold and turquoise collar necklace, gold armbands",
+  "yaakov": "Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes",
+  "binyamin": "Binyamin, the youngest brother, a beardless young man with brown hair, sky-blue robe",
+  "yehouda": "Yehouda, strong broad-shouldered man about 45 with a full dark beard, ochre robe with dark red stripes, cream head cloth",
+  "reouven": "Reouven, the eldest brother, about 47, full brown beard, no head cloth, deep red robe with a gold stripe",
+  "chimon": "Chimon, about 46, full black beard, dark green robe, dark head cloth",
+  "levi": "Levi, about 45, short black beard, navy blue robe, dark grey head cloth",
+  "menache": "Menache, Yossef's son, a young Egyptian-dressed man about 20, white linen kilt and tunic with a blue sash, short black hair",
+  "rachi": "Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment",
+  "brothers": "the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths"
+ },
+ "shots": [
+  {
+   "a": 0,
+   "b": 300,
+   "text": "intro",
+   "refs": [],
+   "lips": null,
+   "rachi": false,
+   "reuse": "a03b21db-aecc-46ed-abab-a7e51e85c8b1",
+   "i": 0,
+   "secs": 10.0,
+   "dur": 10,
+   "prompt": null,
+   "job": "a03b21db-aecc-46ed-abab-a7e51e85c8b1",
+   "status": "done"
+  },
+  {
+   "a": 300,
+   "b": 467,
+   "text": "Inside a vast Egyptian palace hall with painted columns, the ten brothers bow down to the ground before the governor standing on a raised dais. Slow push-in on the governor's face: he recognises them, a flicker of emotion; they do not recognise him.",
+   "refs": [
+    "yossef",
+    "brothers"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 1,
+   "secs": 5.57,
+   "dur": 6,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Inside a vast Egyptian palace hall with painted columns, the ten brothers bow down to the ground before the governor standing on a raised dais. Slow push-in on the governor's face: he recognises them, a flicker of emotion; they do not recognise him. Characters: Yossef, 39, handsome Hebrew man serving as viceroy of Egypt, clean-shaven, short black hair, white pleated linen robe, broad gold and turquoise collar necklace, gold armbands. the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 467,
+   "b": 709,
+   "text": "A dark stone prison cell lit by a single beam of light from a small barred window. The ten brothers sit on the floor, exhausted and worried, as time passes; on the third day the heavy wooden door opens and an Egyptian guard calls them out.",
+   "refs": [
+    "brothers"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 2,
+   "secs": 8.07,
+   "dur": 9,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. A dark stone prison cell lit by a single beam of light from a small barred window. The ten brothers sit on the floor, exhausted and worried, as time passes; on the third day the heavy wooden door opens and an Egyptian guard calls them out. Characters: the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 709,
+   "b": 1023,
+   "text": "Palace hall. Over-the-shoulder shot from behind the kneeling brothers: the governor on his dais speaks to them with authority, an interpreter beside him; the brothers listen anxiously.",
+   "refs": [
+    "yossef",
+    "menache",
+    "brothers"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 3,
+   "secs": 10.47,
+   "dur": 11,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Palace hall. Over-the-shoulder shot from behind the kneeling brothers: the governor on his dais speaks to them with authority, an interpreter beside him; the brothers listen anxiously. Characters: Yossef, 39, handsome Hebrew man serving as viceroy of Egypt, clean-shaven, short black hair, white pleated linen robe, broad gold and turquoise collar necklace, gold armbands. Menache, Yossef's son, a young Egyptian-dressed man about 20, white linen kilt and tunic with a blue sash, short black hair. the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 1023,
+   "b": 1247,
+   "text": "Rachi sits at his wooden desk by candlelight, reading a Hebrew scroll and writing a commentary with a goose quill, thoughtful.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 4,
+   "secs": 7.47,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi sits at his wooden desk by candlelight, reading a Hebrew scroll and writing a commentary with a goose quill, thoughtful. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 1247,
+   "b": 1471,
+   "text": "Two quick images: the heavy door of an Egyptian prison, then Hebrew brothers carrying grain sacks home to a hungry family in a tent in Canaan, children running to meet them.",
+   "refs": [
+    "brothers"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 5,
+   "secs": 7.47,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Two quick images: the heavy door of an Egyptian prison, then Hebrew brothers carrying grain sacks home to a hungry family in a tent in Canaan, children running to meet them. Characters: the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 1471,
+   "b": 1661,
+   "text": "Close-up of the governor of Egypt speaking firmly to the brothers in the palace hall.",
+   "refs": [
+    "yossef"
+   ],
+   "lips": "e4s01_03_yossef",
+   "rachi": false,
+   "reuse": null,
+   "i": 6,
+   "secs": 6.33,
+   "dur": 7,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Close-up of the governor of Egypt speaking firmly to the brothers in the palace hall. Characters: Yossef, 39, handsome Hebrew man serving as viceroy of Egypt, clean-shaven, short black hair, white pleated linen robe, broad gold and turquoise collar necklace, gold armbands.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 1661,
+   "b": 1850,
+   "text": "Rachi at his desk looks up from his book and explains, raising one finger, candlelight on his face.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": "e4s01_04_rachi",
+   "rachi": true,
+   "reuse": null,
+   "i": 7,
+   "secs": 6.3,
+   "dur": 7,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi at his desk looks up from his book and explains, raising one finger, candlelight on his face. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 1850,
+   "b": 2039,
+   "text": "Extreme close-up: a goose quill writes three Hebrew letters on parchment by candlelight, then Rachi smiles softly.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 8,
+   "secs": 6.3,
+   "dur": 7,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Extreme close-up: a goose quill writes three Hebrew letters on parchment by candlelight, then Rachi smiles softly. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 2039,
+   "b": 2156,
+   "text": "The kneeling brothers nod together in agreement, heads bowed, in the palace hall.",
+   "refs": [
+    "brothers"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 9,
+   "secs": 3.9,
+   "dur": 4,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. The kneeling brothers nod together in agreement, heads bowed, in the palace hall. Characters: the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 2156,
+   "b": 2514,
+   "text": "In a corner of the palace hall the ten brothers huddle together whispering with remorse, heads low, one of them speaking sadly to the others; the governor watches from his dais in the background.",
+   "refs": [
+    "brothers",
+    "yossef"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 10,
+   "secs": 11.93,
+   "dur": 12,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. In a corner of the palace hall the ten brothers huddle together whispering with remorse, heads low, one of them speaking sadly to the others; the governor watches from his dais in the background. Characters: the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths. Yossef, 39, handsome Hebrew man serving as viceroy of Egypt, clean-shaven, short black hair, white pleated linen robe, broad gold and turquoise collar necklace, gold armbands.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 2514,
+   "b": 2794,
+   "text": "Rachi opens a large old book next to a scroll, compares two texts, nodding.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 11,
+   "secs": 9.33,
+   "dur": 10,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi opens a large old book next to a scroll, compares two texts, nodding. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 2794,
+   "b": 3042,
+   "text": "Rachi taps the parchment with his quill while explaining; then a cut to dark storm clouds gathering over a desert, a calamity already arriving.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 12,
+   "secs": 8.27,
+   "dur": 9,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi taps the parchment with his quill while explaining; then a cut to dark storm clouds gathering over a desert, a calamity already arriving. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 3042,
+   "b": 3280,
+   "text": "Medium close-up of Reouven reproaching his brothers with anger and pain in the palace hall.",
+   "refs": [
+    "reouven"
+   ],
+   "lips": "e4s02_04_reouven",
+   "rachi": false,
+   "reuse": null,
+   "i": 13,
+   "secs": 7.93,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Medium close-up of Reouven reproaching his brothers with anger and pain in the palace hall. Characters: Reouven, the eldest brother, about 47, full brown beard, no head cloth, deep red robe with a gold stripe.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 3280,
+   "b": 3588,
+   "text": "Night in a tent in Canaan: old Yaakov sits alone by an oil lamp, weeping silently, holding a torn coloured tunic.",
+   "refs": [
+    "yaakov"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 14,
+   "secs": 10.27,
+   "dur": 11,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Night in a tent in Canaan: old Yaakov sits alone by an oil lamp, weeping silently, holding a torn coloured tunic. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 3588,
+   "b": 3764,
+   "text": "The governor on his dais listens to the brothers, his eyes glistening with tears he hides; the young interpreter stands between them.",
+   "refs": [
+    "yossef",
+    "menache"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 15,
+   "secs": 5.87,
+   "dur": 6,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. The governor on his dais listens to the brothers, his eyes glistening with tears he hides; the young interpreter stands between them. Characters: Yossef, 39, handsome Hebrew man serving as viceroy of Egypt, clean-shaven, short black hair, white pleated linen robe, broad gold and turquoise collar necklace, gold armbands. Menache, Yossef's son, a young Egyptian-dressed man about 20, white linen kilt and tunic with a blue sash, short black hair.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 3764,
+   "b": 3986,
+   "text": "Rachi writes by candlelight, then pauses and looks into the flame, smiling at a revelation.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 16,
+   "secs": 7.4,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi writes by candlelight, then pauses and looks into the flame, smiling at a revelation. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 3986,
+   "b": 4208,
+   "text": "The young interpreter Menache translates between the brothers and the governor; close on the governor, who understands every Hebrew word without showing it.",
+   "refs": [
+    "menache",
+    "yossef"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 17,
+   "secs": 7.4,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. The young interpreter Menache translates between the brothers and the governor; close on the governor, who understands every Hebrew word without showing it. Characters: Menache, Yossef's son, a young Egyptian-dressed man about 20, white linen kilt and tunic with a blue sash, short black hair. Yossef, 39, handsome Hebrew man serving as viceroy of Egypt, clean-shaven, short black hair, white pleated linen robe, broad gold and turquoise collar necklace, gold armbands.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 4208,
+   "b": 4546,
+   "text": "The governor turns away from the brothers, walks into a quiet side chamber of the palace and weeps alone, his back to the hall, hand over his face.",
+   "refs": [
+    "yossef"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 18,
+   "secs": 11.27,
+   "dur": 12,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. The governor turns away from the brothers, walks into a quiet side chamber of the palace and weeps alone, his back to the hall, hand over his face. Characters: Yossef, 39, handsome Hebrew man serving as viceroy of Egypt, clean-shaven, short black hair, white pleated linen robe, broad gold and turquoise collar necklace, gold armbands.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 4546,
+   "b": 4777,
+   "text": "The governor returns composed. Egyptian guards take Chimon by the arms and tie his wrists with a rope in front of his worried brothers, without violence.",
+   "refs": [
+    "yossef",
+    "chimon",
+    "brothers"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 19,
+   "secs": 7.7,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. The governor returns composed. Egyptian guards take Chimon by the arms and tie his wrists with a rope in front of his worried brothers, without violence. Characters: Yossef, 39, handsome Hebrew man serving as viceroy of Egypt, clean-shaven, short black hair, white pleated linen robe, broad gold and turquoise collar necklace, gold armbands. Chimon, about 46, full black beard, dark green robe, dark head cloth. the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 4777,
+   "b": 5000,
+   "text": "Rachi reads attentively, frowning, then writes a long note.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 20,
+   "secs": 7.43,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi reads attentively, frowning, then writes a long note. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 5000,
+   "b": 5246,
+   "text": "An empty dry well in the desert at dusk with a torn coloured tunic lying beside it; then two brothers, Chimon and Levi, standing apart, separated by Egyptian guards.",
+   "refs": [
+    "chimon",
+    "levi"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 21,
+   "secs": 8.2,
+   "dur": 9,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. An empty dry well in the desert at dusk with a torn coloured tunic lying beside it; then two brothers, Chimon and Levi, standing apart, separated by Egyptian guards. Characters: Chimon, about 46, full black beard, dark green robe, dark head cloth. Levi, about 45, short black beard, navy blue robe, dark grey head cloth.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 5246,
+   "b": 5396,
+   "text": "The brothers leave the palace looking back sadly; behind them Chimon stands alone behind prison bars.",
+   "refs": [
+    "brothers",
+    "chimon"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 22,
+   "secs": 5.0,
+   "dur": 5,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. The brothers leave the palace looking back sadly; behind them Chimon stands alone behind prison bars. Characters: the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths. Chimon, about 46, full black beard, dark green robe, dark head cloth.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 5396,
+   "b": 5696,
+   "text": "As soon as the brothers are gone, a guard unlocks Chimon's cell, frees him and brings him bread and water; Chimon eats, surprised.",
+   "refs": [
+    "chimon"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 23,
+   "secs": 10.0,
+   "dur": 10,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. As soon as the brothers are gone, a guard unlocks Chimon's cell, frees him and brings him bread and water; Chimon eats, surprised. Characters: Chimon, about 46, full black beard, dark green robe, dark head cloth.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 5696,
+   "b": 6057,
+   "text": "A royal Egyptian granary full of golden wheat: servants fill the brothers' sacks with grain and secretly slip a small leather money pouch into each sack; the brothers load the sacks on donkeys and leave.",
+   "refs": [
+    "brothers"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 24,
+   "secs": 12.03,
+   "dur": 13,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. A royal Egyptian granary full of golden wheat: servants fill the brothers' sacks with grain and secretly slip a small leather money pouch into each sack; the brothers load the sacks on donkeys and leave. Characters: the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 6057,
+   "b": 6380,
+   "text": "Night at a desert inn by a fire. Levi opens his grain sack to feed his donkey and discovers a leather money pouch on top of the grain; shock on his face.",
+   "refs": [
+    "levi"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 25,
+   "secs": 10.77,
+   "dur": 11,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Night at a desert inn by a fire. Levi opens his grain sack to feed his donkey and discovers a leather money pouch on top of the grain; shock on his face. Characters: Levi, about 45, short black beard, navy blue robe, dark grey head cloth.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 6380,
+   "b": 6678,
+   "text": "Rachi turns the pages of a book, explains calmly with an open hand, candles flickering.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": "e4s04_02_rachi",
+   "rachi": true,
+   "reuse": null,
+   "i": 26,
+   "secs": 9.93,
+   "dur": 10,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi turns the pages of a book, explains calmly with an open hand, candles flickering. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 6678,
+   "b": 6800,
+   "text": "Close-up of Levi holding up the money pouch, shouting to his brothers by the fire at night.",
+   "refs": [
+    "levi"
+   ],
+   "lips": "e4s04_03_levi",
+   "rachi": false,
+   "reuse": null,
+   "i": 27,
+   "secs": 4.07,
+   "dur": 5,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Close-up of Levi holding up the money pouch, shouting to his brothers by the fire at night. Characters: Levi, about 45, short black beard, navy blue robe, dark grey head cloth.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 6800,
+   "b": 6932,
+   "text": "Close-up of silver pieces spilling from a leather pouch onto golden wheat inside a sack, firelight.",
+   "refs": [],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 28,
+   "secs": 4.4,
+   "dur": 5,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Close-up of silver pieces spilling from a leather pouch onto golden wheat inside a sack, firelight.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 6932,
+   "b": 7058,
+   "text": "The brothers' terrified faces by firelight at night, looking at each other in silence.",
+   "refs": [
+    "brothers"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 29,
+   "secs": 4.2,
+   "dur": 5,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. The brothers' terrified faces by firelight at night, looking at each other in silence. Characters: the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 7058,
+   "b": 7360,
+   "text": "Rachi at his desk, serious, then a cut to an imagined scene: Egyptian soldiers pointing at the brothers as thieves.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 30,
+   "secs": 10.07,
+   "dur": 11,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi at his desk, serious, then a cut to an imagined scene: Egyptian soldiers pointing at the brothers as thieves. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 7360,
+   "b": 7510,
+   "text": "A caravan of nine brothers with loaded donkeys arrives at a tent camp in the hills of Canaan; old Yaakov and young Binyamin come out of the tent to meet them.",
+   "refs": [
+    "yaakov",
+    "binyamin",
+    "brothers"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 31,
+   "secs": 5.0,
+   "dur": 5,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. A caravan of nine brothers with loaded donkeys arrives at a tent camp in the hills of Canaan; old Yaakov and young Binyamin come out of the tent to meet them. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes. Binyamin, the youngest brother, a beardless young man with brown hair, sky-blue robe. the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 7510,
+   "b": 7825,
+   "text": "Outside the tent, Yehouda tells old Yaakov what happened in Egypt, seen partly from behind; Yaakov listens worried, Binyamin at his side.",
+   "refs": [
+    "yehouda",
+    "yaakov",
+    "binyamin"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 32,
+   "secs": 10.5,
+   "dur": 11,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Outside the tent, Yehouda tells old Yaakov what happened in Egypt, seen partly from behind; Yaakov listens worried, Binyamin at his side. Characters: Yehouda, strong broad-shouldered man about 45 with a full dark beard, ochre robe with dark red stripes, cream head cloth. Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes. Binyamin, the youngest brother, a beardless young man with brown hair, sky-blue robe.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 7825,
+   "b": 8011,
+   "text": "Over-the-shoulder shot: Reouven continues the account to his father, gesturing; Yaakov's face darkens.",
+   "refs": [
+    "reouven",
+    "yaakov"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 33,
+   "secs": 6.2,
+   "dur": 7,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Over-the-shoulder shot: Reouven continues the account to his father, gesturing; Yaakov's face darkens. Characters: Reouven, the eldest brother, about 47, full brown beard, no head cloth, deep red robe with a gold stripe. Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 8011,
+   "b": 8348,
+   "text": "Rachi writes a word, then a cut to an ancient bustling caravan market with merchants travelling with goods on camels.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 34,
+   "secs": 11.23,
+   "dur": 12,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi writes a word, then a cut to an ancient bustling caravan market with merchants travelling with goods on camels. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 8348,
+   "b": 8610,
+   "text": "In front of the tent the brothers empty their sacks of grain: in each pile of wheat lies a tied money purse; they freeze.",
+   "refs": [
+    "brothers"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 35,
+   "secs": 8.73,
+   "dur": 9,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. In front of the tent the brothers empty their sacks of grain: in each pile of wheat lies a tied money purse; they freeze. Characters: the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 8610,
+   "b": 8742,
+   "text": "Yaakov and his sons stare at the purses in the grain, fear spreading on their faces.",
+   "refs": [
+    "yaakov",
+    "brothers"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 36,
+   "secs": 4.4,
+   "dur": 5,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Yaakov and his sons stare at the purses in the grain, fear spreading on their faces. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes. the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 8742,
+   "b": 9039,
+   "text": "Old Yaakov holds young Binyamin close against him and cries out in grief to his sons.",
+   "refs": [
+    "yaakov",
+    "binyamin"
+   ],
+   "lips": "e4s06_01_yaakov",
+   "rachi": false,
+   "reuse": null,
+   "i": 37,
+   "secs": 9.9,
+   "dur": 10,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Old Yaakov holds young Binyamin close against him and cries out in grief to his sons. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes. Binyamin, the youngest brother, a beardless young man with brown hair, sky-blue robe.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 9039,
+   "b": 9383,
+   "text": "Rachi reflects, chin in hand, then a cut to old Yaakov looking at his sons with suspicion and sorrow.",
+   "refs": [
+    "rachi",
+    "yaakov"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 38,
+   "secs": 11.47,
+   "dur": 12,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Rachi reflects, chin in hand, then a cut to old Yaakov looking at his sons with suspicion and sorrow. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 9383,
+   "b": 9572,
+   "text": "Reouven kneels before Yaakov, offering his two young sons standing beside him, pleading.",
+   "refs": [
+    "reouven",
+    "yaakov"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 39,
+   "secs": 6.3,
+   "dur": 7,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Reouven kneels before Yaakov, offering his two young sons standing beside him, pleading. Characters: Reouven, the eldest brother, about 47, full brown beard, no head cloth, deep red robe with a gold stripe. Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 9572,
+   "b": 9931,
+   "text": "Profile of old Yaakov refusing, his white hair in the wind, one arm around Binyamin, deep sadness.",
+   "refs": [
+    "yaakov",
+    "binyamin"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 40,
+   "secs": 11.97,
+   "dur": 12,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Profile of old Yaakov refusing, his white hair in the wind, one arm around Binyamin, deep sadness. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes. Binyamin, the youngest brother, a beardless young man with brown hair, sky-blue robe.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 9931,
+   "b": 10347,
+   "text": "Rachi shakes his head gently while reading, a faint smile, then writes.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": "e4s06_05_rachi",
+   "rachi": true,
+   "reuse": null,
+   "i": 41,
+   "secs": 13.87,
+   "dur": 14,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi shakes his head gently while reading, a faint smile, then writes. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 10347,
+   "b": 10663,
+   "text": "Seasons pass over the hills of Canaan: fields dry up, the earth cracks, the last grain sack empties; a woman of the family holds up an empty clay jar.",
+   "refs": [
+    "yaakov"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 42,
+   "secs": 10.53,
+   "dur": 11,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Seasons pass over the hills of Canaan: fields dry up, the earth cracks, the last grain sack empties; a woman of the family holds up an empty clay jar. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 10663,
+   "b": 10900,
+   "text": "Rachi reads by candlelight, raises his eyebrows, explaining.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 43,
+   "secs": 7.9,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi reads by candlelight, raises his eyebrows, explaining. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 10900,
+   "b": 11166,
+   "text": "Camels drinking their fill at a stone well, then an empty bread basket on a table in a tent.",
+   "refs": [],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 44,
+   "secs": 8.87,
+   "dur": 9,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Camels drinking their fill at a stone well, then an empty bread basket on a table in a tent.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 11166,
+   "b": 11538,
+   "text": "Inside the tent: old Yaakov asks his sons to go back to Egypt; Yehouda stands before him and answers firmly, shaking his head.",
+   "refs": [
+    "yaakov",
+    "yehouda"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 45,
+   "secs": 12.4,
+   "dur": 13,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Inside the tent: old Yaakov asks his sons to go back to Egypt; Yehouda stands before him and answers firmly, shaking his head. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes. Yehouda, strong broad-shouldered man about 45 with a full dark beard, ochre robe with dark red stripes, cream head cloth.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 11538,
+   "b": 11830,
+   "text": "Rachi writes, then points to two words on the parchment.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 46,
+   "secs": 9.73,
+   "dur": 10,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi writes, then points to two words on the parchment. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 11830,
+   "b": 12118,
+   "text": "At an ancient city gate, elders sit as witnesses while a man solemnly warns another man.",
+   "refs": [],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 47,
+   "secs": 9.6,
+   "dur": 10,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. At an ancient city gate, elders sit as witnesses while a man solemnly warns another man.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 12118,
+   "b": 12264,
+   "text": "Old Yaakov reproaches his sons, hurt and tired.",
+   "refs": [
+    "yaakov"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 48,
+   "secs": 4.87,
+   "dur": 5,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Old Yaakov reproaches his sons, hurt and tired. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 12264,
+   "b": 12563,
+   "text": "The brothers answer their father all at once, gesturing, explaining they had no choice.",
+   "refs": [
+    "brothers",
+    "yaakov"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 49,
+   "secs": 9.97,
+   "dur": 10,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. The brothers answer their father all at once, gesturing, explaining they had no choice. Characters: the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths. Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 12563,
+   "b": 12840,
+   "text": "Rachi smiles while reading a midrash, amused.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 50,
+   "secs": 9.23,
+   "dur": 10,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi smiles while reading a midrash, amused. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 12840,
+   "b": 13126,
+   "text": "In an ancient workshop, carved wooden cradles of different woods; slow camera move over them.",
+   "refs": [],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 51,
+   "secs": 9.53,
+   "dur": 10,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. In an ancient workshop, carved wooden cradles of different woods; slow camera move over them.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 13126,
+   "b": 13377,
+   "text": "Yehouda approaches old Yaakov, kneels before him and takes his hands, speaking earnestly.",
+   "refs": [
+    "yehouda",
+    "yaakov"
+   ],
+   "lips": "e4s08_01_yehouda",
+   "rachi": false,
+   "reuse": null,
+   "i": 52,
+   "secs": 8.37,
+   "dur": 9,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Yehouda approaches old Yaakov, kneels before him and takes his hands, speaking earnestly. Characters: Yehouda, strong broad-shouldered man about 45 with a full dark beard, ochre robe with dark red stripes, cream head cloth. Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 13377,
+   "b": 13762,
+   "text": "Old Yaakov's sad face slowly brightens; a soft warm golden light falls on him from above.",
+   "refs": [
+    "yaakov"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 53,
+   "secs": 12.83,
+   "dur": 13,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Old Yaakov's sad face slowly brightens; a soft warm golden light falls on him from above. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 13762,
+   "b": 13990,
+   "text": "Rachi weighs two ideas with his hands, like a balance.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 54,
+   "secs": 7.6,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi weighs two ideas with his hands, like a balance. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 13990,
+   "b": 14224,
+   "text": "Binyamin standing uncertain, then a hungry family in Canaan with empty bowls.",
+   "refs": [
+    "binyamin"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 55,
+   "secs": 7.8,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Binyamin standing uncertain, then a hungry family in Canaan with empty bowls. Characters: Binyamin, the youngest brother, a beardless young man with brown hair, sky-blue robe.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 14224,
+   "b": 14456,
+   "text": "Close-up of Yehouda, hand on his heart, making a solemn pledge to his father.",
+   "refs": [
+    "yehouda"
+   ],
+   "lips": "e4s08_04_yehouda",
+   "rachi": false,
+   "reuse": null,
+   "i": 56,
+   "secs": 7.73,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Close-up of Yehouda, hand on his heart, making a solemn pledge to his father. Characters: Yehouda, strong broad-shouldered man about 45 with a full dark beard, ochre robe with dark red stripes, cream head cloth.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 14456,
+   "b": 14728,
+   "text": "Rachi writes a short line, solemn.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 57,
+   "secs": 9.07,
+   "dur": 10,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi writes a short line, solemn. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 14728,
+   "b": 15071,
+   "text": "Yehouda gestures toward the road to Egypt; the brothers nod; far away Chimon waits behind prison bars.",
+   "refs": [
+    "yehouda",
+    "brothers",
+    "chimon"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 58,
+   "secs": 11.43,
+   "dur": 12,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Yehouda gestures toward the road to Egypt; the brothers nod; far away Chimon waits behind prison bars. Characters: Yehouda, strong broad-shouldered man about 45 with a full dark beard, ochre robe with dark red stripes, cream head cloth. the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths. Chimon, about 46, full black beard, dark green robe, dark head cloth.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 15071,
+   "b": 15490,
+   "text": "Old Yaakov gives instructions; his sons fill a wooden chest with gifts: small jars of balm and honey, bundles of spices, pistachios and almonds.",
+   "refs": [
+    "yaakov",
+    "brothers"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 59,
+   "secs": 13.97,
+   "dur": 14,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Old Yaakov gives instructions; his sons fill a wooden chest with gifts: small jars of balm and honey, bundles of spices, pistachios and almonds. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes. the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 15490,
+   "b": 15844,
+   "text": "Rachi thinks, then writes as if finding good advice.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 60,
+   "secs": 11.8,
+   "dur": 12,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi thinks, then writes as if finding good advice. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 15844,
+   "b": 16169,
+   "text": "Harvest time in Canaan: people singing and dancing in golden fields and vineyards with baskets of fruit.",
+   "refs": [],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 61,
+   "secs": 10.83,
+   "dur": 11,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Harvest time in Canaan: people singing and dancing in golden fields and vineyards with baskets of fruit.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 16169,
+   "b": 16564,
+   "text": "Rachi leans over an old dictionary manuscript, on his desk lie pistachios and ripe peaches; he shrugs with an honest smile.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": "e4s09_04_rachi",
+   "rachi": true,
+   "reuse": null,
+   "i": 62,
+   "secs": 13.17,
+   "dur": 14,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi leans over an old dictionary manuscript, on his desk lie pistachios and ripe peaches; he shrugs with an honest smile. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 16564,
+   "b": 16770,
+   "text": "Old Yaakov hands two heavy silver purses to Yehouda.",
+   "refs": [
+    "yaakov",
+    "yehouda"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 63,
+   "secs": 6.87,
+   "dur": 7,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Old Yaakov hands two heavy silver purses to Yehouda. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes. Yehouda, strong broad-shouldered man about 45 with a full dark beard, ochre robe with dark red stripes, cream head cloth.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 16770,
+   "b": 17093,
+   "text": "An Egyptian steward counts silver pieces on a table, puzzled.",
+   "refs": [],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 64,
+   "secs": 10.77,
+   "dur": 11,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. An Egyptian steward counts silver pieces on a table, puzzled.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 17093,
+   "b": 17281,
+   "text": "Old Yaakov places his hand on Binyamin's shoulder and entrusts him to his brothers, a long silence.",
+   "refs": [
+    "yaakov",
+    "binyamin",
+    "yehouda"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 65,
+   "secs": 6.27,
+   "dur": 7,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Old Yaakov places his hand on Binyamin's shoulder and entrusts him to his brothers, a long silence. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes. Binyamin, the youngest brother, a beardless young man with brown hair, sky-blue robe. Yehouda, strong broad-shouldered man about 45 with a full dark beard, ochre robe with dark red stripes, cream head cloth.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 17281,
+   "b": 17521,
+   "text": "At dawn in front of the tent, old Yaakov raises his hands to the sky in prayer for his sons.",
+   "refs": [
+    "yaakov"
+   ],
+   "lips": "e4s10_01_yaakov",
+   "rachi": false,
+   "reuse": null,
+   "i": 66,
+   "secs": 8.0,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. At dawn in front of the tent, old Yaakov raises his hands to the sky in prayer for his sons. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 17521,
+   "b": 17784,
+   "text": "Rachi closes his eyes, a hand on the book, reverent.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 67,
+   "secs": 8.77,
+   "dur": 9,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi closes his eyes, a hand on the book, reverent. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 17784,
+   "b": 18000,
+   "text": "Rachi explains gently, candlelight.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 68,
+   "secs": 7.2,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi explains gently, candlelight. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 18000,
+   "b": 18208,
+   "text": "A soft golden light from the sky surrounds praying old Yaakov.",
+   "refs": [
+    "yaakov"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 69,
+   "secs": 6.93,
+   "dur": 7,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. A soft golden light from the sky surrounds praying old Yaakov. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 18208,
+   "b": 18450,
+   "text": "Rachi reads a long list in a book, his face full of compassion.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 70,
+   "secs": 8.07,
+   "dur": 9,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi reads a long list in a book, his face full of compassion. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 18450,
+   "b": 18747,
+   "text": "Memories of a hard life: Rachel's tomb, a stone pillar by the road at dusk, then a torn coloured tunic, then an empty prison cell.",
+   "refs": [],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 71,
+   "secs": 9.9,
+   "dur": 10,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Memories of a hard life: Rachel's tomb, a stone pillar by the road at dusk, then a torn coloured tunic, then an empty prison cell.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 18747,
+   "b": 18950,
+   "text": "Rachi raises his eyes, moved.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 72,
+   "secs": 6.77,
+   "dur": 7,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi raises his eyes, moved. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 18950,
+   "b": 19147,
+   "text": "A prison door opens with light pouring in; Chimon steps out free.",
+   "refs": [
+    "chimon"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 73,
+   "secs": 6.57,
+   "dur": 7,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. A prison door opens with light pouring in; Chimon steps out free. Characters: Chimon, about 46, full black beard, dark green robe, dark head cloth.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 19147,
+   "b": 19319,
+   "text": "Close-up profile of old Yaakov, a tear running down his cheek.",
+   "refs": [
+    "yaakov"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 74,
+   "secs": 5.73,
+   "dur": 6,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Close-up profile of old Yaakov, a tear running down his cheek. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 19319,
+   "b": 19530,
+   "text": "Rachi writes slowly, sad.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 75,
+   "secs": 7.03,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi writes slowly, sad. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 19530,
+   "b": 19730,
+   "text": "An empty tent interior with three empty sleeping mats, wind moving the curtain.",
+   "refs": [],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 76,
+   "secs": 6.67,
+   "dur": 7,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. An empty tent interior with three empty sleeping mats, wind moving the curtain.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 19730,
+   "b": 20094,
+   "text": "Dawn in Canaan: the brothers with Binyamin load donkeys with the gift chest and leave; old Yaakov stays alone and waves, tears in his eyes.",
+   "refs": [
+    "yaakov",
+    "binyamin",
+    "brothers"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 77,
+   "secs": 12.13,
+   "dur": 13,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Dawn in Canaan: the brothers with Binyamin load donkeys with the gift chest and leave; old Yaakov stays alone and waves, tears in his eyes. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes. Binyamin, the youngest brother, a beardless young man with brown hair, sky-blue robe. the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 20094,
+   "b": 20320,
+   "text": "Rachi unrolls an Aramaic Targum scroll next to his Bible.",
+   "refs": [
+    "rachi"
+   ],
+   "lips": null,
+   "rachi": true,
+   "reuse": null,
+   "i": 78,
+   "secs": 7.53,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film, medieval France around 1090 AD, candlelit stone study in Troyes, 35mm film look, warm candle light, highly detailed, no text overlay, no subtitles. Rachi unrolls an Aramaic Targum scroll next to his Bible. Characters: Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment. Rachi, an 11th-century French Jewish scholar about 60, grey-white beard, dark red cap, dark blue wool robe, writing with a goose quill on parchment.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 20320,
+   "b": 20546,
+   "text": "Yehouda gently leads Binyamin by the shoulder, speaking kindly to him.",
+   "refs": [
+    "yehouda",
+    "binyamin"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 79,
+   "secs": 7.53,
+   "dur": 8,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Yehouda gently leads Binyamin by the shoulder, speaking kindly to him. Characters: Yehouda, strong broad-shouldered man about 45 with a full dark beard, ochre robe with dark red stripes, cream head cloth. Binyamin, the youngest brother, a beardless young man with brown hair, sky-blue robe.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 20546,
+   "b": 20974,
+   "text": "The caravan on a desert road; Yehouda walks protectively beside Binyamin.",
+   "refs": [
+    "yehouda",
+    "binyamin",
+    "brothers"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 80,
+   "secs": 14.27,
+   "dur": 15,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. The caravan on a desert road; Yehouda walks protectively beside Binyamin. Characters: Yehouda, strong broad-shouldered man about 45 with a full dark beard, ochre robe with dark red stripes, cream head cloth. Binyamin, the youngest brother, a beardless young man with brown hair, sky-blue robe. the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 20974,
+   "b": 21285,
+   "text": "Old Yaakov alone in front of his tent, praying, a soft golden light on him.",
+   "refs": [
+    "yaakov"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 81,
+   "secs": 10.37,
+   "dur": 11,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Old Yaakov alone in front of his tent, praying, a soft golden light on him. Characters: Yaakov, a very old patriarch with a long white beard, white head cloth, purple wool robe with cream stripes, kind tired eyes.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 21285,
+   "b": 21473,
+   "text": "Eleven brothers approach the gates of the great Egyptian city.",
+   "refs": [
+    "brothers",
+    "binyamin"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 82,
+   "secs": 6.27,
+   "dur": 7,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Eleven brothers approach the gates of the great Egyptian city. Characters: the ten Hebrew brothers, bearded shepherds in long wool robes of clearly different colours (red, dark green, navy blue, ochre, light blue, teal, purple, olive green, orange-red, golden yellow) with simple head cloths. Binyamin, the youngest brother, a beardless young man with brown hair, sky-blue robe.",
+   "job": null,
+   "status": "todo"
+  },
+  {
+   "a": 21473,
+   "b": 21643,
+   "text": "Yossef at an arched palace window watches the distant caravan approaching; slow fade to black.",
+   "refs": [
+    "yossef"
+   ],
+   "lips": null,
+   "rachi": false,
+   "reuse": null,
+   "i": 83,
+   "secs": 5.67,
+   "dur": 6,
+   "prompt": "Ultra-realistic cinematic film still motion, ancient Near East around 1700 BC, natural light, 35mm film look, shallow depth of field, highly detailed skin and fabric, no text, no subtitles, no modern objects. Yossef at an arched palace window watches the distant caravan approaching; slow fade to black. Characters: Yossef, 39, handsome Hebrew man serving as viceroy of Egypt, clean-shaven, short black hair, white pleated linen robe, broad gold and turquoise collar necklace, gold armbands.",
+   "job": null,
+   "status": "todo"
+  }
+ ]
+}

@@ -17,6 +17,11 @@ export interface GameEvents {
   rotted: { item: string; where: 'sac' | 'réserve' };
   built: { type: string };
   cooked: { item: string; burnt: boolean };
+  /** Bolt bipe ; le texte est la traduction affichée par la montre */
+  bolt: { text: string; mood: 'content' | 'curieux' | 'inquiet' | 'triste' | 'alerte' };
+  boltScan: Record<string, never>;
+  boltAwake: Record<string, never>;
+  planLearned: { id: string; nom: string };
 }
 
 type Handler<T> = (payload: T) => void;

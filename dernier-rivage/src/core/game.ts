@@ -4,6 +4,8 @@ import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { AudioSystem } from '../audio/audio';
 import { Hands } from '../player/hands';
 import { Player } from '../player/player';
+import { Bolt, ORDERS, type BoltWorld } from '../robot/bolt';
+import { BoltFx, makePart } from '../robot/boltFx';
 import { Camp } from '../survival/camp';
 import { Craft } from '../survival/craft';
 import { Fires } from '../survival/fire';
@@ -19,7 +21,9 @@ import { Rain } from '../world/rain';
 import { ENV, Sky } from '../world/sky';
 import { buildDataTextures, buildTerrain } from '../world/terrain';
 import { Vegetation } from '../world/vegetation';
+import type { ItemSpot } from '../world/vegetation';
 import { Weather } from '../world/weather';
+import { Wreck } from '../world/wreck';
 import { CONFIG, itemDef, type ItemId, type RecipeId, type StructureType, type ToolId } from './config';
 import { EventBus } from './events';
 import { Input } from './input';
@@ -46,6 +50,9 @@ export class Game {
   private sky!: Sky; private ocean!: Ocean; private veg!: Vegetation; private items!: Items;
   private rain = new Rain(); private fireFx = new FireFx(); private campFx = new CampFx(); private hands = new Hands();
   private craft!: Craft; private camp!: Camp;
+  private bolt!: Bolt; private boltFx = new BoltFx(); private wreck!: Wreck;
+  private wheel = { open: false, x: 0, y: 0, sel: -1 };
+  private nrm = { x: 0, y: 1, z: 0 };
   /** récolte en cours : la cible et le nombre de coups déjà portés */
   private work = { id: '', n: 0 };
   private physics!: Physics; private player!: Player;
@@ -85,6 +92,8 @@ export class Game {
     this.state = newGameState(this.island.spawn);
     this.items = new Items(this.veg.items, this.state);
     this.scene.add(this.items.group);
+    this.wreck = new Wreck(this.island, makePart);
+    this.scene.add(this.wreck.group, this.boltFx.group);
 
     this.menu.status('Mise en place de la physique…');
     this.physics = await Physics.create(this.island, this.veg.colliders);
@@ -94,6 +103,7 @@ export class Game {
     this.weather = new Weather(this.state, this.bus);
     this.craft = new Craft(this.state, this.bus);
     this.camp = new Camp(this.state, this.bus);
+    this.bolt = new Bolt(this.state, this.bus);
     this.scene.add(this.player.camera);
     this.player.camera.add(this.hands.group);
 
@@ -111,7 +121,7 @@ export class Game {
       weatherLabel: () => this.weather.label(),
       qualityLabel: () => this.quality.label(),
       canSleep: () => Survival.canSleepNow(this.state),
-      recipes: () => (Object.keys(CONFIG.recipes) as RecipeId[]).map((id) => {
+      recipes: () => (Object.keys(CONFIG.recipes) as RecipeId[]).filter((id) => this.state.plans.includes(id)).map((id) => {
         const r = CONFIG.recipes[id];
         return { id, nom: r.nom, aide: r.aide, besoin: this.craft.needsText(id), ok: this.craft.hasAll(id) };
       }),
@@ -122,6 +132,15 @@ export class Game {
       reserve: () => (this.camp.shelterAt(this.state.player.x, this.state.player.z) ? { label: `${this.camp.reserveWeight().toFixed(1).replace('.', ',')} / ${this.camp.reserveCapacity()} kg` } : null),
       deposit: (item) => { if (!this.camp.deposit(item)) this.watch.message('La réserve est pleine.'); },
       withdraw: (item) => { if (!this.camp.withdraw(item)) this.watch.message('Je suis trop chargé pour reprendre ça.'); },
+      bolt: () => {
+        const b = this.state.bolt;
+        if (b.active) return {
+          actif: true, energie: b.energy, ordre: { suis: 'Me suit', reste: 'Monte la garde', recolte: 'Récolte' }[b.order], lampe: this.bolt.lit ? 'Lampe allumée' : 'Lampe éteinte',
+          soute: `${this.bolt.holdWeight().toFixed(1).replace('.', ',')} / ${CONFIG.bolt.holdKg} kg`, messages: b.messages.slice(-8).reverse().map((m) => m.text),
+        };
+        return { actif: false, etat: !b.found.length ? 'Aucun signal.' : b.site ? 'Appareil détecté : assemblage incomplet.' : 'Composants détectés. Assemblage requis.', manque: b.found.length ? this.bolt.missingParts() : [] };
+      },
+      map: () => this.mapImage(),
     }, this.input);
     this.wireEvents(canvas);
 
@@ -148,6 +167,18 @@ export class Game {
     b.on('rotted', (e) => this.hud.think(e.where === 'sac' ? 'Ça sent mauvais… Quelque chose a pourri dans mon sac.' : 'Des provisions ont pourri dans la réserve.'));
     b.on('cooked', (e) => { if (e.burnt) this.hud.think('Carbonisé. J\'ai laissé ça trop longtemps sur le feu.'); else this.hud.alert(e.item === 'eauDouce' ? 'L\'eau a bouilli' : 'C\'est cuit', 'info'); });
     b.on('built', () => this.audio.tap('coup'));
+    b.on('bolt', (e) => {
+      const bs = this.state.bolt;
+      this.hud.bolt(e.text, { content: '#4fd8ff', curieux: '#7dffb0', inquiet: '#ffb347', triste: '#7f8cff', alerte: '#ff4a3a' }[e.mood]);
+      this.audio.bip(e.mood, bs.x, bs.y + 0.6, bs.z);
+    });
+    b.on('boltScan', () => this.scan());
+    b.on('boltAwake', () => {
+      const s = this.state;
+      s.journal.push({ time: s.time, text: `Jour ${dayNumber(s.time)} — Bolt fonctionne ! Je ne suis plus seul sur cette île.` });
+      this.hud.think(`Il marche. Il marche ! (${this.input.label('ordres')} maintenu : lui donner un ordre)`);
+    });
+    b.on('planLearned', (e) => this.hud.alert(`Nouveau plan : ${e.nom}`, 'info'));
     b.on('fireLit', () => this.once('feuAllume', 'Le feu a pris ! De la lumière, de la chaleur… Il faudra le nourrir en bois.'));
     b.on('fireOut', (e) => this.hud.think(e.cause === 'pluie' ? 'La pluie a noyé mon feu. Il lui faudrait un abri.' : 'Le feu s\'est éteint. Plus de bois.'));
     b.on('weatherChanged', (e) => {
@@ -209,8 +240,8 @@ export class Game {
     if (this.params.has('x')) { const x = Number(this.params.get('x')), z = Number(this.params.get('z')); Object.assign(this.state.player, { x, z, y: this.island.heightAt(x, z) }); }
     if (this.params.has('yaw')) this.state.player.yaw = (Number(this.params.get('yaw')) * Math.PI) / 180;
     if (this.params.has('rain')) Object.assign(this.state.weather, { raining: true, rainUntil: this.state.time + 1, rain: 1, cloud: 0.9 });
-    for (const sys of [this.player, this.survival, this.fires, this.weather, this.items, this.craft, this.camp]) sys.setState(this.state);
-    this.fireFx.clear(); this.campFx.clear();
+    for (const sys of [this.player, this.survival, this.fires, this.weather, this.items, this.craft, this.camp, this.bolt]) sys.setState(this.state);
+    this.fireFx.clear(); this.campFx.clear(); this.boltFx.clear();
     this.quality.set(this.params.has('q') ? (Number(this.params.get('q')) as 0) : this.state.quality);
     this.lastDay = dayNumber(this.state.time);
     this.buildPipeline();
@@ -243,6 +274,7 @@ export class Game {
     this.watch.show();
     this.audio.setPaused(true);
     this.hud.prompt(null); this.hud.gesture(null);
+    this.wheel.open = false; this.hud.wheel(null);
     void this.save();
   }
   private closeWatch(): void {
@@ -360,6 +392,7 @@ export class Game {
       if (!paused) {
         oceanTime.value += dt;
         const sea = seaHeightAt(this.island, p.x, p.z, oceanTime.value, ENV.storm.value);
+        if (this.mode === 'play') this.orders();
         this.player.speedFactor = this.survival.speedFactor();
         const st = this.player.update(dt, this.input, sea, this.survival.stamina, frozen);
         if (st.fallDamage > 0) { s.gauges.sante = Math.max(0, s.gauges.sante - st.fallDamage); this.hud.alert('Chute', 'danger'); }
@@ -372,6 +405,8 @@ export class Game {
           this.camp.step(dt * speed);
           this.survival.step(dt, { sprinting: st.sprinting, swimming: st.swimming, underwater: st.underwater, sleeping, nearFire: this.fires.warmAt(p.x, p.z), gameSpeed: speed, shelter: this.restBonus() });
           this.items.update(dt * speed);
+          const bs = s.bolt;
+          this.bolt.step(dt, dt * speed, this.boltWorld, { player: p, playerSpeed: st.speed, daylight: this.sky.light, covered: bs.active && this.camp.covers(bs.x, bs.z) });
         }
         if (this.mode === 'play') { this.interact(); this.story(dt); this.quality.sample(real); }
         else if (this.mode === 'intro') this.intro();
@@ -413,6 +448,8 @@ export class Game {
       this.rain.update(oceanTime.value, this.player.status.underwater ? 0 : s.weather.rain, s.weather.wind, cam.position, this.sky.light);
       this.fireFx.update(s.fires, dt, oceanTime.value, s.weather.wind, this.sky.light);
       this.campFx.update(s.structures);
+      this.wreck.update(s.bolt.found);
+      this.boltFx.update(s.bolt, dt, { lit: this.bolt.lit, mood: this.bolt.mood, moving: this.bolt.moving, scanning: this.bolt.scanning > 0, look: this.mode === 'play' ? s.player : null, ground: this.island.heightAt });
       this.hands.update(dt, s.equipped, this.mode === 'play' && !this.player.status.swimming, oceanTime.value * 5 * Math.min(1, this.player.status.speed / 2));
     }
     if (draw) this.pipeline.render();
@@ -450,8 +487,12 @@ export class Game {
   }
 
   private respawn(): void {
-    this.survival.respawn(this.island.camp);
     const s = this.state;
+    // Les pièces de Bolt qu'on portait ne sont pas perdues pour toujours : elles retournent près de l'épave
+    const lost = (CONFIG.bolt.parts as readonly ItemId[]).filter((id) => s.inventory[id]);
+    this.bolt.lose(lost);
+    this.bolt.playerFell();
+    this.survival.respawn(this.island.camp);
     s.time += 0.25;
     s.player.yaw = Math.PI; s.player.pitch = 0;
     this.player.setState(s);
@@ -459,6 +500,7 @@ export class Game {
     this.hud.veil(0, 0.2);
     setTimeout(() => this.hud.eyelids('ouvertes'), 600);
     this.hud.think('Je reviens à moi, au camp… Tout ce que je portais a disparu.');
+    if (lost.length) this.hud.think('Les pièces de Bolt… Elles ont dû couler de nouveau, là-bas, près de l\'épave.');
     this.setMode('play');
     void this.save();
   }
@@ -467,6 +509,7 @@ export class Game {
   private interact(): void {
     const s = this.state, p = s.player, st = this.player.status, inp = this.input;
     const key = inp.label('interagir');
+    if (this.wheel.open) { this.hud.prompt(null); return; }
     if (inp.sleepPressed) this.trySleep();
 
     if (inp.firePressed) {
@@ -519,6 +562,58 @@ export class Game {
         return;
       }
     } else this.hud.gesture(null);
+
+    // Épave : les pièces de Bolt reposent sur le fond
+    const bs = s.bolt;
+    if (bs.found.length < CONFIG.bolt.parts.length && Math.hypot(p.x - this.wreck.x, p.z - this.wreck.z) < 40) {
+      const part = this.wreck.partAt(this.player.eye, this.player.forward, 2.9, bs.found);
+      if (part) {
+        this.hud.prompt(key, `Prendre : ${itemDef(part.id).nom.toLowerCase()}`);
+        if (inp.interactPressed) {
+          if (this.survival.canCarry(part.id) && this.survival.add(part.id)) {
+            this.bolt.found(part.id);
+            if (this.once('piece1', 'Une pièce de Bolt ! Lourde… Je la ramène au camp, puis je reviens chercher les autres.')) s.journal.push({ time: s.time, text: `Jour ${dayNumber(s.time)} — J'ai plongé sur l'épave. Les pièces de Bolt sont encore là.` });
+          } else this.hud.think('Trop lourd avec tout ce que je porte. Je dois d\'abord me délester au camp.');
+        }
+        return;
+      }
+    }
+
+    // Atelier : on y monte Bolt pièce par pièce, puis on l'assemble
+    if (!bs.active && bs.site && Math.hypot(p.x - bs.site.x, p.z - bs.site.z) < 2.6) {
+      const next = this.bolt.nextPart();
+      if (next) {
+        this.hud.prompt(key, `Monter : ${itemDef(next).nom.toLowerCase()}`);
+        if (inp.interactPressed && this.survival.remove(next)) { this.bolt.place(next); this.audio.tap('coup'); this.hands.strike(); }
+      } else if (this.bolt.complete) {
+        this.hud.prompt(key, 'Assembler Bolt (appuis répétés)');
+        this.hud.gesture(bs.strokes ? 'Assemblage…' : null, bs.strokes / CONFIG.bolt.assembleStrokes);
+        if (inp.interactPressed) { this.audio.tap(bs.strokes % 3 ? 'frotter' : 'coup'); this.hands.strike(); if (this.bolt.assemble()) this.hud.gesture(null); }
+      } else this.hud.prompt(key, `Atelier — il manque : ${this.bolt.missingParts().join(', ')}`);
+      return;
+    }
+
+    // Bolt, tout près : sa manivelle et sa soute
+    if (bs.active) {
+      const dx = bs.x - p.x, dz = bs.z - p.z, d = Math.hypot(dx, dz), f = this.player.forward, fl = Math.hypot(f.x, f.z) || 1;
+      if (d < CONFIG.bolt.reach && (d < 0.7 || (dx * f.x + dz * f.z) / (d * fl) > 0.45)) {
+        const cargo = this.bolt.holdWeight() > 0, low = bs.energy < 99;
+        if (cargo || low) {
+          this.hud.prompt(key, low ? `Tourner la manivelle (batterie ${Math.round(bs.energy)} %)` : '', key2, cargo ? 'Vider la soute' : '');
+          if (inp.interactPressed && low) { this.bolt.crank(); this.audio.tap('frotter'); this.survival.stamina = Math.max(0, this.survival.stamina - 2); }
+          else if (inp.altPressed && cargo) {
+            let left = false;
+            for (const [id, n] of Object.entries(bs.hold) as [ItemId, number][]) {
+              const got = this.survival.addUpTo(id, n);
+              if (got >= n) delete bs.hold[id]; else { bs.hold[id] = n - got; left = true; }
+            }
+            this.audio.tap('prendre');
+            if (left) this.hud.think('Je ne peux pas tout porter : Bolt garde le reste.');
+          }
+          return;
+        }
+      }
+    }
 
     // Objets posés ou plantes à récolter
     const item = this.items.nearest(this.player.eye, this.player.forward, CONFIG.player.reach);
@@ -582,6 +677,18 @@ export class Game {
       if (tool && inp.interactPressed) this.hud.think(palm ? 'J\'ai déjà pris ses palmes basses. Il faut le laisser repousser.' : 'J\'ai déjà pris ce qui était à ma portée sur celui-ci.');
     }
 
+    // Le châssis de Bolt se pose près du camp : c'est là que sera son atelier
+    if (!bs.active && !bs.site && s.inventory.boltChassis && st.grounded && st.waterDepth < 0.02 && Math.hypot(p.x - this.island.camp.x, p.z - this.island.camp.z) < CONFIG.camp.radius) {
+      this.hud.prompt(key, 'Poser le châssis ici : ce sera l\'atelier de Bolt');
+      if (inp.interactPressed && this.survival.remove('boltChassis')) {
+        const x = p.x - Math.sin(p.yaw) * 1.4, z = p.z - Math.cos(p.yaw) * 1.4;
+        this.bolt.startSite(x, this.island.heightAt(x, z), z, Math.atan2(p.x - x, p.z - z));
+        this.audio.tap('coup');
+        this.hud.think('Le châssis est en place. Il me faut encore les roues, la batterie, la tête et le panneau solaire.');
+      }
+      return;
+    }
+
     const river = this.island.riverAt(p.x, p.z);
     if (river.d < river.halfWidth + 1.3 && river.surface > 0.05 && !st.swimming && this.player.forward.y < -0.15) {
       const shell = (s.inventory.coque ?? 0) > 0;
@@ -612,6 +719,12 @@ export class Game {
     if (s.flags.premierFeu && !s.tools.couteau) this.once('ideeCouteau', `Un silex, un bâton, une liane… de quoi me tailler un couteau. (${this.input.label('montre')} → Atelier)`);
     if (s.weather.rain > 0.5 && !this.camp.shelter()) this.once('ideeAbri', 'Trempé jusqu\'aux os. Des perches, des palmes, des lianes : je sais monter un abri. (montre → Atelier)');
     if (this.camp.shelter() && s.weather.rain > 0.5 && !this.camp.nearestCollector(p.x, p.z, 1e9)) this.once('ideeCollecteur', 'Toute cette eau qui tombe… Avec du bambou et des coques, je pourrais la recueillir.');
+    const bs = s.bolt, dw = Math.hypot(p.x - this.wreck.x, p.z - this.wreck.z);
+    if (!bs.found.length && s.stats.distance > 140) this.once('epave', 'Le mât du voilier dépasse encore de l\'eau, là-bas dans le lagon. Bolt était dans la cale, en pièces détachées… Si je pouvais les remonter.');
+    if (!bs.active && st.swimming && dw < 22) this.once('surEpave', 'L\'épave est juste en dessous. Pour plonger : regarder vers le fond en avançant. Et surveiller mon souffle.');
+    if (s.inventory.boltChassis && !bs.site && !st.swimming) this.once('ideeAtelier', 'Le châssis d\'abord. Je le pose près du camp : ce sera l\'atelier.');
+    if (bs.found.length && !s.inventory.boltChassis && !bs.site && !bs.found.includes('boltChassis') && !st.swimming) this.once('ilFautChassis', 'Sans le châssis, je ne peux rien monter. Il est resté contre la coque.');
+    if (bs.active && bs.energy <= 0 && Math.hypot(p.x - bs.x, p.z - bs.z) < 6) this.once(`manivelle${dayNumber(s.time)}`, 'Bolt est à plat. La manivelle dans son dos : quelques tours et il repart.');
     if (this.survival.overload() > 0.6) this.once(`charge${dayNumber(s.time)}`, 'Je suis trop chargé, je me traîne. Il faudrait déposer une partie de tout ça au camp.');
     if (this.jungle > 0.6) this.once('jungle', 'La jungle. Dense, bruyante, vivante. Rester attentif.');
     const river = this.island.riverAt(p.x, p.z);
@@ -630,6 +743,93 @@ export class Game {
       s.journal.push({ time: s.time, text: `Jour ${day} — Toujours en vie.` });
       this.hud.alert(`Jour ${day}`, 'info');
     }
+  }
+
+  /** Le monde tel que Bolt le perçoit. */
+  private boltWorld: BoltWorld = {
+    heightAt: (x, z) => this.island.heightAt(x, z),
+    flatness: (x, z) => { this.island.normalAt(x, z, this.nrm); return this.nrm.y; },
+    obstacle: (x, z) => this.veg.obstacleAt(x, z, 0.3),
+    wet: (x, z) => { if (this.island.heightAt(x, z) < 0.3) return true; const r = this.island.riverAt(x, z); return r.d < r.halfWidth && r.surface > 0.05; },
+    nearestItem: (x, z, radius, types, skip) => {
+      const b = this.state.bolt;
+      let best: ItemSpot | null = null, bd = Infinity;
+      for (const sp of this.items.around(x, z, radius)) {
+        if (!types.includes(sp.type) || skip.has(sp.id) || sp.y < 0.4) continue;
+        const d = Math.hypot(sp.x - b.x, sp.z - b.z);
+        if (d < bd) { bd = d; best = sp; }
+      }
+      return best;
+    },
+    collect: (spot) => this.items.collect(spot as ItemSpot),
+  };
+
+  /** La roue d'ordres : tenue ouverte, on vise un ordre à la souris ou au stick, on relâche pour le donner. */
+  private orders(): void {
+    const inp = this.input, w = this.wheel;
+    if (!this.state.bolt.active) return;
+    if (inp.wheelHeld) {
+      if (!w.open) { w.open = true; w.x = 0; w.y = 0; w.sel = -1; }
+      w.x += inp.lookX * 240; w.y += inp.lookY * 240;
+      inp.lookX = 0; inp.lookY = 0;
+      const l = Math.hypot(w.x, w.y);
+      if (l > 70) { w.x *= 70 / l; w.y *= 70 / l; }
+      if (l > 24) w.sel = ((Math.round(Math.atan2(w.x, -w.y) / ((Math.PI * 2) / ORDERS.length)) % ORDERS.length) + ORDERS.length) % ORDERS.length;
+      if (inp.digitPressed) w.sel = inp.digitPressed - 1;
+      this.hud.wheel(ORDERS.map((o) => o.nom), w.sel);
+    } else if (w.open) {
+      w.open = false;
+      this.hud.wheel(null);
+      if (w.sel >= 0) this.bolt.command(ORDERS[w.sel].id);
+    }
+  }
+
+  /** Résultat d'un scan : Bolt balise ce qu'il a repéré et le classe (comestible, à cuire, matériau). */
+  private scan(): void {
+    const b = this.state.bolt, B = CONFIG.bolt;
+    const spots = this.items.around(b.x, b.z, B.scanRadius).map((sp) => ({ sp, d: Math.hypot(sp.x - b.x, sp.z - b.z) })).sort((u, v) => u.d - v.d);
+    if (!spots.length) { this.bolt.say('Bip. Scan terminé : rien d\'utile à moins de trente mètres.', 'triste'); return; }
+    const kind = (t: string) => { const d = itemDef(t as ItemId); return d.cru ? 2 : d.faim || d.soif ? 1 : 0; };
+    this.boltFx.ping(spots.slice(0, 48).map(({ sp }) => ({ x: sp.x, y: sp.y, z: sp.z, color: [0x4fd8ff, 0x58ff8a, 0xffa030][kind(sp.type)] })), B.pingSeconds);
+    const groups: string[][] = [[], [], []], seen = new Map<string, number>();
+    for (const { sp } of spots) seen.set(sp.type, (seen.get(sp.type) ?? 0) + 1);
+    for (const [t, n] of seen) groups[kind(t)].push(`${itemDef(t as ItemId).nom.toLowerCase()} ×${n}`);
+    const near = spots[0], names = ['au nord', 'au nord-est', 'à l\'est', 'au sud-est', 'au sud', 'au sud-ouest', 'à l\'ouest', 'au nord-ouest'];
+    const dir = names[((Math.round(Math.atan2(near.sp.x - b.x, -(near.sp.z - b.z)) / (Math.PI / 4)) % 8) + 8) % 8];
+    const text = ['Bip-bip ! Scan terminé.', groups[1].length ? `Comestible : ${groups[1].join(', ')}.` : '', groups[2].length ? `À cuire d'abord : ${groups[2].join(', ')}.` : '', groups[0].length ? `Matériaux : ${groups[0].join(', ')}.` : '',
+      `Au plus près : ${itemDef(near.sp.type as ItemId).nom.toLowerCase()}, ${Math.max(1, Math.round(near.d))} m ${dir}.`].filter(Boolean).join(' ');
+    this.bolt.say(text, 'curieux');
+    this.once('scanCouleurs', 'Les balises de Bolt : vert, ça se mange ; orange, à cuire d\'abord ; bleu, des matériaux.');
+  }
+
+  /** La carte, telle que Bolt l'a relevée jusqu'ici. */
+  private mapImage(): string | null {
+    const s = this.state, b = s.bolt;
+    if (!b.active) return null;
+    // on ne montre que l'île et son lagon : le grand large n'apprend rien
+    const c = CONFIG.bolt.mapCell, n = 2048 / c, px = 4, half = CONFIG.bolt.mapHalfExtent, off = (1024 - half) / c, cv = document.createElement('canvas');
+    cv.width = cv.height = ((half * 2) / c) * px;
+    const g = cv.getContext('2d')!;
+    g.fillStyle = '#0a1713'; g.fillRect(0, 0, cv.width, cv.height);
+    for (let k = 0; k < n * n; k++) {
+      if (!Bolt.mapped(b.map, k)) continue;
+      const cx = k % n, cz = Math.floor(k / n), x = (cx + 0.5) * c - 1024, z = (cz + 0.5) * c - 1024, h = this.island.heightAt(x, z);
+      let col: string;
+      if (h < 0.2) col = h < -6 ? '#0f3f57' : h < -1.5 ? '#17607a' : '#2a8a96';
+      else {
+        const r = this.island.riverAt(x, z), bio = this.island.biomeAt(x, z);
+        col = r.d < r.halfWidth + 4 && r.surface > 0.05 ? '#3a8fb0' : bio.sable > 0.5 ? '#c9bb8a' : bio.volcan > 0.4 ? '#4a403a' : h > 190 ? '#7a756c' : bio.jungle > 0.5 ? '#2f5f2c' : '#5c8a3c';
+      }
+      g.fillStyle = col; g.fillRect((cx - off) * px, (cz - off) * px, px, px);
+    }
+    const at = (x: number, z: number): [number, number] => [((x + half) / c) * px, ((z + half) / c) * px];
+    g.font = 'bold 13px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const mark = (x: number, z: number, ch: string, color: string) => { const [u, v] = at(x, z); g.fillStyle = '#000'; g.fillText(ch, u + 1, v + 1); g.fillStyle = color; g.fillText(ch, u, v); };
+    mark(this.wreck.x, this.wreck.z, '✕', '#ffb347');
+    mark(this.island.camp.x, this.island.camp.z, '■', '#ffffff');
+    mark(b.x, b.z, '●', '#4fd8ff');
+    mark(s.player.x, s.player.z, '▲', '#ffffff');
+    return cv.toDataURL('image/png');
   }
 
   private audioFrame(dt: number): void {

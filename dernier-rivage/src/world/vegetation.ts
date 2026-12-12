@@ -53,6 +53,7 @@ export class Vegetation {
   private treeDist = 900; private underDist = 220;
   private trees: (Collider & { index: number })[] = [];
   private treeGrid = new Map<number, (Collider & { index: number })[]>();
+  private obstacleGrid = new Map<number, Collider[]>();
 
   constructor(island: Island) {
     const tex = makeFoliageTextures();
@@ -211,6 +212,7 @@ export class Vegetation {
     for (let i = 0; i < 3; i++) addItem('pierre', island.camp.x + (r() - 0.5) * 40, island.camp.z + 8 + r() * 14, 0.04, r);
     for (let i = 0; i < 5; i++) addItem('palme', island.camp.x + (r() - 0.5) * 44, island.camp.z - 12 - r() * 10, 0.03, r);
 
+    for (const c of this.colliders) { if (c.r < 0.12) continue; const k = Math.floor(c.x / 8) * 4096 + Math.floor(c.z / 8); (this.obstacleGrid.get(k) ?? this.obstacleGrid.set(k, []).get(k)!).push(c); }
     this.trees = this.colliders.map((c, index) => ({ ...c, index })).filter((c) => !c.ball);
     for (const t of this.trees) { const k = Math.floor(t.x / 8) * 4096 + Math.floor(t.z / 8); (this.treeGrid.get(k) ?? this.treeGrid.set(k, []).get(k)!).push(t); }
   }
@@ -227,6 +229,15 @@ export class Vegetation {
       bd = d; best = t;
     }
     return best;
+  }
+
+  /** Tronc ou rocher qui occupe cet endroit (pour les déplacements de Bolt). */
+  obstacleAt(x: number, z: number, margin: number): Collider | null {
+    const cx = Math.floor(x / 8), cz = Math.floor(z / 8);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const t of this.obstacleGrid.get((cx + i) * 4096 + cz + j) ?? []) {
+      if (Math.hypot(t.x - x, t.z - z) < t.r + margin) return t;
+    }
+    return null;
   }
 
   setQuality(treeDist: number, underDist: number, density: number): void {

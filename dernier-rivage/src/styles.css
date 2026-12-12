@@ -76,3 +76,16 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
 .bouton.recette em { display: block; clear: both; margin-top: 6px; font-style: normal; font-size: 12px; color: var(--lcd-faible); }
 .bouton.recette.cible em, .bouton.recette:hover:not(:disabled) em { color: #1d4a3b; }
 #onglets button { font-size: 11px; letter-spacing: 0.06em; }
+
+/* Bolt : traduction de ses bips par la montre, et roue d'ordres */
+#bolt { position: fixed; left: 50%; top: 14vh; transform: translateX(-50%); max-width: min(680px, 84vw); display: flex; gap: 10px; align-items: baseline; padding: 8px 16px; font: 500 14px/1.4 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--lcd); background: rgba(5, 16, 13, 0.7); border: 1px solid rgba(159, 232, 201, 0.35); border-radius: 4px; opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+#bolt.visible { opacity: 1; }
+#bolt i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--mood, #4fd8ff); box-shadow: 0 0 8px var(--mood, #4fd8ff); }
+#roue { position: fixed; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; transition: opacity 0.12s; pointer-events: none; }
+#roue.visible { opacity: 1; }
+#roue::before { content: ''; position: absolute; left: -150px; top: -150px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(0, 0, 0, 0) 30%, rgba(5, 16, 13, 0.55) 31%, rgba(5, 16, 13, 0.55) 99%, rgba(0, 0, 0, 0) 100%); }
+#roue span { position: absolute; transform: translate(-50%, -50%); padding: 8px 14px; white-space: nowrap; font: 600 13px/1 ui-monospace, Menlo, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lcd); background: rgba(5, 16, 13, 0.8); border: 1px solid rgba(159, 232, 201, 0.3); border-radius: 4px; }
+#roue span.cible { color: #06231a; background: var(--lcd); border-color: var(--lcd); }
+#roue span small { margin-right: 7px; opacity: 0.6; font-size: 11px; }
+#roue em { position: absolute; transform: translate(-50%, -50%); font: 500 11px/1 ui-monospace, Menlo, monospace; font-style: normal; letter-spacing: 0.1em; color: var(--lcd-faible); white-space: nowrap; }
+.carte { display: block; max-width: 100%; max-height: 40vh; margin: 0 auto; image-rendering: pixelated; border: 1px solid rgba(159, 232, 201, 0.3); border-radius: 3px; }

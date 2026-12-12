@@ -77,6 +77,12 @@ export const CONFIG = {
     liane: { nom: 'Liane', poids: 0.3, soif: 0, faim: 0, verbe: '', aide: 'pour lier' },
     palme: { nom: 'Palme', poids: 0.5, soif: 0, faim: 0, verbe: '', aide: 'pour couvrir un toit' },
     bambou: { nom: 'Bambou', poids: 0.8, soif: 0, faim: 0, verbe: '', aide: 'léger et solide' },
+    // Pièces de Bolt, à remonter de l'épave
+    boltChassis: { nom: 'Châssis du robot', poids: 6, soif: 0, faim: 0, verbe: '', aide: 'pièce de Bolt — à poser en premier' },
+    boltRoues: { nom: 'Train de roues', poids: 3, soif: 0, faim: 0, verbe: '', aide: 'pièce de Bolt' },
+    boltBatterie: { nom: 'Batterie', poids: 4, soif: 0, faim: 0, verbe: '', aide: 'pièce de Bolt' },
+    boltTete: { nom: 'Tête à capteurs', poids: 2.5, soif: 0, faim: 0, verbe: '', aide: 'pièce de Bolt' },
+    boltPanneau: { nom: 'Panneau solaire', poids: 2, soif: 0, faim: 0, verbe: '', aide: 'pièce de Bolt' },
   },
   /** Charge portée : au-delà du confort on ralentit, au-delà du maximum on ne ramasse plus rien. */
   carry: { comfortKg: 10, maxKg: 22, slowdown: 0.5, staminaFactor: 1.6 },
@@ -99,6 +105,23 @@ export const CONFIG = {
     cabane: { nom: 'Cabane en bambou', type: 'structure', besoin: { bambou: 16, palme: 10, liane: 8 }, aide: 'remplace l\'abri : meilleur repos, grande réserve' },
     collecteur: { nom: 'Collecteur de pluie', type: 'structure', besoin: { bambou: 4, palme: 3, liane: 2, coque: 2 }, aide: 'eau potable à chaque averse' },
   },
+  /** Recettes connues dès le départ ; les autres sont des plans que Bolt transmet à la montre. */
+  plans: { base: ['couteau', 'hache', 'abri'] },
+  bolt: {
+    parts: ['boltChassis', 'boltRoues', 'boltBatterie', 'boltTete', 'boltPanneau'],
+    assembleStrokes: 14,
+    speed: 3.7, // m/s : plus lent qu'un homme qui court
+    followDist: 3.2,
+    reach: 2.4,
+    // énergie de 0 à 100, en points par seconde de jeu
+    solarPerSec: 0.3, movePerSec: 0.11, lampPerSec: 0.09, idlePerSec: 0.008,
+    scanCost: 5, crankPerStroke: 3, lowEnergy: 15, startEnergy: 35,
+    scanRadius: 32, scanSeconds: 2.2, pingSeconds: 14,
+    harvestRadius: 40, holdKg: 8, pickSeconds: 1.6,
+    harvestTypes: ['bois', 'pierre', 'coco', 'palme', 'silex'],
+    mapCell: 16, mapRadius: 96, mapHalfExtent: 832,
+    suggestEverySec: 25, repeatDays: 1,
+  },
   camp: {
     radius: 70, // on ne construit que près de la plage du naufrage
     shelterRadius: 4.5,
@@ -112,7 +135,7 @@ export const CONFIG = {
   cooking: { slots: 3, burnFactor: 2.6 },
   river: { thirst: 38, sickChance: 0.25, sickDamage: 7 },
   respawnDays: { coco: 2, banane: 3, mangue: 3, baies: 2, bois: 1.5, silex: 6, pierre: 5, liane: 3, palme: 2, bambou: 3, taro: 3, crabe: 1 },
-  save: { autosaveSeconds: 150, slots: 3, version: 2 },
+  save: { autosaveSeconds: 150, slots: 3, version: 3 },
 } as const;
 
 export type ItemId = keyof typeof CONFIG.items;

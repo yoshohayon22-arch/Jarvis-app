@@ -91,6 +91,15 @@ export class Items {
     return best;
   }
 
+  /** Tout ce qui est disponible dans un rayon (pour le scan de Bolt). */
+  around(x: number, z: number, radius: number): ItemSpot[] {
+    const out: ItemSpot[] = [], c0 = Math.floor((x - radius) / 8), c1 = Math.floor((x + radius) / 8), d0 = Math.floor((z - radius) / 8), d1 = Math.floor((z + radius) / 8);
+    for (let i = c0; i <= c1; i++) for (let j = d0; j <= d1; j++) for (const s of this.grid.get(i * 4096 + j) ?? []) {
+      if (this.available(s) && Math.hypot(s.x - x, s.z - z) <= radius) out.push(s);
+    }
+    return out;
+  }
+
   collect(s: ItemSpot): void {
     this.state.collected[s.id] = this.state.time + CONFIG.respawnDays[s.type];
     this.place(s, false);

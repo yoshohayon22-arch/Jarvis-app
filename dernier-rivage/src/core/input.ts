@@ -8,7 +8,7 @@ import { CONFIG } from './config';
 export class Input {
   moveX = 0; moveY = 0;
   lookX = 0; lookY = 0; // radians à appliquer cette image
-  run = false; jump = false; interactHeld = false;
+  run = false; jump = false; interactHeld = false; wheelHeld = false;
   usingGamepad = false;
   locked = false;
 
@@ -78,6 +78,7 @@ export class Input {
     if (l > 1) { mx /= l; my /= l; }
     this.moveX = mx; this.moveY = my; this.lookX = lx; this.lookY = ly;
     this.run = run; this.jump = jump; this.interactHeld = interact;
+    this.wheelHeld = k.has('KeyQ') || (this.usingGamepad && !!pad?.buttons[6]?.pressed);
     this.navRepeat = Math.max(0, this.navRepeat - dt);
   }
 
@@ -92,6 +93,8 @@ export class Input {
   get sleepPressed() { return this.key('KeyR') || this.pad(13); }
   get confirmPressed() { return this.key('Enter', 'Space') || this.pad(0); }
   get backPressed() { return this.key('Escape', 'Backspace') || this.pad(1); }
+  /** Choix direct dans la roue d'ordres : touches 1 à 5 (rangée du haut, lue par position). */
+  get digitPressed(): number { for (let i = 1; i <= 5; i++) if (this.pressed.has(`Digit${i}`)) return i; return 0; }
   get jumpPressed() { return this.key('Space') || this.pad(0); }
 
   /** Navigation dans les menus : -1/0/1 sur chaque axe, avec répétition lente au stick. */
@@ -109,9 +112,9 @@ export class Input {
   endFrame(): void { this.pressed.clear(); }
 
   /** Nom de la touche à afficher selon le périphérique utilisé. */
-  label(action: 'interagir' | 'second' | 'montre' | 'feu' | 'dormir' | 'courir' | 'sauter' | 'accroupir'): string {
-    const kb = { interagir: 'E', second: 'G', montre: 'Tab', feu: 'F', dormir: 'R', courir: 'Maj', sauter: 'Espace', accroupir: 'C' };
-    const gp = { interagir: 'X / ▢', second: '↑', montre: 'Y / △', feu: 'LB / L1', dormir: '↓', courir: 'L3', sauter: 'A / ✕', accroupir: 'B / ○' };
+  label(action: 'interagir' | 'second' | 'montre' | 'feu' | 'dormir' | 'courir' | 'sauter' | 'accroupir' | 'ordres'): string {
+    const kb = { interagir: 'E', second: 'G', montre: 'Tab', feu: 'F', dormir: 'R', courir: 'Maj', sauter: 'Espace', accroupir: 'C', ordres: 'A' };
+    const gp = { interagir: 'X / ▢', second: '↑', montre: 'Y / △', feu: 'LB / L1', dormir: '↓', courir: 'L3', sauter: 'A / ✕', accroupir: 'B / ○', ordres: 'LT / L2' };
     return (this.usingGamepad ? gp : kb)[action];
   }
 }

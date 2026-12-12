@@ -26,6 +26,7 @@ Licence : CC0 1.0 (domaine public) — https://polyhaven.com/license
 - **Végétation** : formes des palmiers, arbres, bananiers, fougères, buissons, herbe, et leurs textures de feuilles dessinées sur canvas (`src/world/foliage.ts`).
 - **Océan, ciel, étoiles, lune, pluie, feu** : shaders et géométries du projet.
 - **Objets, outils et constructions (phase 2)** : pierres, lianes, palmes, bambous, taros, crabes (`src/world/items.ts`), couteau et hache tenus en main (`src/player/hands.ts`), abri, cabane en bambou et collecteur de pluie (`src/world/campFx.ts`) — géométries du projet, sans modèle ni texture externe.
+- **Bolt et l'épave (phase 3)** : le robot et ses pièces détachées (`src/robot/boltFx.ts`), le voilier coulé et ses débris (`src/world/wreck.ts`), les balises du scan — géométries du projet. Les bips de Bolt sont synthétisés en direct (`src/audio/audio.ts`).
 - **Sons** : vagues, vent, feuillage, pluie, rivière, feu, grillons, oiseaux, grenouilles, pas — synthétisés en direct avec WebAudio (`src/audio/audio.ts`). Aucun fichier audio n'est livré.
 
 ## Sons enregistrés (optionnel, pas encore présents)

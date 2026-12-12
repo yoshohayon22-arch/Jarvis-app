@@ -239,5 +239,32 @@ export class AudioSystem {
     else for (let i = 0; i < 3; i++) this.burst(this.master, 'bandpass', 1400, 1.2, 0.07, 0.16, i * 0.19);
   }
 
+  /** Les bips de Bolt : une petite phrase de notes, différente selon son humeur, entendue là où il se trouve. */
+  bip(mood: 'content' | 'curieux' | 'inquiet' | 'triste' | 'alerte', x: number, y: number, z: number): void {
+    if (!this.started) return;
+    const c = this.ctx, p = this.panner(3, 1.1);
+    p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z;
+    p.connect(this.master);
+    const seq: Record<string, [number, number, number][]> = {
+      content: [[880, 0.07, 1.2], [1320, 0.07, 1.1], [1760, 0.11, 1.25]],
+      curieux: [[990, 0.06, 1.3], [1480, 0.05, 0.9], [1180, 0.05, 1.2], [1660, 0.1, 1.35]],
+      inquiet: [[700, 0.1, 0.85], [620, 0.1, 0.85], [560, 0.14, 0.8]],
+      triste: [[520, 0.17, 0.8], [390, 0.26, 0.7]],
+      alerte: [[1500, 0.06, 1], [1500, 0.06, 1], [1500, 0.06, 1], [1900, 0.1, 1]],
+    };
+    let t = c.currentTime + 0.02;
+    for (const [f, d, glide] of seq[mood]) {
+      const o = c.createOscillator(); o.type = 'square';
+      const jitter = 0.94 + Math.random() * 0.12;
+      o.frequency.setValueAtTime(f * jitter, t); o.frequency.exponentialRampToValueAtTime(f * jitter * glide, t + d);
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.006); g.gain.setValueAtTime(0.16, t + d - 0.012); g.gain.linearRampToValueAtTime(0, t + d);
+      o.connect(lp).connect(g).connect(p); o.start(t); o.stop(t + d + 0.01);
+      t += d + 0.035;
+    }
+    setTimeout(() => p.disconnect(), 2000);
+  }
+
   setPaused(paused: boolean): void { if (this.started) this.master.gain.setTargetAtTime(paused ? 0.25 : 0.9, this.ctx.currentTime, 0.2); }
 }

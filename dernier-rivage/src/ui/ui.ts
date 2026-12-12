@@ -11,7 +11,7 @@ const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt
 export class Hud {
   private thoughts: string[] = [];
   private thoughtTimer = 0; private showing = false;
-  private alertTimer = 0;
+  private alertTimer = 0; private boltTimer = 0;
   private drops: { x: number; y: number; r: number; v: number; life: number }[] = [];
   private ctx: CanvasRenderingContext2D;
   private gouttes = $<HTMLCanvasElement>('gouttes');
@@ -28,6 +28,23 @@ export class Hud {
     const el = $('alerte');
     el.textContent = text; el.className = `visible ${level === 'danger' ? 'danger' : ''}`;
     this.alertTimer = 4.5;
+  }
+  /** Bolt a bipé : la montre affiche brièvement la traduction. */
+  bolt(text: string, color: string): void {
+    const el = $('bolt');
+    el.querySelector('span')!.textContent = text; el.style.setProperty('--mood', color); el.classList.add('visible');
+    this.boltTimer = 3.5 + text.length * 0.05;
+  }
+  /** Roue d'ordres : affichée tant que la touche est tenue. */
+  wheel(labels: string[] | null, selected = -1): void {
+    const el = $('roue');
+    if (!labels) { el.classList.remove('visible'); return; }
+    const html = labels.map((l, i) => {
+      const a = (i / labels.length) * Math.PI * 2;
+      return `<span class="${i === selected ? 'cible' : ''}" style="left:${Math.round(Math.sin(a) * 118)}px;top:${Math.round(-Math.cos(a) * 118)}px"><small>${i + 1}</small>${esc(l)}</span>`;
+    }).join('') + '<em style="left:0;top:0">BOLT</em>';
+    if (el.innerHTML !== html) el.innerHTML = html;
+    el.classList.add('visible');
   }
   /** Une invite, éventuellement suivie d'une seconde action possible au même endroit. */
   prompt(key: string | null, text = '', key2 = '', text2 = ''): void {
@@ -87,6 +104,7 @@ export class Hud {
       this.thoughtTimer = 3.2 + t.length * 0.055;
     }
     if (this.alertTimer > 0 && (this.alertTimer -= dt) <= 0) $('alerte').classList.remove('visible');
+    if (this.boltTimer > 0 && (this.boltTimer -= dt) <= 0) $('bolt').classList.remove('visible');
   }
 }
 
@@ -109,6 +127,10 @@ export interface WatchActions {
   reserve(): { label: string } | null;
   deposit(item: ItemId): void;
   withdraw(item: ItemId): void;
+  /** état de Bolt, ou ce qu'il reste à faire pour le remettre en marche */
+  bolt(): { actif: true; energie: number; ordre: string; lampe: string; soute: string; messages: string[] } | { actif: false; etat: string; manque: string[] };
+  /** image de la carte dressée par Bolt, ou null s'il n'y en a pas encore */
+  map(): string | null;
 }
 
 const TABS = ['État', 'Sac', 'Atelier', 'Bolt', 'Carte', 'Journal', 'Système'] as const;
@@ -185,12 +207,24 @@ export class Watch {
         html += stored.length ? stored.map(([id, n]) => `<button class="bouton" data-act="take:${id}">Reprendre : ${esc(itemDef(id).nom.toLowerCase())} × ${n}${state(id, true)}<small>↑</small></button>`).join('') : '<p class="note">La réserve est vide. Ce qui y est rangé ne se perd pas.</p>';
       } else html += '<p class="note">Sous mon abri, je pourrai ranger des affaires à la réserve.</p>';
     } else if (this.tab === 2) {
-      html = '<p class="note">Ce que je sais fabriquer de mes mains.</p>' + this.actions.recipes().map((r) =>
+      const b = this.actions.bolt();
+      html = `<p class="note">${b.actif ? 'Ce que je sais fabriquer, et les plans transmis par Bolt.' : 'Ce que je sais fabriquer de mes mains.'}</p>` + this.actions.recipes().map((r) =>
         `<button class="bouton recette" data-act="craft:${r.id}" ${r.ok ? '' : 'disabled'}>${esc(r.nom)}<small>${esc(r.aide)}</small><em>${esc(r.besoin)}</em></button>`).join('');
     } else if (this.tab === 3) {
-      html = '<p>&gt; Aucun signal.</p><p class="note">Module de communication absent. La montre attend un appareil à appairer.</p>';
+      const b = this.actions.bolt();
+      if (b.actif) {
+        html = `<div class="ligne"><span>Unité BOLT</span><span>${esc(b.ordre)}</span><span>${esc(b.lampe)}</span></div>
+          <div class="jauge ${b.energie < 15 ? 'bas' : ''}"><span>Batterie</span><i><b style="width:${Math.round(b.energie)}%"></b></i><span>${Math.round(b.energie)}</span></div>
+          <div class="ligne"><span>Soute</span><span>${esc(b.soute)}</span></div>
+          <div class="journal">${b.messages.length ? b.messages.map((m) => `<p>&gt; ${esc(m)}</p>`).join('') : '<p class="note">Aucun message.</p>'}</div>
+          <p class="note">${esc(this.input.label('ordres'))} maintenu : roue d'ordres. Près de lui : manivelle et soute.</p>`;
+      } else {
+        html = `<p>&gt; ${esc(b.etat)}</p>` + (b.manque.length ? `<p class="note">Pièces manquantes : ${esc(b.manque.join(', '))}.</p>` : '') + '<p class="note">La montre attend un appareil à appairer.</p>';
+      }
     } else if (this.tab === 4) {
-      html = '<p>&gt; Cartographie indisponible.</p><p class="note">Aucun relevé de terrain en mémoire. Il faudrait un capteur pour dresser la carte.</p>';
+      const img = this.actions.map();
+      html = img ? `<img class="carte" src="${img}" alt="Carte de l'île" /><p class="note">Relevés de Bolt. ▲ moi · ● Bolt · ■ camp · ✕ épave</p>`
+        : '<p>&gt; Cartographie indisponible.</p><p class="note">Aucun relevé de terrain en mémoire. Il faudrait un capteur pour dresser la carte.</p>';
     } else if (this.tab === 5) {
       html = `<div class="journal">${s.journal.length ? s.journal.slice(-12).reverse().map((j) => `<p>${esc(j.text)}</p>`).join('') : '<p class="note">Le journal est vide.</p>'}</div>`;
     } else {

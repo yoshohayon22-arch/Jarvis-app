@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Dernier Rivage</title>
-<meta name="claude:search" content="Dernier Rivage est un jeu de survie en 3D à la première personne sur une île tropicale, jouable dans le navigateur. On explore la plage et la jungle, on ramasse des noix de coco, on boit, on allume un feu et on consulte sa montre. Rendu réaliste avec océan, ciel, jour et nuit, pluie. Survival game, île déserte, naufragé." />
+<meta name="claude:search" content="Dernier Rivage est un jeu de survie en 3D à la première personne sur une île tropicale, jouable dans le navigateur. On explore la plage et la jungle, on ramasse des noix de coco, on boit, on allume un feu, on construit son camp et on remonte de l'épave les pièces de Bolt, un petit robot compagnon. Rendu réaliste avec océan, ciel, jour et nuit, pluie. Survival game, île déserte, naufragé." />
 
 </head>
 <body>
@@ -20,6 +20,8 @@
 <div id="geste"><span></span><b></b></div>
 <div id="souffle"><b></b></div>
 <div id="pensee" aria-live="polite"></div>
+<div id="bolt" aria-live="polite"><i></i><span></span></div>
+<div id="roue"></div>
 
 <section id="montre" hidden aria-label="Montre">
   <div class="bracelet haut"></div>
@@ -40,7 +42,7 @@
     <h1>Dernier Rivage</h1>
     <p class="sous-titre">Survivre. Reconstruire. Comprendre.</p>
     <div id="emplacements"></div>
-    <p class="commandes">Z Q S D : marcher · Souris : regarder · Maj : courir · C : s'accroupir · Espace : sauter, remonter<br />E ou clic : interagir · G : seconde action · F : faire un feu · R : dormir · Tab : montre — Manette PS / Xbox reconnue</p>
+    <p class="commandes">Z Q S D : marcher · Souris : regarder · Maj : courir · C : s'accroupir · Espace : sauter, remonter<br />E ou clic : interagir · G : seconde action · F : faire un feu · R : dormir · Tab : montre · A (maintenu) : ordres à Bolt — Manette PS / Xbox reconnue</p>
     <p id="chargement">Préparation de l'île…</p>
   </div>
 </section>

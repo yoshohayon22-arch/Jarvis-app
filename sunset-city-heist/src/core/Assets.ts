@@ -11,6 +11,10 @@ export interface Manifest {
   hdri: Record<string, { id: string; file: string }>;
   textures: Record<string, { res: string; diff: string; nor: string; arm: string; armIsRoughOnly: boolean }>;
   models: Record<string, { file: string; lod: string | null }>;
+  /** Optionnel : URL absolue de chaque fichier (hébergement séparé des assets). */
+  urls?: Record<string, string>;
+  /** Optionnel : fichiers réemballés pour un hébergement qui refuse .ktx2 / .hdr. */
+  packed?: Record<string, 'glb' | 'rgbe-png'>;
 }
 
 export interface TextureSet {
@@ -50,9 +54,18 @@ export class Assets {
   }
 
   async init(): Promise<void> {
-    const res = await fetch(BASE + 'manifest.json');
+    // Débogage : ?manifest=<url> charge un autre manifeste (test des assets réemballés).
+    const res = await fetch(new URLSearchParams(location.search).get('manifest') ?? BASE + 'manifest.json');
     if (!res.ok) throw new Error('Manifeste des assets introuvable. Lance « npm run assets ».');
     this.manifest = await res.json();
+  }
+
+  /**
+   * URL d'un fichier du manifeste. Si le manifeste contient une table « urls »
+   * (fichiers hébergés ailleurs, par ex. une page partagée), elle a priorité.
+   */
+  private url(file: string): string {
+    return this.manifest.urls?.[file] ?? BASE + file;
   }
 
   private track<T>(label: string, p: Promise<T>): Promise<T> {
@@ -73,6 +86,13 @@ export class Assets {
     return !!this.manifest.models[id];
   }
 
+  /** Texture KTX2, directe ou emballée telle quelle dans un .glb. */
+  private async loadKtx2(file: string): Promise<THREE.Texture> {
+    if (this.manifest.packed?.[file] !== 'glb') return this.ktx2.loadAsync(this.url(file));
+    const g = await this.gltf.loadAsync(this.url(file));
+    return (await g.parser.getDependency('texture', 0)) as THREE.Texture;
+  }
+
   /** Jeu de textures PBR (couleur, normale, ARM) en KTX2, répétées. */
   textureSet(id: string): Promise<TextureSet> {
     let p = this.textureCache.get(id);
@@ -80,7 +100,7 @@ export class Assets {
       const entry = this.manifest.textures[id];
       if (!entry) throw new Error(`Texture inconnue : ${id}`);
       const load = (file: string, srgb: boolean) =>
-        this.ktx2.loadAsync(BASE + file).then((t) => {
+        this.loadKtx2(file).then((t) => {
           t.wrapS = t.wrapT = THREE.RepeatWrapping;
           t.anisotropy = this.maxAniso;
           t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
@@ -105,7 +125,7 @@ export class Assets {
       const entry = this.manifest.models[id];
       if (!entry) return Promise.reject(new Error(`Modèle inconnu : ${id}`));
       const file = lod && entry.lod ? entry.lod : entry.file;
-      p = this.track(id, this.gltf.loadAsync(BASE + file)).then((g) => {
+      p = this.track(id, this.gltf.loadAsync(this.url(file))).then((g) => {
         g.scene.traverse((o) => {
           const m = o as THREE.Mesh;
           if (m.isMesh) {
@@ -131,7 +151,7 @@ export class Assets {
     const entry = this.manifest.hdri[name];
     return this.track(
       'ciel',
-      this.hdr.loadAsync(BASE + entry.file).then((t) => {
+      (this.manifest.packed?.[entry.file] === 'rgbe-png' ? decodeRgbePng(this.url(entry.file)) : this.hdr.loadAsync(this.url(entry.file))).then((t) => {
         t.mapping = THREE.EquirectangularReflectionMapping;
         this.owned.push(t);
         return t;
@@ -153,4 +173,36 @@ export class Assets {
     this.modelCache.clear();
     this.loaded = this.requested = 0;
   }
+}
+
+/**
+ * Ciel HDR réencodé en PNG RGBE (voir tools/pack-artifact.mjs) : pixel pair = mantisses,
+ * pixel impair = exposant. Même décodage que le format .hdr (Radiance).
+ */
+async function decodeRgbePng(url: string): Promise<THREE.DataTexture> {
+  const blob = await (await fetch(url)).blob();
+  const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  const cv = new OffscreenCanvas(bmp.width, bmp.height);
+  const ctx = cv.getContext('2d', { willReadFrequently: true })!;
+  ctx.drawImage(bmp, 0, 0);
+  const px = ctx.getImageData(0, 0, bmp.width, bmp.height).data;
+  const w = bmp.width / 2, h = bmp.height;
+  bmp.close();
+  const out = new Uint16Array(w * h * 4);
+  const one = THREE.DataUtils.toHalfFloat(1);
+  for (let i = 0; i < w * h; i++) {
+    const a = i * 8, e = px[a + 4];
+    const sc = e ? Math.pow(2, e - 128) / 255 : 0;
+    out[i * 4] = THREE.DataUtils.toHalfFloat(Math.min(px[a] * sc, 65504));
+    out[i * 4 + 1] = THREE.DataUtils.toHalfFloat(Math.min(px[a + 1] * sc, 65504));
+    out[i * 4 + 2] = THREE.DataUtils.toHalfFloat(Math.min(px[a + 2] * sc, 65504));
+    out[i * 4 + 3] = one;
+  }
+  const t = new THREE.DataTexture(out, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
+  t.colorSpace = THREE.LinearSRGBColorSpace;
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = false;
+  t.flipY = true;
+  t.needsUpdate = true;
+  return t;
 }

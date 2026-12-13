@@ -45,7 +45,7 @@ for (const time of times) {
     console.log(`[${time}] exception: ${e.message}`);
   });
   const t0 = Date.now();
-  await page.goto(`${base}/?shots&mission=${mission}&time=${time}&quality=${quality}${lamp ? '&lamp' : ''}${rgba ? '&ktx=rgba' : ''}`);
+  await page.goto(`${base}/?shots${arg('extra','')}&mission=${mission}&time=${time}&quality=${quality}${lamp ? '&lamp' : ''}${rgba ? '&ktx=rgba' : ''}`);
   await page.waitForFunction(() => window.__session, null, { timeout: 15 * 60_000, polling: 1000 });
   if (noHands) await page.evaluate(() => { window.__session.view.camera.visible = false; });
   console.log(`[${time}] mission chargée en ${((Date.now() - t0) / 1000).toFixed(0)} s`);

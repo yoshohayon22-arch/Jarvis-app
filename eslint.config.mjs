@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Jeu autonome (projet Vite séparé, ses propres dépendances).
+    "sunset-city-heist/**",
   ]),
 ]);
 

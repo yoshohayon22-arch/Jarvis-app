@@ -1,0 +1,53 @@
+{
+  "_info": "Toutes les répliques du jeu. Le jeu joue public/audio/voices/<id>.mp3 s'il existe, sinon il affiche seulement le sous-titre. Ajouter une voix = déposer le fichier mp3 au bon nom, rien d'autre.",
+  "speakers": {
+    "johnny": "Johnny Ace",
+    "harlow": "Insp. Frank Harlow",
+    "garde": "Garde",
+    "policier": "Policier",
+    "otage": "Otage",
+    "invite": "Invité",
+    "radio": "Radio de police"
+  },
+  "lines": {
+    "johnny.villa.intro.01": { "speaker": "johnny", "text": "La villa Castellane. Le vieux reçoit tout le gratin de Sunset City ce soir… enfin, il croit recevoir." },
+    "johnny.villa.intro.02": { "speaker": "johnny", "text": "Les bijoux, la petite toile de la galerie, et le coffre du bureau. Propre, sans bruit. Comme d'habitude." },
+    "johnny.villa.night.intro.01": { "speaker": "johnny", "text": "Tout le monde dort. Sauf les gardes… et moi." },
+    "johnny.lamp.on": { "speaker": "johnny", "text": "Un peu de lumière. Pas trop." },
+    "johnny.loot.bijoux": { "speaker": "johnny", "text": "Les perles de Madame. Elle ne les mettait jamais, de toute façon." },
+    "johnny.loot.toile": { "speaker": "johnny", "text": "Barbizon. Le genre de petit paysage qui vaut une maison." },
+    "johnny.loot.coffre": { "speaker": "johnny", "text": "Un coffre de 1958. Ils auraient dû changer le modèle." },
+    "johnny.loot.montre": { "speaker": "johnny", "text": "Une montre en or, gravée. Celle-là, je la garde pour moi." },
+    "johnny.safe.code": { "speaker": "johnny", "text": "Quatre chiffres griffonnés au crayon. Merci, monsieur Castellane." },
+    "johnny.seen": { "speaker": "johnny", "text": "Raté. On improvise." },
+    "johnny.exfil": { "speaker": "johnny", "text": "On s'en va. Personne n'a rien vu." },
+    "johnny.bag.drop": { "speaker": "johnny", "text": "Doucement… ça pèse." },
+
+    "harlow.villa.arrive": { "speaker": "harlow", "text": "Encore une soirée gâchée. Qui a ouvert ce coffre comme on ouvre une boîte de sardines ?" },
+    "harlow.clue.cameras": { "speaker": "harlow", "text": "Les bandes des caméras. Une silhouette, un chapeau. Ça me rappelle quelqu'un." },
+    "harlow.clue.temoins": { "speaker": "harlow", "text": "Trois témoins, trois descriptions. Au moins ils sont d'accord sur le costume sombre." },
+    "harlow.clue.clean": { "speaker": "harlow", "text": "Pas une trace, pas un témoin. Du travail d'artiste. Ça m'énerve." },
+    "harlow.radio.dispatch": { "speaker": "radio", "text": "Toutes les voitures, cambriolage en cours sur les hauteurs, villa Castellane." },
+
+    "garde.idle.01": { "speaker": "garde", "text": "Encore deux heures. J'aurais dû rester docker." },
+    "garde.idle.02": { "speaker": "garde", "text": "Il fait doux ce soir. On entend la mer d'ici." },
+    "garde.suspect.01": { "speaker": "garde", "text": "Hé… il y a quelqu'un ?" },
+    "garde.suspect.02": { "speaker": "garde", "text": "J'ai entendu un truc près de la galerie." },
+    "garde.search.01": { "speaker": "garde", "text": "Montre-toi, on te trouvera de toute façon." },
+    "garde.alert.01": { "speaker": "garde", "text": "Un intrus ! Dans la maison !" },
+    "garde.alert.02": { "speaker": "garde", "text": "Appelez la police, vite !" },
+    "garde.calm.01": { "speaker": "garde", "text": "Rien. Le vent, sans doute." },
+    "garde.body.01": { "speaker": "garde", "text": "Charlie est à terre ! Il y a quelqu'un ici !" },
+
+    "invite.idle.01": { "speaker": "invite", "text": "Vous avez vu la nouvelle décapotable du jeune Morel ? Quelle horreur, ce rose." },
+    "invite.idle.02": { "speaker": "invite", "text": "Castellane a encore acheté un tableau. Il ne sait plus où les mettre." },
+    "invite.scared.01": { "speaker": "invite", "text": "Mon Dieu, au secours !" },
+
+    "policier.arrive.01": { "speaker": "policier", "text": "Police ! Personne ne bouge !" },
+    "policier.search.01": { "speaker": "policier", "text": "Fouillez le jardin, il ne peut pas être loin." },
+    "policier.surrender.01": { "speaker": "policier", "text": "Lâche ça et lève les mains !" },
+
+    "otage.plead.01": { "speaker": "otage", "text": "Je vous en prie, je ne dirai rien…" },
+    "otage.calm.01": { "speaker": "otage", "text": "D'accord… d'accord, je reste là." }
+  }
+}

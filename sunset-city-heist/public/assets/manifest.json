@@ -1,0 +1,405 @@
+{
+  "hdri": {
+    "day": {
+      "id": "qwantani_late_afternoon_puresky",
+      "file": "hdri/day.hdr"
+    },
+    "night": {
+      "id": "qwantani_night_puresky",
+      "file": "hdri/night.hdr"
+    }
+  },
+  "textures": {
+    "terrazzo_tiles": {
+      "res": "2k",
+      "diff": "textures/terrazzo_tiles/diff.ktx2",
+      "nor": "textures/terrazzo_tiles/nor.ktx2",
+      "arm": "textures/terrazzo_tiles/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "herringbone_parquet": {
+      "res": "2k",
+      "diff": "textures/herringbone_parquet/diff.ktx2",
+      "nor": "textures/herringbone_parquet/nor.ktx2",
+      "arm": "textures/herringbone_parquet/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "marble_tiles": {
+      "res": "2k",
+      "diff": "textures/marble_tiles/diff.ktx2",
+      "nor": "textures/marble_tiles/nor.ktx2",
+      "arm": "textures/marble_tiles/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "white_plaster_02": {
+      "res": "1k",
+      "diff": "textures/white_plaster_02/diff.ktx2",
+      "nor": "textures/white_plaster_02/nor.ktx2",
+      "arm": "textures/white_plaster_02/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "stacked_stone_wall": {
+      "res": "2k",
+      "diff": "textures/stacked_stone_wall/diff.ktx2",
+      "nor": "textures/stacked_stone_wall/nor.ktx2",
+      "arm": "textures/stacked_stone_wall/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "white_stucco": {
+      "res": "1k",
+      "diff": "textures/white_stucco/diff.ktx2",
+      "nor": "textures/white_stucco/nor.ktx2",
+      "arm": "textures/white_stucco/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "teak_veneer": {
+      "res": "1k",
+      "diff": "textures/teak_veneer/diff.ktx2",
+      "nor": "textures/teak_veneer/nor.ktx2",
+      "arm": "textures/teak_veneer/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "patio_tiles": {
+      "res": "2k",
+      "diff": "textures/patio_tiles/diff.ktx2",
+      "nor": "textures/patio_tiles/nor.ktx2",
+      "arm": "textures/patio_tiles/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "black_walnut_veneer_01": {
+      "res": "1k",
+      "diff": "textures/black_walnut_veneer_01/diff.ktx2",
+      "nor": "textures/black_walnut_veneer_01/nor.ktx2",
+      "arm": "textures/black_walnut_veneer_01/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "blue_floor_tiles_01": {
+      "res": "1k",
+      "diff": "textures/blue_floor_tiles_01/diff.ktx2",
+      "nor": "textures/blue_floor_tiles_01/nor.ktx2",
+      "arm": "textures/blue_floor_tiles_01/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "aerial_grass_rock": {
+      "res": "2k",
+      "diff": "textures/aerial_grass_rock/diff.ktx2",
+      "nor": "textures/aerial_grass_rock/nor.ktx2",
+      "arm": "textures/aerial_grass_rock/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "gravel_floor": {
+      "res": "1k",
+      "diff": "textures/gravel_floor/diff.ktx2",
+      "nor": "textures/gravel_floor/nor.ktx2",
+      "arm": "textures/gravel_floor/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "leafy_grass": {
+      "res": "2k",
+      "diff": "textures/leafy_grass/diff.ktx2",
+      "nor": "textures/leafy_grass/nor.ktx2",
+      "arm": "textures/leafy_grass/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "poly_wool_herringbone": {
+      "res": "1k",
+      "diff": "textures/poly_wool_herringbone/diff.ktx2",
+      "nor": "textures/poly_wool_herringbone/nor.ktx2",
+      "arm": "textures/poly_wool_herringbone/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "brown_leather": {
+      "res": "1k",
+      "diff": "textures/brown_leather/diff.ktx2",
+      "nor": "textures/brown_leather/nor.ktx2",
+      "arm": "textures/brown_leather/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "rock_wall_08": {
+      "res": "1k",
+      "diff": "textures/rock_wall_08/diff.ktx2",
+      "nor": "textures/rock_wall_08/nor.ktx2",
+      "arm": "textures/rock_wall_08/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "palm_bark": {
+      "res": "1k",
+      "diff": "textures/palm_bark/diff.ktx2",
+      "nor": "textures/palm_bark/nor.ktx2",
+      "arm": "textures/palm_bark/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "quatrefoil_jacquard_fabric": {
+      "res": "1k",
+      "diff": "textures/quatrefoil_jacquard_fabric/diff.ktx2",
+      "nor": "textures/quatrefoil_jacquard_fabric/nor.ktx2",
+      "arm": "textures/quatrefoil_jacquard_fabric/arm.ktx2",
+      "armIsRoughOnly": false
+    },
+    "coast_sand_01": {
+      "res": "1k",
+      "diff": "textures/coast_sand_01/diff.ktx2",
+      "nor": "textures/coast_sand_01/nor.ktx2",
+      "arm": "textures/coast_sand_01/arm.ktx2",
+      "armIsRoughOnly": false
+    }
+  },
+  "models": {
+    "sofa_02": {
+      "file": "models/sofa_02.glb",
+      "lod": null
+    },
+    "jacaranda_tree": {
+      "file": "models/jacaranda_tree.glb",
+      "lod": null
+    },
+    "modern_coffee_table_01": {
+      "file": "models/modern_coffee_table_01.glb",
+      "lod": null
+    },
+    "sofa_03": {
+      "file": "models/sofa_03.glb",
+      "lod": null
+    },
+    "mid_century_lounge_chair": {
+      "file": "models/mid_century_lounge_chair.glb",
+      "lod": null
+    },
+    "ArmChair_01": {
+      "file": "models/ArmChair_01.glb",
+      "lod": null
+    },
+    "Ottoman_01": {
+      "file": "models/Ottoman_01.glb",
+      "lod": null
+    },
+    "side_table_01": {
+      "file": "models/side_table_01.glb",
+      "lod": null
+    },
+    "modern_ceiling_lamp_01": {
+      "file": "models/modern_ceiling_lamp_01.glb",
+      "lod": null
+    },
+    "Television_01": {
+      "file": "models/Television_01.glb",
+      "lod": null
+    },
+    "mantel_clock_01": {
+      "file": "models/mantel_clock_01.glb",
+      "lod": null
+    },
+    "brass_vase_01": {
+      "file": "models/brass_vase_01.glb",
+      "lod": null
+    },
+    "brass_vase_03": {
+      "file": "models/brass_vase_03.glb",
+      "lod": null
+    },
+    "ceramic_vase_02": {
+      "file": "models/ceramic_vase_02.glb",
+      "lod": null
+    },
+    "throw_pillows_01": {
+      "file": "models/throw_pillows_01.glb",
+      "lod": null
+    },
+    "vintage_cabinet_01": {
+      "file": "models/vintage_cabinet_01.glb",
+      "lod": null
+    },
+    "tea_set_01": {
+      "file": "models/tea_set_01.glb",
+      "lod": null
+    },
+    "potted_plant_02": {
+      "file": "models/potted_plant_02.glb",
+      "lod": null
+    },
+    "potted_plant_04": {
+      "file": "models/potted_plant_04.glb",
+      "lod": null
+    },
+    "ClassicConsole_01": {
+      "file": "models/ClassicConsole_01.glb",
+      "lod": null
+    },
+    "dining_table": {
+      "file": "models/dining_table.glb",
+      "lod": null
+    },
+    "dining_chair_02": {
+      "file": "models/dining_chair_02.glb",
+      "lod": null
+    },
+    "Chandelier_01": {
+      "file": "models/Chandelier_01.glb",
+      "lod": "models/Chandelier_01_lod1.glb"
+    },
+    "wooden_table_02": {
+      "file": "models/wooden_table_02.glb",
+      "lod": null
+    },
+    "brass_candleholders": {
+      "file": "models/brass_candleholders.glb",
+      "lod": null
+    },
+    "wine_bottles_01": {
+      "file": "models/wine_bottles_01.glb",
+      "lod": null
+    },
+    "desk_lamp_arm_01": {
+      "file": "models/desk_lamp_arm_01.glb",
+      "lod": null
+    },
+    "GreenChair_01": {
+      "file": "models/GreenChair_01.glb",
+      "lod": null
+    },
+    "wooden_bookshelf_worn": {
+      "file": "models/wooden_bookshelf_worn.glb",
+      "lod": null
+    },
+    "fancy_picture_frame_01": {
+      "file": "models/fancy_picture_frame_01.glb",
+      "lod": null
+    },
+    "vintage_telephone_wall_clock": {
+      "file": "models/vintage_telephone_wall_clock.glb",
+      "lod": null
+    },
+    "vintage_grandfather_clock_01": {
+      "file": "models/vintage_grandfather_clock_01.glb",
+      "lod": null
+    },
+    "cigarette_case": {
+      "file": "models/cigarette_case.glb",
+      "lod": null
+    },
+    "vintage_lighter": {
+      "file": "models/vintage_lighter.glb",
+      "lod": null
+    },
+    "office_notepads": {
+      "file": "models/office_notepads.glb",
+      "lod": null
+    },
+    "round_spectacles": {
+      "file": "models/round_spectacles.glb",
+      "lod": null
+    },
+    "magnifying_glass_01": {
+      "file": "models/magnifying_glass_01.glb",
+      "lod": null
+    },
+    "marble_bust_01": {
+      "file": "models/marble_bust_01.glb",
+      "lod": null
+    },
+    "horse_statue_01": {
+      "file": "models/horse_statue_01.glb",
+      "lod": null
+    },
+    "bronze_whale_statue": {
+      "file": "models/bronze_whale_statue.glb",
+      "lod": null
+    },
+    "carved_wooden_elephant": {
+      "file": "models/carved_wooden_elephant.glb",
+      "lod": null
+    },
+    "antique_ceramic_vase_01": {
+      "file": "models/antique_ceramic_vase_01.glb",
+      "lod": null
+    },
+    "hanging_picture_frame_01": {
+      "file": "models/hanging_picture_frame_01.glb",
+      "lod": null
+    },
+    "fancy_picture_frame_02": {
+      "file": "models/fancy_picture_frame_02.glb",
+      "lod": null
+    },
+    "ClassicNightstand_01": {
+      "file": "models/ClassicNightstand_01.glb",
+      "lod": null
+    },
+    "hanging_picture_frame_02": {
+      "file": "models/hanging_picture_frame_02.glb",
+      "lod": null
+    },
+    "hanging_picture_frame_03": {
+      "file": "models/hanging_picture_frame_03.glb",
+      "lod": null
+    },
+    "ornate_mirror_01": {
+      "file": "models/ornate_mirror_01.glb",
+      "lod": null
+    },
+    "vintage_suitcase": {
+      "file": "models/vintage_suitcase.glb",
+      "lod": null
+    },
+    "vintage_pocket_watch": {
+      "file": "models/vintage_pocket_watch.glb",
+      "lod": null
+    },
+    "covered_car": {
+      "file": "models/covered_car.glb",
+      "lod": "models/covered_car_lod1.glb"
+    },
+    "shrub_03": {
+      "file": "models/shrub_03.glb",
+      "lod": null
+    },
+    "shrub_02": {
+      "file": "models/shrub_02.glb",
+      "lod": null
+    },
+    "fern_02": {
+      "file": "models/fern_02.glb",
+      "lod": null
+    },
+    "shrub_sorrel_01": {
+      "file": "models/shrub_sorrel_01.glb",
+      "lod": null
+    },
+    "planter_box_02": {
+      "file": "models/planter_box_02.glb",
+      "lod": null
+    },
+    "planter_box_01": {
+      "file": "models/planter_box_01.glb",
+      "lod": null
+    },
+    "planter_pot_clay": {
+      "file": "models/planter_pot_clay.glb",
+      "lod": null
+    },
+    "street_lamp_01": {
+      "file": "models/street_lamp_01.glb",
+      "lod": null
+    },
+    "outdoor_table_chair_set_01": {
+      "file": "models/outdoor_table_chair_set_01.glb",
+      "lod": null
+    },
+    "security_camera_01": {
+      "file": "models/security_camera_01.glb",
+      "lod": null
+    },
+    "lifebuoy": {
+      "file": "models/lifebuoy.glb",
+      "lod": null
+    },
+    "vintage_flashlight": {
+      "file": "models/vintage_flashlight.glb",
+      "lod": null
+    },
+    "large_iron_gate": {
+      "file": "models/large_iron_gate.glb",
+      "lod": "models/large_iron_gate_lod1.glb"
+    }
+  }
+}
